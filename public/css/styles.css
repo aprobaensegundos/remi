@@ -512,7 +512,7 @@ body, html {
 /* Bottom-Right Action & Combat Cluster (Never clips off-screen) */
 #action-cluster {
   position: absolute;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(var(--controls-bottom-offset, 12px) + env(safe-area-inset-bottom));
   right: calc(12px + env(safe-area-inset-right));
   z-index: 125;
   display: flex;
@@ -520,6 +520,8 @@ body, html {
   align-items: flex-end;
   gap: 8px;
   pointer-events: none;
+  opacity: var(--controls-opacity, 0.9);
+  transition: opacity 0.15s ease;
 }
 
 #combat-dock {
@@ -598,13 +600,13 @@ body, html {
 }
 
 .attack-btn {
-  width: 52px;
-  height: 52px;
+  width: var(--attack-btn-size, 52px);
+  height: var(--attack-btn-size, 52px);
   border-radius: 50%;
   background: #b45309;
   border: 3px solid #fbbf24;
   color: #fff;
-  font-size: 20px;
+  font-size: calc(20px * var(--btn-scale, 1));
   display: none;
   justify-content: center;
   align-items: center;
@@ -621,14 +623,14 @@ body, html {
 }
 
 .action-btn {
-  width: 56px;
-  height: 56px;
+  width: var(--action-btn-size, 56px);
+  height: var(--action-btn-size, 56px);
   border-radius: 50%;
   background: #dc2626;
   border: 3px solid #f87171;
   color: #fff;
   font-family: 'Press Start 2P', monospace;
-  font-size: 18px;
+  font-size: calc(18px * var(--btn-scale, 1));
   font-weight: bold;
   display: flex;
   justify-content: center;
@@ -649,17 +651,35 @@ body, html {
 /* Bottom-Left Mobile Virtual Joystick */
 #mobile-gamepad {
   position: absolute;
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(var(--controls-bottom-offset, 10px) + env(safe-area-inset-bottom));
   left: calc(10px + env(safe-area-inset-left));
   pointer-events: none;
   display: none;
   z-index: 120;
+  opacity: var(--controls-opacity, 0.9);
+  transition: opacity 0.15s ease;
+}
+
+/* Left-handed mobile controls mode (Joystick right, Action buttons left) */
+#game-container.left-handed-controls #mobile-gamepad {
+  left: auto;
+  right: calc(10px + env(safe-area-inset-right));
+}
+
+#game-container.left-handed-controls #action-cluster {
+  right: auto;
+  left: calc(12px + env(safe-area-inset-left));
+  align-items: flex-start;
+}
+
+#game-container.left-handed-controls .bottom-action-row {
+  flex-direction: row-reverse;
 }
 
 .joystick-container {
   pointer-events: auto;
-  width: 138px;
-  height: 138px;
+  width: var(--joy-container-size, 138px);
+  height: var(--joy-container-size, 138px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -667,8 +687,8 @@ body, html {
 }
 
 .joystick-base {
-  width: 126px;
-  height: 126px;
+  width: var(--joy-base-size, 126px);
+  height: var(--joy-base-size, 126px);
   position: relative;
   background: radial-gradient(circle, rgba(16, 24, 39, 0.5) 0%, rgba(8, 12, 19, 0.78) 100%);
   border-radius: 50%;
@@ -706,11 +726,11 @@ body, html {
 }
 
 .joystick-handle {
-  width: 56px;
-  height: 56px;
+  width: var(--joy-handle-size, 56px);
+  height: var(--joy-handle-size, 56px);
   position: absolute;
-  left: 35px;
-  top: 35px;
+  left: calc(50% - var(--joy-handle-size, 56px) / 2);
+  top: calc(50% - var(--joy-handle-size, 56px) / 2);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, rgba(64, 76, 96, 0.95) 0%, rgba(20, 28, 44, 0.98) 75%, rgba(3, 7, 18, 1) 100%);
   border: 2.5px solid rgba(234, 179, 8, 0.75);
@@ -723,8 +743,8 @@ body, html {
 }
 
 .handle-grip-recess {
-  width: 26px;
-  height: 26px;
+  width: var(--joy-grip-size, 26px);
+  height: var(--joy-grip-size, 26px);
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
   border: 1.5px solid rgba(74, 222, 128, 0.5);
@@ -733,8 +753,8 @@ body, html {
 
 .handle-gloss-flare {
   position: absolute;
-  width: 14px;
-  height: 7px;
+  width: 25%;
+  height: 12%;
   left: 20%;
   top: 18%;
   border-radius: 50%;
@@ -765,35 +785,35 @@ body, html {
   }
 }
 
-/* Landscape mobile/tablet tweaks */
+/* Landscape mobile/tablet tweaks (respects user sizing proportionally) */
 @media (orientation: landscape) and (max-height: 540px) {
   .joystick-container {
-    width: 112px;
-    height: 112px;
+    width: calc(var(--joy-container-size, 138px) * 0.82);
+    height: calc(var(--joy-container-size, 138px) * 0.82);
   }
   .joystick-base {
-    width: 102px;
-    height: 102px;
+    width: calc(var(--joy-base-size, 126px) * 0.82);
+    height: calc(var(--joy-base-size, 126px) * 0.82);
   }
   .joystick-handle {
-    width: 44px;
-    height: 44px;
-    left: 29px;
-    top: 29px;
+    width: calc(var(--joy-handle-size, 56px) * 0.82);
+    height: calc(var(--joy-handle-size, 56px) * 0.82);
+    left: calc(50% - var(--joy-handle-size, 56px) * 0.41);
+    top: calc(50% - var(--joy-handle-size, 56px) * 0.41);
   }
   .handle-grip-recess {
-    width: 20px;
-    height: 20px;
+    width: calc(var(--joy-grip-size, 26px) * 0.82);
+    height: calc(var(--joy-grip-size, 26px) * 0.82);
   }
   .action-btn {
-    width: 48px;
-    height: 48px;
-    font-size: 16px;
+    width: calc(var(--action-btn-size, 56px) * 0.85);
+    height: calc(var(--action-btn-size, 56px) * 0.85);
+    font-size: calc(15px * var(--btn-scale, 1));
   }
   .attack-btn {
-    width: 46px;
-    height: 46px;
-    font-size: 18px;
+    width: calc(var(--attack-btn-size, 52px) * 0.85);
+    height: calc(var(--attack-btn-size, 52px) * 0.85);
+    font-size: calc(17px * var(--btn-scale, 1));
   }
   #dialogue-box {
     max-height: min(52dvh, 200px);

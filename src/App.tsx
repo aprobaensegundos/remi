@@ -3,7 +3,15 @@ import { GIRL_CHATS, GirlChatChoice, GirlChatDefinition, GirlChatProgress } from
 import { CucuBounceGame } from "./components/CucuBounceGame";
 import { MiguelHeistOverlay } from "./components/MiguelHeistOverlay";
 import { BuenosAiresMinigame } from "./components/BuenosAiresMinigame";
+import { MobileSettingsPanel } from "./components/MobileSettingsPanel";
 import { BaMinigameMode } from "./game/buenosAiresGames";
+import {
+  DEFAULT_MOBILE_SETTINGS,
+  MobileGameplaySettings,
+  applyMobileSettingsToDom,
+  loadMobileSettings,
+  saveMobileSettings
+} from "./game/mobileSettings";
 import {
   BOTINES_TIERS,
   CONSUMABLES,
@@ -317,6 +325,7 @@ export default function App() {
     return !new URLSearchParams(window.location.search).has("autostart");
   });
   const [showSaveMenu, setShowSaveMenu] = useState(false);
+  const [pauseMenuTab, setPauseMenuTab] = useState<"saves" | "settings">("saves");
   const [saveSlots, setSaveSlots] = useState<any[]>([]);
   const [startMenuSubView, setStartMenuSubView] = useState<"main" | "load" | "controls">("main");
   const [showTrucosHack, setShowTrucosHack] = useState(false);
@@ -325,9 +334,8 @@ export default function App() {
   const [isIanRaceActive, setIsIanRaceActive] = useState(false);
   const [isPhoneActive, setIsPhoneActive] = useState(false);
   const [isMuted, setIsMuted] = useState<boolean>(() => localStorage.getItem("cp_muted") === "1");
-  const [gamepadMode, setGamepadMode] = useState<GamepadMode>(
-    () => (localStorage.getItem("cp_gamepad_mode") as GamepadMode) || "auto"
-  );
+  const [mobileSettings, setMobileSettings] = useState<MobileGameplaySettings>(() => loadMobileSettings());
+  const gamepadMode = mobileSettings.gamepadMode;
 
   const [phoneTab, setPhoneTab] = useState<PhoneTab>("whatsapp");
   const [mapRegion, setMapRegion] = useState<"cp" | "cba" | "ba">("cp");
@@ -781,17 +789,11 @@ export default function App() {
     (window as any).isMenuOpen = showStartMenu || showSaveMenu || showTrucosHack || miguelHeistOpen || Boolean(finaleOverlay);
   }, [showStartMenu, showSaveMenu, showTrucosHack, miguelHeistOpen, finaleOverlay]);
 
-  // Apply virtual gamepad override classes cleanly
+  // Apply virtual gamepad & mobile gameplay settings cleanly to DOM + engine
   useEffect(() => {
-    const gc = document.getElementById("game-container");
-    if (!gc) return;
-    gc.classList.remove("force-virtual-gamepad", "hide-virtual-gamepad");
-    if (gamepadMode === "show") gc.classList.add("force-virtual-gamepad");
-    else if (gamepadMode === "hide") gc.classList.add("hide-virtual-gamepad");
-    try {
-      localStorage.setItem("cp_gamepad_mode", gamepadMode);
-    } catch (e) {}
-  }, [gamepadMode, loaded]);
+    const clean = applyMobileSettingsToDom(mobileSettings);
+    saveMobileSettings(clean);
+  }, [mobileSettings, loaded]);
 
   // Ensure standalone Moto 110 runner stops whenever Ian's race is not active
   useEffect(() => {
@@ -1731,8 +1733,19 @@ export default function App() {
     }
   };
 
+  const updateMobileSettings = useCallback((patch: Partial<MobileGameplaySettings>) => {
+    setMobileSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const resetMobileSettings = useCallback(() => {
+    setMobileSettings({ ...DEFAULT_MOBILE_SETTINGS });
+  }, []);
+
   const cycleGamepadMode = () => {
-    setGamepadMode((prev) => (prev === "auto" ? "show" : prev === "show" ? "hide" : "auto"));
+    setMobileSettings((prev) => ({
+      ...prev,
+      gamepadMode: prev.gamepadMode === "auto" ? "show" : prev.gamepadMode === "show" ? "hide" : "auto"
+    }));
   };
 
   const allMapNodes = useMemo(() => [...MAP_NODES, ...CORDOBA_NODES, ...BSAS_NODES], []);
@@ -3323,9 +3336,9 @@ export default function App() {
 
                   <button
                     onClick={() => setStartMenuSubView("controls")}
-                    className="w-full min-h-[48px] py-3 px-5 font-sans text-sm text-[#38bdf8] bg-[#0f172a] border-2 border-[#0284c7] rounded-xl cursor-pointer uppercase font-bold tracking-wide hover:bg-[#1e293b] active:scale-95 transition-all"
+                    className="w-full min-h-[48px] !py-3 !px-5 font-sans text-sm text-[#38bdf8] bg-[#0f172a] border-2 border-[#0284c7] rounded-xl cursor-pointer uppercase font-bold tracking-wide hover:bg-[#1e293b] active:scale-95 transition-all"
                   >
-                    🎮 CONTROLES Y AYUDA
+                    📱 CONTROLES Y CELULAR
                   </button>
 
                   <button
@@ -3409,40 +3422,28 @@ export default function App() {
             )}
 
             {startMenuSubView === "controls" && (
-              <div className="w-full max-w-sm sm:max-w-md flex flex-col max-h-full py-2 animate-fade-in relative">
-                <div className="text-center mb-4">
+              <div className="w-full max-w-sm sm:max-w-md flex flex-col max-h-full !py-2 animate-fade-in relative">
+                <div className="text-center !mb-3">
                   <h2 className="font-sans text-lg text-[#38bdf8] uppercase tracking-wide font-extrabold">
-                    🎮 GUÍA DE CONTROLES
+                    📱 CONTROLES Y JUGABILIDAD
                   </h2>
-                  <div className="h-[2px] bg-gradient-to-r from-transparent via-[#0284c7]/50 to-transparent w-3/4 mx-auto mt-2"></div>
+                  <div className="h-[2px] bg-gradient-to-r from-transparent via-[#0284c7]/50 to-transparent w-3/4 mx-auto !mt-2"></div>
                 </div>
 
-                <div className="flex-1 bg-[#111322] border-2 border-[#1e293b] p-4 rounded-xl space-y-4 font-sans text-sm leading-relaxed text-slate-200 shadow-xl overflow-y-auto max-h-[60dvh] style-scrollbar">
-                  <div className="space-y-1.5 border-b border-gray-800 pb-3">
-                    <div className="text-[#38bdf8] font-extrabold uppercase text-xs tracking-wide">📱 En Celular:</div>
-                    <p>Usá el joystick izquierdo para caminar, el botón rojo <b className="text-red-400">(A)</b> para hablar o interactuar, y cuando destrabes la pelea tocá <b className="text-amber-300">👊</b> o tocá directo un zombie para pegarle.</p>
-                  </div>
-
-                  <div className="space-y-1.5 border-b border-gray-800 pb-3">
-                    <div className="text-[#ffb703] font-extrabold uppercase text-xs tracking-wide">⌨️ En PC:</div>
-                    <p><b>Flechas / WASD</b>: Moverse · <b>Espacio / E / Enter</b>: Hablar o pasar texto</p>
-                    <p><b>F / K</b> o Clic en mapa: Atacar · <b>Q / Tab / 1-4</b>: Cambiar arma · <b>C / M</b>: Activar o pausar pelea · <b>Esc / P</b>: Partida</p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-slate-200 font-semibold">Botones táctiles en pantalla:</span>
-                    <button
-                      onClick={cycleGamepadMode}
-                      className="min-h-[42px] px-3.5 py-2 rounded-lg bg-slate-800 border border-sky-500/60 text-sky-300 font-bold text-xs cursor-pointer hover:bg-slate-700"
-                    >
-                      {gamepadMode === "auto" ? "AUTO" : gamepadMode === "show" ? "MOSTRAR" : "OCULTAR"}
-                    </button>
-                  </div>
+                <div className="flex-1 bg-[#0c101d] border-2 border-[#1e293b] !p-3.5 rounded-xl shadow-xl overflow-y-auto max-h-[68dvh] style-scrollbar">
+                  <MobileSettingsPanel
+                    settings={mobileSettings}
+                    onChange={updateMobileSettings}
+                    onReset={resetMobileSettings}
+                    isMuted={isMuted}
+                    onToggleMute={triggerMute}
+                    showGuide
+                  />
                 </div>
 
                 <button
                   onClick={() => setStartMenuSubView("main")}
-                  className="w-full min-h-[46px] mt-4 py-3 bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 rounded-xl font-sans text-sm uppercase font-extrabold cursor-pointer transition active:scale-95"
+                  className="w-full min-h-[46px] !mt-3 !py-3 bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 rounded-xl font-sans text-sm uppercase font-extrabold cursor-pointer transition active:scale-95"
                 >
                   🔙 VOLVER AL MENÚ
                 </button>
@@ -3451,112 +3452,156 @@ export default function App() {
           </div>
         )}
 
-        {/* Pause / Save Modal */}
+        {/* Pause / Save & Mobile Settings Modal */}
         {showSaveMenu && (
-          <div className="absolute inset-0 z-[24000] flex items-center justify-center bg-black/90 backdrop-blur-sm font-sans p-3 select-none">
-            <div className="relative bg-[#0d0f17] border-4 border-[#3b82f6] outline outline-3 outline-black rounded-xl p-4 sm:p-5 w-full max-w-sm sm:max-w-md max-h-[92dvh] overflow-y-auto shadow-[0_0_25px_rgba(59,130,246,0.25)] style-scrollbar">
+          <div className="absolute inset-0 z-[24000] flex items-center justify-center bg-black/85 backdrop-blur-sm font-sans !p-3 select-none">
+            <div className="relative bg-[#0d0f17] border-4 border-[#3b82f6] outline outline-3 outline-black rounded-xl !p-4 sm:!p-5 w-full max-w-sm sm:max-w-md max-h-[92dvh] flex flex-col shadow-[0_0_25px_rgba(59,130,246,0.25)]">
               <button
                 onClick={() => setShowSaveMenu(false)}
-                aria-label="Cerrar menú de partidas"
-                className="absolute top-2.5 right-2.5 text-[#3b82f6] font-extrabold border-2 border-[#3b82f6]/40 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-red-600 hover:text-white hover:border-black transition-all cursor-pointer text-xl"
+                aria-label="Cerrar menú de pausa"
+                className="absolute top-2.5 right-2.5 text-[#3b82f6] font-extrabold border-2 border-[#3b82f6]/40 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-lg hover:bg-red-600 hover:text-white hover:border-black transition-all cursor-pointer text-xl"
               >
                 ×
               </button>
 
-              <div className="text-center mb-4 pt-1">
+              <div className="text-center !mb-3 pt-1 shrink-0">
                 <h2 className="font-sans text-lg text-[#60a5fa] uppercase tracking-wide font-extrabold">
-                  💾 PARTIDA Y AJUSTES
+                  ⏸️ PAUSA Y AJUSTES
                 </h2>
-                <span className="inline-block h-1 w-24 bg-gradient-to-r from-transparent via-[#3b82f6] to-transparent mt-1.5"></span>
+                <span className="inline-block h-1 w-24 bg-gradient-to-r from-transparent via-[#3b82f6] to-transparent !mt-1"></span>
               </div>
 
-              {/* Quick Audio & Virtual Pad Controls */}
-              <div className="grid grid-cols-2 gap-2 mb-4 font-sans text-xs">
+              {/* Pause Menu Tabs: Partidas vs Celular y Controles */}
+              <div className="grid grid-cols-2 gap-2 !mb-3 shrink-0" role="tablist" aria-label="Secciones de pausa">
                 <button
-                  onClick={triggerMute}
-                  className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 font-bold hover:bg-slate-800 cursor-pointer"
+                  type="button"
+                  role="tab"
+                  aria-selected={pauseMenuTab === "saves"}
+                  onClick={() => setPauseMenuTab("saves")}
+                  className={`min-h-[42px] !px-3 !py-2 rounded-lg border-2 font-extrabold text-xs uppercase cursor-pointer transition ${
+                    pauseMenuTab === "saves"
+                      ? "bg-[#2563eb] border-sky-300 text-white shadow-[0_2px_0_#1e3a8a]"
+                      : "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800"
+                  }`}
                 >
-                  {isMuted ? "🔇 Audio: OFF" : "🔊 Audio: ON"}
+                  💾 Partidas
                 </button>
                 <button
-                  onClick={cycleGamepadMode}
-                  className="min-h-[44px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sky-300 font-bold hover:bg-slate-800 cursor-pointer"
+                  type="button"
+                  role="tab"
+                  aria-selected={pauseMenuTab === "settings"}
+                  onClick={() => setPauseMenuTab("settings")}
+                  className={`min-h-[42px] !px-3 !py-2 rounded-lg border-2 font-extrabold text-xs uppercase cursor-pointer transition ${
+                    pauseMenuTab === "settings"
+                      ? "bg-[#ffb703] border-amber-200 text-slate-950 shadow-[0_2px_0_#92400e]"
+                      : "bg-slate-900 border-slate-700 text-sky-300 hover:bg-slate-800"
+                  }`}
                 >
-                  🎮 Táctil: {gamepadMode === "auto" ? "AUTO" : gamepadMode === "show" ? "SÍ" : "NO"}
+                  📱 Celular y Controles
                 </button>
               </div>
 
-              <div className="space-y-3">
-                {saveSlots.map((s) => (
-                  <div
-                    key={s.slot}
-                    className={`p-3.5 rounded-xl border-2 transition-all ${
-                      s.empty
-                        ? "bg-[#11131f] border-dashed border-[#1e293b]"
-                        : "bg-[#161a2d] border-[#ffb703]"
-                    }`}
-                  >
-                    <div className="flex justify-between items-center mb-2 font-bold">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-md text-xs font-extrabold ${
-                          s.empty ? "bg-gray-800 text-gray-400" : "bg-[#b45309] text-white"
-                        }`}
-                      >
-                        📂 SLOT {s.slot}
-                      </span>
-                      {!s.empty && <span className="text-slate-300 text-xs">{s.timestamp}</span>}
-                    </div>
-
-                    {s.empty ? (
-                      <div className="text-slate-400 italic mb-2 text-sm">Espacio vacío</div>
-                    ) : (
-                      <div className="text-slate-200 space-y-1.5 mb-2.5">
-                        <div className="truncate flex items-center justify-between gap-2 text-sm font-bold">
-                          <span>📍 {getMapName(s.mapId)}</span>
-                          <span className="text-amber-300 shrink-0">Día {s.day}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-2 text-xs font-semibold bg-black/40 p-2 rounded-lg text-slate-200 text-center">
-                          <span>❤️ {s.hp}/{s.maxHp}</span>
-                          <span>💰 {s.ortizas}</span>
-                          <span>📱 {s.hasPhone ? "Sí" : "No"}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2.5 mt-1">
+              <div className="flex-1 overflow-y-auto style-scrollbar pr-0.5">
+                {pauseMenuTab === "saves" ? (
+                  <div>
+                    {/* Quick Audio & Virtual Pad Controls */}
+                    <div className="grid grid-cols-2 gap-2 !mb-3.5 font-sans text-xs">
                       <button
-                        onClick={() => handleSaveGame(s.slot)}
-                        className="min-h-[44px] py-2 bg-[#d97706] hover:bg-[#b45309] text-white border-b-4 border-amber-950 rounded-lg uppercase font-extrabold text-xs cursor-pointer transition active:scale-95"
+                        onClick={triggerMute}
+                        className="min-h-[42px] !px-3 !py-2 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 font-bold hover:bg-slate-800 cursor-pointer"
                       >
-                        💾 GUARDAR
+                        {isMuted ? "🔇 Audio: OFF" : "🔊 Audio: ON"}
                       </button>
-                      {!s.empty ? (
-                        <button
-                          onClick={() => handleLoadGame(s.slot)}
-                          className="min-h-[44px] py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white border-b-4 border-sky-950 rounded-lg uppercase font-extrabold text-xs cursor-pointer transition active:scale-95"
-                        >
-                          📂 CARGAR
-                        </button>
-                      ) : (
-                        <div className="min-h-[44px] bg-gray-900/30 border border-dashed border-gray-800 rounded-lg opacity-30"></div>
-                      )}
+                      <button
+                        onClick={cycleGamepadMode}
+                        className="min-h-[42px] !px-3 !py-2 rounded-lg border border-slate-700 bg-slate-900 text-sky-300 font-bold hover:bg-slate-800 cursor-pointer"
+                      >
+                        🎮 Táctil: {gamepadMode === "auto" ? "AUTO" : gamepadMode === "show" ? "SÍ" : "NO"}
+                      </button>
                     </div>
-                  </div>
-                ))}
-              </div>
 
-              <button
-                onClick={() => setShowTrucosHack(true)}
-                className="w-full min-h-[44px] mt-3 py-2 px-3 text-xs text-rose-400 bg-[#180a0a] border border-dashed border-[#b91c1c] rounded-lg uppercase font-extrabold hover:bg-[#2d0f0f] active:scale-95 transition-all cursor-pointer"
-              >
-                💀 TRUCOS Y HACKS
-              </button>
+                    <div className="space-y-3">
+                      {saveSlots.map((s) => (
+                        <div
+                          key={s.slot}
+                          className={`!p-3.5 rounded-xl border-2 transition-all ${
+                            s.empty
+                              ? "bg-[#11131f] border-dashed border-[#1e293b]"
+                              : "bg-[#161a2d] border-[#ffb703]"
+                          }`}
+                        >
+                          <div className="flex justify-between items-center !mb-2 font-bold">
+                            <span
+                              className={`!px-2.5 !py-0.5 rounded-md text-xs font-extrabold ${
+                                s.empty ? "bg-gray-800 text-gray-400" : "bg-[#b45309] text-white"
+                              }`}
+                            >
+                              📂 SLOT {s.slot}
+                            </span>
+                            {!s.empty && <span className="text-slate-300 text-xs">{s.timestamp}</span>}
+                          </div>
+
+                          {s.empty ? (
+                            <div className="text-slate-400 italic !mb-2 text-sm">Espacio vacío</div>
+                          ) : (
+                            <div className="text-slate-200 space-y-1.5 !mb-2.5">
+                              <div className="truncate flex items-center justify-between gap-2 text-sm font-bold">
+                                <span>📍 {getMapName(s.mapId)}</span>
+                                <span className="text-amber-300 shrink-0">Día {s.day}</span>
+                              </div>
+                              <div className="grid grid-cols-3 gap-2 text-xs font-semibold bg-black/40 !p-2 rounded-lg text-slate-200 text-center">
+                                <span>❤️ {s.hp}/{s.maxHp}</span>
+                                <span>💰 {s.ortizas}</span>
+                                <span>📱 {s.hasPhone ? "Sí" : "No"}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-2 gap-2.5 !mt-1">
+                            <button
+                              onClick={() => handleSaveGame(s.slot)}
+                              className="min-h-[42px] !py-2 bg-[#d97706] hover:bg-[#b45309] text-white border-b-4 border-amber-950 rounded-lg uppercase font-extrabold text-xs cursor-pointer transition active:scale-95"
+                            >
+                              💾 GUARDAR
+                            </button>
+                            {!s.empty ? (
+                              <button
+                                onClick={() => handleLoadGame(s.slot)}
+                                className="min-h-[42px] !py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white border-b-4 border-sky-950 rounded-lg uppercase font-extrabold text-xs cursor-pointer transition active:scale-95"
+                              >
+                                📂 CARGAR
+                              </button>
+                            ) : (
+                              <div className="min-h-[42px] bg-gray-900/30 border border-dashed border-gray-800 rounded-lg opacity-30"></div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      onClick={() => setShowTrucosHack(true)}
+                      className="w-full min-h-[42px] !mt-3 !py-2 !px-3 text-xs text-rose-400 bg-[#180a0a] border border-dashed border-[#b91c1c] rounded-lg uppercase font-extrabold hover:bg-[#2d0f0f] active:scale-95 transition-all cursor-pointer"
+                    >
+                      💀 TRUCOS Y HACKS
+                    </button>
+                  </div>
+                ) : (
+                  <MobileSettingsPanel
+                    settings={mobileSettings}
+                    onChange={updateMobileSettings}
+                    onReset={resetMobileSettings}
+                    isMuted={isMuted}
+                    onToggleMute={triggerMute}
+                  />
+                )}
+              </div>
 
               <button
                 onClick={() => setShowSaveMenu(false)}
-                className="w-full min-h-[48px] mt-2.5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl border-b-4 border-red-950 text-sm uppercase font-extrabold cursor-pointer transition active:scale-95"
+                className="w-full min-h-[46px] !mt-3 !py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl border-b-4 border-red-950 text-sm uppercase font-extrabold cursor-pointer transition active:scale-95 shrink-0"
               >
-                REGRESAR A CARLOS PAZ
+                REANUDAR PARTIDA
               </button>
             </div>
           </div>

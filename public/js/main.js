@@ -79,6 +79,7 @@ window.TransitionSystem = TransitionSystem;
 /* --- SAFE TACTILE HAPTIC FEEDBACK --- */
 window.triggerHaptic = function(pattern) {
   try {
+    if (window.CP_MOBILE_SETTINGS && window.CP_MOBILE_SETTINGS.hapticsEnabled === false) return;
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       navigator.vibrate(pattern);
     }
@@ -1202,7 +1203,11 @@ const GameEngine = {
         return;
       }
 
-      if (window.CombatSystem && window.CombatSystem.isCombatUnlocked) {
+      if (
+        window.CombatSystem &&
+        window.CombatSystem.isCombatUnlocked &&
+        !(window.CP_MOBILE_SETTINGS && window.CP_MOBILE_SETTINGS.tapToAttack === false)
+      ) {
         if (window.CombatSystem.handleCanvasTap(clickX, clickY)) {
           e.stopPropagation();
           e.preventDefault();
@@ -1425,7 +1430,11 @@ const GameEngine = {
     this.ctx.save();
 
     // Screen Shake effect when damaged or slamming reposera - rounded to integers to prevent subpixel black seam lines!
-    if (window.CombatSystem && window.CombatSystem.shakeTimer > 0) {
+    if (
+      window.CombatSystem &&
+      window.CombatSystem.shakeTimer > 0 &&
+      !(window.CP_MOBILE_SETTINGS && window.CP_MOBILE_SETTINGS.screenShake === false)
+    ) {
       const sdx = (Math.random() - 0.5) * window.CombatSystem.shakeAmount;
       const sdy = (Math.random() - 0.5) * window.CombatSystem.shakeAmount;
       this.ctx.translate(Math.round(sdx), Math.round(sdy));
@@ -3099,6 +3108,7 @@ const CombatSystem = {
 
   triggerScreenShake: function(amount, durationFrames) {
     if (
+      (window.CP_MOBILE_SETTINGS && window.CP_MOBILE_SETTINGS.screenShake === false) ||
       window.isMenuOpen ||
       window.isPhoneActive ||
       window.isShopping ||

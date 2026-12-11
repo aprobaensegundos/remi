@@ -787,8 +787,12 @@ const Player = {
         joystickHandle.style.transform = `translate(${dx}px, ${dy}px) scale(0.96)`;
         joystickBase.classList.add("active-glow");
 
-        // Action zone threshold trigger
-        const deadzone = maxRadius * 0.22;
+        // Action zone threshold trigger (respects user sensitivity setting)
+        const deadzoneRatio =
+          window.CP_MOBILE_SETTINGS && typeof window.CP_MOBILE_SETTINGS.deadzoneRatio === "number"
+            ? window.CP_MOBILE_SETTINGS.deadzoneRatio
+            : 0.22;
+        const deadzone = maxRadius * deadzoneRatio;
         if (distance > deadzone) {
           const angle = Math.atan2(dy, dx); // radians from -PI to PI
           const deg = angle * (180 / Math.PI); // degrees -180 to 180
