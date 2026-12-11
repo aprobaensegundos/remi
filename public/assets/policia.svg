@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+  <!-- Police Hat -->
+  <rect x="4" y="0" width="8" height="3" fill="#1e3a8a" />
+  <rect x="3" y="2" width="10" height="1" fill="#000000" />
+  <rect x="7" y="1" width="2" height="1" fill="#eab308" /> <!-- Badge -->
+
+  <!-- Face / Aviators -->
+  <rect x="5" y="3" width="6" height="4" fill="#fce4c8" />
+  <rect x="5" y="4" width="6" height="2" fill="#000000" /> <!-- Aviators -->
+  
+  <!-- Uniform Top -->
+  <rect x="4" y="7" width="8" height="5" fill="#1e40af" />
+  <rect x="7" y="7" width="2" height="5" fill="#1e3a8a" /> <!-- Tie / line -->
+  <rect x="4" y="10" width="8" height="1" fill="#000000" /> <!-- Belt -->
+  <rect x="7" y="10" width="2" height="1" fill="#eab308" /> <!-- Belt Buckle -->
+  
+  <!-- Arms/Sleeves -->
+  <rect x="3" y="7" width="1" height="3" fill="#1e40af" />
+  <rect x="12" y="7" width="1" height="3" fill="#1e40af" />
+  
+  <rect x="3" y="10" width="1" height="1" fill="#fce4c8" /> <!-- Hands -->
+  <rect x="12" y="10" width="1" height="1" fill="#fce4c8" />
+  
+  <!-- Pants -->
+  <rect x="4" y="12" width="8" height="3" fill="#1e3a8a" />
+  
+  <!-- Boots -->
+  <rect x="4" y="15" width="3" height="1" fill="#000000" />
+  <rect x="9" y="15" width="3" height="1" fill="#000000" />
+</svg>

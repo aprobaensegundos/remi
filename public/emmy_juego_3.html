@@ -1,0 +1,3464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Copa Carlos Paz Futsal — Torneo Oficial</title>
+    <style>
+        :root {
+            --bg-dark: #090f1d;
+            --card-dark: #131e33;
+            --surface: #0d1526;
+            --border: #263650;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --flying-gk: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Menu / Standings Modal */
+        #menu-container {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(9, 15, 29, 0.98);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 12px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tourney-banner {
+            width: 100%;
+            max-width: 960px;
+            background-color: var(--card-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tourney-title-block h1 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 0.2px;
+        }
+
+        .tourney-sub {
+            margin: 2px 0 0 0;
+            font-size: 0.77rem;
+            color: var(--text-muted);
+        }
+
+        .phase-tag {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .phase-tag.knockout {
+            border-color: #a855f7;
+            color: #e9d5ff;
+            background-color: rgba(88, 28, 135, 0.35);
+        }
+
+        .phase-tag.eliminated {
+            border-color: #ef4444;
+            color: #fecaca;
+            background-color: rgba(127, 29, 29, 0.45);
+        }
+
+        .phase-tag.champion {
+            border-color: #f59e0b;
+            color: #fef08a;
+            background-color: rgba(146, 64, 14, 0.45);
+        }
+
+        .menu-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            width: 100%;
+            max-width: 960px;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        @media (max-width: 780px) {
+            .menu-layout {
+                flex-direction: column;
+            }
+        }
+
+        .menu-left {
+            flex: 1;
+            background-color: var(--card-dark);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .menu-right {
+            flex: 1.5;
+            background-color: var(--card-dark);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            background-color: var(--surface);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-height: 40px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .result-toast {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.79rem;
+            font-weight: 600;
+            line-height: 1.38;
+            background-color: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #a7f3d0;
+            display: none;
+            text-align: left;
+        }
+
+        .result-toast.warn {
+            background-color: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+        }
+
+        .result-toast.gold {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fde68a;
+        }
+
+        .schedule-banner {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.4;
+            background: rgba(30, 58, 138, 0.25);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            color: #bfdbfe;
+            display: none;
+            text-align: left;
+        }
+
+        .match-stats-card {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .stat-val {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .stat-lbl {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .matchup-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+        }
+
+        .team-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 41%;
+        }
+
+        .kit-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            border: 3px solid #ffffff;
+        }
+
+        .club-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .club-origin {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .vs {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .difficulty-strip {
+            margin-top: 8px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.74rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .diff-bars {
+            display: inline-flex;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .diff-seg {
+            width: 10px;
+            height: 7px;
+            border-radius: 2px;
+            background: #1e293b;
+        }
+
+        .diff-seg.on {
+            background: #f59e0b;
+        }
+
+        .diff-seg.on.high {
+            background: #ef4444;
+        }
+
+        .menu-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-btn {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 14px;
+            font-size: 0.86rem;
+            background-color: var(--primary);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .menu-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .menu-btn:active {
+            transform: scale(0.985);
+        }
+
+        .menu-btn.reset-btn {
+            background-color: #d97706;
+        }
+
+        .menu-btn.reset-btn:hover {
+            background-color: #b45309;
+        }
+
+        .menu-btn.resume-btn {
+            background-color: #059669;
+        }
+
+        .menu-btn.resume-btn:hover {
+            background-color: #047857;
+        }
+
+        .menu-btn.secondary-btn {
+            background-color: #334155;
+            min-height: 44px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .menu-btn.secondary-btn:hover {
+            background-color: #475569;
+        }
+
+        .table-scroll {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 315px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--surface);
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76rem;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .standings-table th {
+            background-color: #090f1d;
+            color: #94a3b8;
+            padding: 7px 6px;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .standings-table td {
+            padding: 6px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        .standings-table tr.qualify-zone td:first-child {
+            box-shadow: inset 3px 0 0 #10b981;
+        }
+
+        .standings-table tr.highlight-us {
+            background-color: rgba(245, 158, 11, 0.18) !important;
+            font-weight: 700;
+        }
+
+        .standings-table tr.highlight-us td {
+            color: #fde68a;
+        }
+
+        .standings-table tr.highlight-rival {
+            background-color: rgba(59, 130, 246, 0.16) !important;
+        }
+
+        .standings-table tr.highlight-rival td {
+            color: #93c5fd;
+        }
+
+        .table-legend {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Cuadro Eliminatorio */
+        .bracket-scroll {
+            overflow-y: auto;
+            max-height: 330px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 2px;
+        }
+
+        .bracket-round-group {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .bracket-round-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bracket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 6px;
+        }
+
+        .match-card {
+            background-color: #162032;
+            border: 1px solid #2a3950;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .match-card.us-match {
+            border-color: #f59e0b;
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+
+        .match-card.secret-card {
+            border-color: #9333ea;
+            background-color: rgba(88, 28, 135, 0.18);
+        }
+
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .match-row.winner {
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .match-row.loser {
+            color: #64748b;
+        }
+
+        .mini-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Live Match View */
+        .game-container {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            width: 100vw;
+            height: 100dvh;
+            padding: 8px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            flex: 1 1 auto;
+            background-color: #0e3a4a;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            touch-action: none;
+            max-height: 96dvh;
+            max-width: calc(100vw - 274px);
+            width: auto;
+            aspect-ratio: 700 / 450;
+            cursor: crosshair;
+        }
+
+        .sidebar {
+            width: 254px;
+            min-width: 230px;
+            background-color: var(--card-dark);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 96dvh;
+            overflow-y: auto;
+            gap: 8px;
+        }
+
+        .header-mini {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .header-mini h2 {
+            font-size: 0.9rem;
+            margin: 0;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .stage-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rival-read-bar {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .tactic-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .tactic-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .tactic-btn {
+            min-height: 44px;
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: left;
+            border: 1px solid #334155;
+            background-color: var(--surface);
+            color: #cbd5e1;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tactic-btn small {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .tactic-btn.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: #93c5fd;
+        }
+
+        .tactic-btn.active small {
+            color: #dbeafe;
+        }
+
+        .flying-gk-btn {
+            width: 100%;
+            min-height: 46px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 2px solid #475569;
+            background: #1e293b;
+            color: #f8fafc;
+            font-weight: 800;
+            font-size: 0.79rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.15s ease;
+        }
+
+        .flying-gk-btn.active {
+            background: linear-gradient(135deg, #ca8a04, #eab308);
+            border-color: #fef08a;
+            color: #090f1d;
+            box-shadow: 0 0 14px rgba(234, 179, 8, 0.35);
+        }
+
+        .gk-warning {
+            display: none;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #fecaca;
+            background: rgba(185, 28, 28, 0.28);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            border-radius: 6px;
+            padding: 5px 8px;
+            text-align: center;
+        }
+
+        .gk-warning.show {
+            display: block;
+        }
+
+        .rotate-btn {
+            width: 100%;
+            min-height: 42px;
+            padding: 7px 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1.5px solid #38bdf8;
+            background: rgba(14, 116, 144, 0.35);
+            color: #e0f2fe;
+            font-weight: 800;
+            font-size: 0.77rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.14s ease;
+        }
+
+        .rotate-btn:hover {
+            background: rgba(14, 165, 233, 0.38);
+        }
+
+        .rotate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .botines-badge {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.5);
+            color: #a7f3d0;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 0.71rem;
+            font-weight: 800;
+        }
+
+        .botines-badge.show {
+            display: flex;
+        }
+
+        .portrait-rotate-banner {
+            display: none;
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            width: calc(100vw - 16px);
+            max-width: 420px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1.5px solid #38bdf8;
+            color: #e0f2fe;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .portrait-rotate-banner button {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            border-radius: 6px;
+            min-width: 28px;
+            min-height: 28px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        @media (max-width: 560px) and (orientation: portrait) {
+            .portrait-rotate-banner:not(.dismissed) {
+                display: flex;
+            }
+        }
+
+        .tactical-tip {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #24334b;
+            padding: 7px 8px;
+            border-radius: 7px;
+            line-height: 1.38;
+        }
+
+        .tactical-tip b {
+            color: #e2e8f0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        button.btn-action {
+            flex: 1;
+            min-height: 44px;
+            padding: 8px 10px;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        button.btn-action:hover {
+            background-color: #334155;
+        }
+
+        @media (max-height: 520px), (max-width: 840px) {
+            .sidebar {
+                width: 220px;
+                min-width: 202px;
+                padding: 8px;
+            }
+            canvas {
+                max-width: calc(100vw - 236px);
+            }
+        }
+
+        @media (orientation: portrait) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 8px;
+                padding: 8px;
+            }
+            canvas {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 100%;
+                max-height: 44dvh;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                flex: 1 1 auto;
+            }
+            .tactic-selector {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+            }
+            .tactic-title {
+                grid-column: span 3;
+            }
+            .tactic-btn {
+                flex-direction: column;
+                align-items: flex-start;
+                font-size: 0.72rem;
+                padding: 6px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="menu-container">
+        <div class="tourney-banner">
+            <div class="tourney-title-block">
+                <h1>🏆 COPA CARLOS PAZ · FUTSAL NOCTURNO</h1>
+                <p class="tourney-sub" id="tourney-subtitle">Fase 1: Liga de 4 Fechas por Puntos · Clasifica Top 4 a Octavos</p>
+            </div>
+            <div class="phase-tag" id="phase-badge">LIGA · FECHA 1 / 4</div>
+        </div>
+
+        <div class="menu-layout">
+            <div class="menu-left">
+                <div class="result-toast" id="last-match-toast"></div>
+                <div class="schedule-banner" id="schedule-banner"></div>
+
+                <div class="match-stats-card" id="post-match-stats">
+                    <div class="stat-cell"><span class="stat-val" id="stat-poss">50%</span><span class="stat-lbl">Posesión</span></div>
+                    <div class="stat-cell"><span class="stat-val" id="stat-shots">0</span><span class="stat-lbl">Remates</span></div>
+                    <div class="stat-cell"><span class="stat-val" id="stat-onetouch">0</span><span class="stat-lbl">1-Toque</span></div>
+                    <div class="stat-cell"><span class="stat-val" id="stat-steals">0</span><span class="stat-lbl">Robos</span></div>
+                </div>
+
+                <div style="width: 100%;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;" id="match-fixture-info">Choque Oficial de esta Noche</div>
+                    <div class="matchup-box">
+                        <div class="team-badge">
+                            <span class="kit-dot" id="us-kit-dot" style="background:#2563eb;border-color:#93c5fd;">⚽</span>
+                            <span class="club-name">C.P. Futsal</span>
+                            <span class="club-origin">Azul · Local</span>
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="team-badge">
+                            <span class="kit-dot" id="rival-kit-dot" style="background:#b91c1c;border-color:#111827;">🔴</span>
+                            <span class="club-name" id="rival-name">Patronato Futsal</span>
+                            <span class="club-origin" id="rival-origin">Liga Carlos Paz</span>
+                        </div>
+                    </div>
+
+                    <div class="difficulty-strip">
+                        <span id="stage-diff-label" style="font-weight:800; color:#fde68a;">Nivel Fecha 1: Inicial</span>
+                        <div class="diff-bars" id="stage-diff-bars" aria-label="Nivel de dificultad"></div>
+                    </div>
+
+                    <p id="rival-flavor" style="font-size: 0.75rem; color: #94a3b8; margin: 8px 0 0 0; line-height: 1.38;">
+                        Tocá compañeros para pasar al 1 toque, tocá cancha libre para conducir, o apuntá al arco rival. Activá Arquero Jugador (5v4) solo si querés arriesgar.
+                    </p>
+                </div>
+
+                <div class="menu-actions">
+                    <button class="menu-btn resume-btn" id="btn-resume-match" style="display:none;" onclick="resumeActiveMatch()">▶ VOLVER AL PARTIDO</button>
+                    <button class="menu-btn" id="btn-primary-action" onclick="handlePrimaryMenuAction()">🌙⚽ JUGAR PARTIDO DE ESTA NOCHE</button>
+                    <button class="menu-btn secondary-btn" id="btn-exit-emmy" onclick="exitToRamiRPG()">🚪 Volver a hablar con Emmy</button>
+                </div>
+            </div>
+
+            <div class="menu-right">
+                <div class="tab-bar">
+                    <button class="tab-btn active" id="tab-league" onclick="switchMenuTab('league')">📊 Liga (4 Fechas)</button>
+                    <button class="tab-btn" id="tab-knockout" onclick="switchMenuTab('knockout')">🏆 Cuadro Octavos (16)</button>
+                </div>
+
+                <div id="panel-league" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+                    <div class="table-scroll">
+                        <table class="standings-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Club</th>
+                                    <th>PJ</th>
+                                    <th>G</th>
+                                    <th>E</th>
+                                    <th>P</th>
+                                    <th>DG</th>
+                                    <th style="text-align:center;">Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-legend">
+                        <span style="color:#34d399;">▌ Puestos 1° al 4° clasifican a Octavos de Final</span>
+                        <span id="league-progress-label">0 / 4 fechas jugadas</span>
+                    </div>
+                </div>
+
+                <div id="panel-knockout" style="display:none; flex-direction:column; flex:1; min-height:0;">
+                    <div class="bracket-scroll" id="bracket-container"></div>
+                    <div class="table-legend">
+                        <span>Equipos de otras ciudades, países y universos bizarros</span>
+                        <span style="color:#c084fc;">Jefe Secreto oculto hasta la Final</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="portrait-rotate-banner" id="portrait-rotate-banner">
+        <span>📱 Girá el celu horizontal para ver toda la cancha</span>
+        <button type="button" aria-label="Cerrar aviso" onclick="dismissPortraitHint()">×</button>
+    </div>
+
+    <div class="game-container">
+        <canvas id="courtCanvas" width="700" height="450"></canvas>
+
+        <div class="sidebar">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="header-mini">
+                    <h2 id="sidebar-stage-title">Fecha 1 / 4</h2>
+                    <span class="stage-sub" id="sidebar-diff-tag">Nivel 1/8 · Inicial</span>
+                </div>
+
+                <div class="status-bar">
+                    <span id="sidebar-teams-label" style="color: #60a5fa; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">C.P. vs RIVAL</span>
+                    <span id="scoreboard-text" style="color: #ffffff; font-size:0.95rem;">0 - 0</span>
+                </div>
+
+                <div class="botines-badge" id="botines-hud-badge">
+                    <span id="botines-hud-label">👟 Botines Nv.1</span>
+                    <span id="botines-hud-bonus">+8% Agil · +6% Pot</span>
+                </div>
+
+                <div class="rival-read-bar" id="rival-read-bar">
+                    <span style="color:#94a3b8; font-weight:700;">Rival:</span>
+                    <span id="rival-play-read" style="color:#fde68a; font-weight:800;">Paralela</span>
+                </div>
+
+                <div class="tactic-selector">
+                    <div class="tactic-title">Defensa (1-3):</div>
+                    <button class="tactic-btn active" id="def-individual" onclick="setDefensiveTactic('individual')">
+                        <span>🛡️ Presión</span><small>vs Paralela</small>
+                    </button>
+                    <button class="tactic-btn" id="def-rombo" onclick="setDefensiveTactic('rombo')">
+                        <span>🔷 Rombo</span><small>vs Diagonal</small>
+                    </button>
+                    <button class="tactic-btn" id="def-bloque" onclick="setDefensiveTactic('bloque')">
+                        <span>🧱 Bloque</span><small>vs Pívot</small>
+                    </button>
+                </div>
+
+                <div>
+                    <div class="tactic-title" style="margin-bottom:5px;">Ataque y Rotación (R / G):</div>
+                    <button class="flying-gk-btn" id="btn-flying-gk" onclick="toggleFlyingGoalkeeper()">
+                        <span>⚡ Arquero Jugador</span>
+                        <span id="flying-gk-badge" style="font-size:0.7rem; opacity:0.9;">OFF</span>
+                    </button>
+                    <button class="rotate-btn" id="btn-rotate-attack" onclick="triggerOffensiveRotation(true)">
+                        <span>🔄 Rotar Ataque</span>
+                        <span style="font-size:0.68rem; opacity:0.9;">Tecla R</span>
+                    </button>
+                    <div class="gk-warning" id="gk-open-warning">⚠️ ARCO VACÍO — ¡CUIDADO CON LA CONTRA!</div>
+                </div>
+
+                <div class="tactical-tip">
+                    <b>Controles Futsal:</b><br>
+                    • <b>Aro verde</b>: Pase limpio · <b>Click compañero</b>: Pase.<br>
+                    • <b>🔄 Rotar (R)</b>: Desmarque 4-0 y paredes.<br>
+                    • <b>Click cancha / WASD</b>: Conducir · <b>Arco rival</b>: Remate.
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-action" id="btn-view-table" onclick="openStandingsDuringMatch()">📊 Ver Tabla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('courtCanvas');
+        const ctx = canvas.getContext('2d');
+        const STORAGE_KEY = "futsal_championship_v2";
+        const urlParams = new URLSearchParams(window.location.search);
+        const isMutedParam = urlParams.get('muted') === '1';
+        const canPlayParam = urlParams.get('canPlay') !== '0';
+        const waitMsgParam = urlParams.get('waitMsg') || "";
+        const nextDayParam = Number(urlParams.get('nextDay') || 0);
+
+        // Strictly escalating difficulty across all 8 tournament stages (mirrors src/game/futsalEngine.ts)
+        const STAGE_PROFILES = [
+            { stageIndex: 0, label: "Fecha 1 / 4", tierLabel: "Inicial",      speedMult: 0.78, passCooldownSec: 1.55, interceptRadius: 11.0, gkReaction: 0.75, shotAggression: 0.35, telegraphClarity: "full" },
+            { stageIndex: 1, label: "Fecha 2 / 4", tierLabel: "Media-Baja",   speedMult: 0.92, passCooldownSec: 1.35, interceptRadius: 13.0, gkReaction: 0.88, shotAggression: 0.45, telegraphClarity: "full" },
+            { stageIndex: 2, label: "Fecha 3 / 4", tierLabel: "Media-Alta",   speedMult: 1.06, passCooldownSec: 1.16, interceptRadius: 15.0, gkReaction: 1.02, shotAggression: 0.56, telegraphClarity: "partial" },
+            { stageIndex: 3, label: "Fecha 4 / 4", tierLabel: "Clásico Alto", speedMult: 1.18, passCooldownSec: 1.02, interceptRadius: 16.5, gkReaction: 1.15, shotAggression: 0.65, telegraphClarity: "partial" },
+            { stageIndex: 4, label: "Octavos",     tierLabel: "Difícil",      speedMult: 1.26, passCooldownSec: 0.92, interceptRadius: 18.0, gkReaction: 1.24, shotAggression: 0.72, telegraphClarity: "partial" },
+            { stageIndex: 5, label: "Cuartos",     tierLabel: "Muy Alta",     speedMult: 1.34, passCooldownSec: 0.84, interceptRadius: 19.5, gkReaction: 1.34, shotAggression: 0.78, telegraphClarity: "minimal" },
+            { stageIndex: 6, label: "Semifinal",   tierLabel: "Élite",        speedMult: 1.42, passCooldownSec: 0.76, interceptRadius: 21.0, gkReaction: 1.44, shotAggression: 0.85, telegraphClarity: "minimal" },
+            { stageIndex: 7, label: "GRAN FINAL",  tierLabel: "Jefe Secreto", speedMult: 1.52, passCooldownSec: 0.68, interceptRadius: 22.5, gkReaction: 1.55, shotAggression: 0.92, telegraphClarity: "minimal" }
+        ];
+
+        function getStageDifficulty(state) {
+            if (state.phase === "knockout") {
+                const idx = Math.max(4, Math.min(7, 4 + Math.max(0, state.knockoutRound || 0)));
+                return STAGE_PROFILES[idx];
+            }
+            const idx = Math.max(0, Math.min(3, Math.max(0, state.leagueRound || 0)));
+            return STAGE_PROFILES[idx];
+        }
+
+        let audioCtx = null;
+        function playSound(kind) {
+            if (isMutedParam) return;
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const t = audioCtx.currentTime;
+                if (kind === 'kick') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(190, t);
+                    osc.frequency.exponentialRampToValueAtTime(70, t + 0.08);
+                    gain.gain.setValueAtTime(0.11, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+                    osc.start(t); osc.stop(t + 0.09);
+                } else if (kind === 'onetouch') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, t);
+                    osc.frequency.exponentialRampToValueAtTime(780, t + 0.09);
+                    gain.gain.setValueAtTime(0.09, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                    osc.start(t); osc.stop(t + 0.11);
+                } else if (kind === 'save') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, t);
+                    osc.frequency.exponentialRampToValueAtTime(55, t + 0.12);
+                    gain.gain.setValueAtTime(0.1, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                    osc.start(t); osc.stop(t + 0.14);
+                } else if (kind === 'steal') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(340, t);
+                    osc.frequency.setValueAtTime(480, t + 0.05);
+                    gain.gain.setValueAtTime(0.07, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+                    osc.start(t); osc.stop(t + 0.13);
+                } else if (kind === 'goal') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(440, t);
+                    osc.frequency.setValueAtTime(554, t + 0.09);
+                    osc.frequency.setValueAtTime(660, t + 0.18);
+                    osc.frequency.setValueAtTime(880, t + 0.27);
+                    gain.gain.setValueAtTime(0.1, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+                    osc.start(t); osc.stop(t + 0.46);
+                } else if (kind === 'whistle') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(2050, t);
+                    osc.frequency.setValueAtTime(1850, t + 0.12);
+                    gain.gain.setValueAtTime(0.08, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                    osc.start(t); osc.stop(t + 0.26);
+                }
+            } catch (e) {}
+        }
+
+        const TEAMS = {
+            us:         { key: "us", name: "Carlos Paz Futsal", shortName: "C.P. Futsal", origin: "Tu Equipo · Carlos Paz", emoji: "⚽", primary: "#2563eb", trim: "#93c5fd", text: "#ffffff", flavor: "El Dream Team de la Costanera dirigido por Emmy." },
+            patronato:  { key: "patronato", name: "Patronato Futsal", shortName: "Patronato", origin: "Liga Carlos Paz", emoji: "🔴", primary: "#b91c1c", trim: "#111827", text: "#ffffff", flavor: "Arrancan tranquilos pero buscan la paralela por las bandas." },
+            makabi:     { key: "makabi", name: "Makabi Futsal", shortName: "Makabi", origin: "Liga Carlos Paz", emoji: "🩵", primary: "#0284c7", trim: "#f8fafc", text: "#ffffff", flavor: "Rotan mucho en 4-0 buscando sorprender por la raya." },
+            talleres:   { key: "talleres", name: "Talleres de CBA", shortName: "Talleres", origin: "Liga Cordobesa", emoji: "🔵", primary: "#1e3a8a", trim: "#f8fafc", text: "#ffffff", flavor: "Presión alta y transiciones rápidas al espacio." },
+            belgrano:   { key: "belgrano", name: "Belgrano de CBA", shortName: "Belgrano", origin: "Liga Cordobesa", emoji: "⚓", primary: "#38bdf8", trim: "#0c4a6e", text: "#090b10", flavor: "Juegan con pívot aguantando todo en el área." },
+            boca:       { key: "boca", name: "Boca Futsal", shortName: "Boca", origin: "Metropolitano", emoji: "🟡", primary: "#172554", trim: "#facc15", text: "#facc15", flavor: "Mística copera, marca pegajosa y remates potentes." },
+            river:      { key: "river", name: "River Futsal", shortName: "River", origin: "Metropolitano", emoji: "⚪", primary: "#f8fafc", trim: "#dc2626", text: "#b91c1c", flavor: "Toque de primera con cortes diagonales filosos." },
+            cacp:       { key: "cacp", name: "Atl. Carlos Paz", shortName: "Atl. C.P.", origin: "Clásico Local", emoji: "🐏", primary: "#be123c", trim: "#fbbf24", text: "#ffffff", flavor: "El clásico del barrio: intensidad al límite y cero regalos." },
+            rosario:    { key: "rosario", name: "Rosario Central Futsal", shortName: "Rosario C.", origin: "Rosario · Santa Fe", emoji: "🦁", primary: "#1d4ed8", trim: "#facc15", text: "#ffffff", flavor: "Campeón del torneo paralelo del Paraná." },
+            bikini:     { key: "bikini", name: "Fondo de Bikini FC", shortName: "Bikini FC", origin: "Dibujos Animados", emoji: "🍍", primary: "#eab308", trim: "#78350f", text: "#090b10", flavor: "Bob Esponja ataja con espátula y Calamardo protesta todo." },
+            niupi:      { key: "niupi", name: "Niupi FC (Supercampeones)", shortName: "Niupi FC", origin: "Anime Clásico", emoji: "⚡", primary: "#ffffff", trim: "#2563eb", text: "#1e3a8a", flavor: "Tiros con efecto y paredes a velocidad anime." },
+            carpinchos: { key: "carpinchos", name: "Carpinchos de Nordelta", shortName: "Carpinchos", origin: "Fauna VIP", emoji: "🧉", primary: "#78350f", trim: "#fef08a", text: "#ffffff", flavor: "Frialdad absoluta con el mate en la mano." },
+            muni:       { key: "muni", name: "Inspectores Muni FC", shortName: "Muni FC", origin: "Multas VCP", emoji: "🚓", primary: "#16a34a", trim: "#f97316", text: "#ffffff", flavor: "Te cortan cada pase descuidado como si fuera infracción." },
+            flamengo:   { key: "flamengo", name: "Flamengo Playa", shortName: "Flamengo", origin: "Río de Janeiro · Brasil", emoji: "🇧🇷", primary: "#dc2626", trim: "#111827", text: "#ffffff", flavor: "Joga bonito de futsal con diagonales explosivas." },
+            napoli:     { key: "napoli", name: "Napoli del Diego", shortName: "Napoli", origin: "Nápoles · Italia", emoji: "🇮🇹", primary: "#0ea5e9", trim: "#ffffff", text: "#ffffff", flavor: "Barrilete cósmico a puro enganche y toque corto." },
+            shrek:      { key: "shrek", name: "Ogros del Pantano", shortName: "Pantano FC", origin: "Muy Muy Lejano", emoji: "🧅", primary: "#4d7c0f", trim: "#713f12", text: "#ffffff", flavor: "Pívot inamovible y pelotazos con fuerza bruta." },
+            tubolux:    { key: "tubolux", name: "Cyber Tubolux Esports", shortName: "Tubolux", origin: "Ciber de Carlos Paz", emoji: "🖥️", primary: "#7e22ce", trim: "#22d3ee", text: "#ffffff", flavor: "El Negro del Ciber metió overclocking en los botines." },
+            madrid:     { key: "madrid", name: "Real Galácticos", shortName: "Galácticos", origin: "Madrid · España", emoji: "🇪🇸", primary: "#f8fafc", trim: "#f59e0b", text: "#1e293b", flavor: "Contraataques letales y arquero con reflejos felinos." },
+            akatsuki:   { key: "akatsuki", name: "Akatsuki Futsal", shortName: "Akatsuki", origin: "Aldea de la Lluvia", emoji: "☁️", primary: "#18181b", trim: "#ef4444", text: "#ffffff", flavor: "Circulación endiablada entre clones de sombra." },
+            japon:      { key: "japon", name: "Blue Lock Selección", shortName: "Blue Lock", origin: "Tokio · Japón", emoji: "🇯🇵", primary: "#1e3a8a", trim: "#38bdf8", text: "#ffffff", flavor: "Puro egoísmo delantero y remates al ángulo." },
+            secret_boss:{ key: "secret_boss", name: "El Cucú Supremo XI", shortName: "Cucú Supremo", origin: "Jefe Secreto · Dimensión Cucú", emoji: "👑", primary: "#7f1d1d", trim: "#fbbf24", text: "#fde68a", flavor: "Comandado por el Duende Pritty, Paco Turbo y la Nona Dorada. ¡La gloria eterna en juego!" }
+        };
+
+        const ROUND_NAMES = ["Octavos de Final", "Cuartos de Final", "Semifinal", "GRAN FINAL"];
+
+        function createFreshLeagueState(toastMsg) {
+            const leagueTeams = ["us", "patronato", "makabi", "talleres", "belgrano", "boca", "river", "cacp"];
+            const standings = leagueTeams.map(k => ({
+                key: k,
+                name: TEAMS[k].name,
+                pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0
+            }));
+            const schedule = ["patronato", "talleres", "boca", "cacp"];
+            return {
+                version: 2,
+                season: 1,
+                phase: "league",
+                leagueRound: 0,
+                leagueSchedule: schedule,
+                standings,
+                knockoutRound: 0,
+                bracket: null,
+                elimReason: "",
+                lastToast: toastMsg || ""
+            };
+        }
+
+        function loadTournamentState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.version === 2 && Array.isArray(parsed.standings)) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const fresh = createFreshLeagueState("");
+            saveTournamentState(fresh);
+            return fresh;
+        }
+
+        function saveTournamentState(state) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: "emmy_tournament_sync", tournament: state }, "*");
+                }
+            } catch (e) {}
+        }
+
+        function sortStandings(standings) {
+            return [...standings].sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                const dgA = a.gf - a.gc;
+                const dgB = b.gf - b.gc;
+                if (dgB !== dgA) return dgB - dgA;
+                if (b.gf !== a.gf) return b.gf - a.gf;
+                if (a.key === "us") return -1;
+                if (b.key === "us") return 1;
+                return a.name.localeCompare(b.name);
+            });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildKnockoutBracket(sortedStandings) {
+            const top4 = sortedStandings.slice(0, 4).map(t => t.key);
+            const otherLocal = top4.filter(k => k !== "us");
+            const octavosEasyBizarre = shuffle(["rosario", "bikini", "niupi", "carpinchos"]);
+            const elitePool = shuffle(["muni", "flamengo", "napoli", "shrek", "tubolux", "madrid", "akatsuki", "japon"]);
+            const remainingPool = [...otherLocal, ...octavosEasyBizarre.slice(1), ...elitePool];
+            const m0Rival = octavosEasyBizarre[0];
+
+            const octavos = [
+                { id: "o0", a: "us", b: m0Rival, scoreA: null, scoreB: null, winner: null },
+                { id: "o1", a: remainingPool[0], b: remainingPool[1], scoreA: null, scoreB: null, winner: null },
+                { id: "o2", a: remainingPool[2], b: remainingPool[3], scoreA: null, scoreB: null, winner: null },
+                { id: "o3", a: remainingPool[4], b: remainingPool[5], scoreA: null, scoreB: null, winner: null },
+                { id: "o4", a: remainingPool[6], b: remainingPool[7], scoreA: null, scoreB: null, winner: null },
+                { id: "o5", a: remainingPool[8], b: remainingPool[9], scoreA: null, scoreB: null, winner: null },
+                { id: "o6", a: remainingPool[10], b: remainingPool[11], scoreA: null, scoreB: null, winner: null },
+                { id: "o7", a: remainingPool[12], b: "secret_boss", scoreA: null, scoreB: null, winner: null }
+            ];
+
+            return {
+                rounds: [
+                    octavos,
+                    [
+                        { id: "q0", a: null, b: null, scoreA: null, scoreB: null, winner: null },
+                        { id: "q1", a: null, b: null, scoreA: null, scoreB: null, winner: null },
+                        { id: "q2", a: null, b: null, scoreA: null, scoreB: null, winner: null },
+                        { id: "q3", a: null, b: null, scoreA: null, scoreB: null, winner: null }
+                    ],
+                    [
+                        { id: "s0", a: null, b: null, scoreA: null, scoreB: null, winner: null },
+                        { id: "s1", a: null, b: null, scoreA: null, scoreB: null, winner: null }
+                    ],
+                    [
+                        { id: "f0", a: null, b: null, scoreA: null, scoreB: null, winner: null }
+                    ]
+                ]
+            };
+        }
+
+        function isSecretRevealed(state) {
+            return state.phase === "champion" || (state.phase === "knockout" && state.knockoutRound >= 3);
+        }
+
+        function getTeamDisplay(key, state, forCard) {
+            if (!key) return { name: "Por definir", shortName: "TBD", emoji: "⏳", primary: "#334155", trim: "#64748b", origin: "Pendiente", flavor: "" };
+            if (key === "secret_boss" && !isSecretRevealed(state)) {
+                return {
+                    key: "secret_boss",
+                    name: forCard ? "??? · Jefe Secreto" : "??? · JEFE SECRETO",
+                    shortName: "??? Secreto",
+                    emoji: "❔",
+                    primary: "#3b0764",
+                    trim: "#a855f7",
+                    text: "#e9d5ff",
+                    origin: "Solo se revela en la Final",
+                    flavor: "Nadie sabe quién es todavía. Solo quienes lleguen a la Gran Final verán su verdadera identidad."
+                };
+            }
+            return TEAMS[key] || TEAMS.patronato;
+        }
+
+        function getCurrentOpponentKey(state) {
+            if (state.phase === "league") {
+                const idx = Math.min(state.leagueRound, state.leagueSchedule.length - 1);
+                return state.leagueSchedule[idx] || "patronato";
+            }
+            if (state.phase === "knockout" && state.bracket) {
+                const match = state.bracket.rounds[state.knockoutRound]?.find(m => m.a === "us" || m.b === "us");
+                if (match) return match.a === "us" ? match.b : match.a;
+            }
+            return "patronato";
+        }
+
+        let tourneyState = loadTournamentState();
+        let currentOpponent = TEAMS[getCurrentOpponentKey(tourneyState)] || TEAMS.patronato;
+        let currentStageDiff = getStageDifficulty(tourneyState);
+        let activeTab = tourneyState.phase === "knockout" || tourneyState.phase === "champion" ? "knockout" : "league";
+
+        // Session flags enforcing once-per-night match flow & no mid-match restart
+        let matchInProgress = false;
+        let matchPlayedThisVisit = false;
+
+        function simulateAiMatch(teamAKey, teamBKey) {
+            if (teamAKey === "secret_boss") {
+                const gB = Math.floor(Math.random() * 2);
+                return { gA: gB + 2 + Math.floor(Math.random() * 2), gB, winner: teamAKey };
+            }
+            if (teamBKey === "secret_boss") {
+                const gA = Math.floor(Math.random() * 2);
+                return { gA, gB: gA + 2 + Math.floor(Math.random() * 2), winner: teamBKey };
+            }
+            let gA = Math.floor(Math.random() * 4);
+            let gB = Math.floor(Math.random() * 4);
+            if (gA === gB) {
+                if (Math.random() < 0.52) gA++;
+                else gB++;
+            }
+            return { gA, gB, winner: gA > gB ? teamAKey : teamBKey };
+        }
+
+        function recordFinishedMatch(userGoals, cpuGoals) {
+            const st = tourneyState;
+            const prevPhase = st.phase;
+            const rivalKey = getCurrentOpponentKey(st);
+            const rivalInfo = getTeamDisplay(rivalKey, st, false);
+            let toastType = "";
+            let justQualified = false;
+            let playedRoundLabel = prevPhase === "knockout" ? ROUND_NAMES[st.knockoutRound] : `Fecha ${st.leagueRound + 1}/4`;
+
+            if (st.phase === "league") {
+                const usTeam = st.standings.find(t => t.key === "us");
+                const rivalTeam = st.standings.find(t => t.key === rivalKey);
+                if (usTeam && rivalTeam) {
+                    usTeam.pj++; rivalTeam.pj++;
+                    usTeam.gf += userGoals; usTeam.gc += cpuGoals;
+                    rivalTeam.gf += cpuGoals; rivalTeam.gc += userGoals;
+                    if (userGoals > cpuGoals) {
+                        usTeam.pg++; usTeam.pts += 3; rivalTeam.pp++;
+                    } else if (userGoals === cpuGoals) {
+                        usTeam.pe++; usTeam.pts += 1; rivalTeam.pe++; rivalTeam.pts += 1;
+                    } else {
+                        usTeam.pp++; rivalTeam.pg++; rivalTeam.pts += 3;
+                    }
+                }
+
+                const others = shuffle(st.standings.filter(t => t.key !== "us" && t.key !== rivalKey));
+                for (let i = 0; i + 1 < others.length; i += 2) {
+                    const a = others[i];
+                    const b = others[i + 1];
+                    const gA = Math.floor(Math.random() * 4);
+                    const gB = Math.floor(Math.random() * 4);
+                    a.pj++; b.pj++;
+                    a.gf += gA; a.gc += gB;
+                    b.gf += gB; b.gc += gA;
+                    if (gA > gB) { a.pg++; a.pts += 3; b.pp++; }
+                    else if (gA === gB) { a.pe++; a.pts += 1; b.pe++; b.pts += 1; }
+                    else { a.pp++; b.pg++; b.pts += 3; }
+                }
+
+                st.leagueRound++;
+                const sorted = sortStandings(st.standings);
+                const ourRank = sorted.findIndex(t => t.key === "us") + 1;
+                const ourPts = usTeam ? usTeam.pts : 0;
+
+                if (st.leagueRound >= 4) {
+                    if (ourRank <= 4) {
+                        st.phase = "knockout";
+                        st.knockoutRound = 0;
+                        st.bracket = buildKnockoutBracket(sorted);
+                        justQualified = true;
+                        st.lastToast = `🎉 ¡CLASIFICASTE ${ourRank}° con ${ourPts} pts! Se armaron los OCTAVOS. Volvé con Emmy y descansá hasta mañana a la noche.`;
+                        toastType = "gold";
+                        activeTab = "knockout";
+                    } else {
+                        st.phase = "eliminated";
+                        st.elimReason = `Quedaste ${ourRank}° con ${ourPts} pts (clasificaba Top 4).`;
+                        st.lastToast = `💔 Eliminado en Fase de Puntos (${ourRank}° puesto, ${ourPts} pts). Volvé con Emmy para el cierre.`;
+                        toastType = "warn";
+                        activeTab = "league";
+                    }
+                } else {
+                    const outcomeText = userGoals > cpuGoals ? "Victoria (+3 pts)" : userGoals === cpuGoals ? "Empate (+1 pt)" : "Derrota (0 pts)";
+                    st.lastToast = `📅 ${playedRoundLabel} cerrada (${userGoals}-${cpuGoals} vs ${rivalInfo.shortName}): ${outcomeText}. Estás ${ourRank}° con ${ourPts} pts.`;
+                }
+            } else if (st.phase === "knockout" && st.bracket) {
+                const roundIdx = st.knockoutRound;
+                const roundMatches = st.bracket.rounds[roundIdx];
+                const usMatch = roundMatches.find(m => m.a === "us" || m.b === "us");
+                const userWon = userGoals > cpuGoals;
+
+                if (usMatch) {
+                    usMatch.scoreA = usMatch.a === "us" ? userGoals : cpuGoals;
+                    usMatch.scoreB = usMatch.b === "us" ? userGoals : cpuGoals;
+                    usMatch.winner = userWon ? "us" : (usMatch.a === "us" ? usMatch.b : usMatch.a);
+                }
+
+                roundMatches.forEach((m) => {
+                    if (m === usMatch) return;
+                    if (!m.a || !m.b) return;
+                    const sim = simulateAiMatch(m.a, m.b);
+                    m.scoreA = sim.gA;
+                    m.scoreB = sim.gB;
+                    m.winner = sim.winner;
+                });
+
+                if (roundIdx + 1 < st.bracket.rounds.length) {
+                    const nextRound = st.bracket.rounds[roundIdx + 1];
+                    for (let i = 0; i < nextRound.length; i++) {
+                        nextRound[i].a = roundMatches[i * 2]?.winner || null;
+                        nextRound[i].b = roundMatches[i * 2 + 1]?.winner || null;
+                    }
+                }
+
+                if (userWon) {
+                    if (roundIdx >= 3) {
+                        st.phase = "champion";
+                        st.lastToast = `🏆👑 ¡CAMPEÓN EN EL ESTADIO MARIO ALBERTO KEMPES! Venciste ${userGoals}-${cpuGoals} a ${TEAMS.secret_boss.name} ante 57.000 cordobeses.`;
+                        toastType = "gold";
+                    } else {
+                        st.knockoutRound = roundIdx + 1;
+                        const nextName = ROUND_NAMES[st.knockoutRound];
+                        const revealNote = st.knockoutRound === 3 ? " 🏟️ ¡LA GRAN FINAL SE JUEGA EN EL ESTADIO KEMPES DE CÓRDOBA!" : "";
+                        st.lastToast = `🔥 ¡Pasaste a ${nextName}! Ganaste ${userGoals}-${cpuGoals} ante ${rivalInfo.shortName}.${revealNote}`;
+                        toastType = "gold";
+                    }
+                } else {
+                    st.phase = "eliminated";
+                    st.elimReason = `Caíste ${userGoals}-${cpuGoals} en ${ROUND_NAMES[roundIdx]} ante ${rivalInfo.shortName}.`;
+                    st.lastToast = `💔 Eliminado en ${ROUND_NAMES[roundIdx]} (${userGoals}-${cpuGoals} vs ${rivalInfo.shortName}).`;
+                    toastType = "warn";
+                }
+                activeTab = "knockout";
+            }
+
+            saveTournamentState(st);
+
+            const sortedAfter = sortStandings(st.standings);
+            const ourRankAfter = sortedAfter.findIndex(t => t.key === "us") + 1;
+            const usAfter = st.standings.find(t => t.key === "us");
+            const nextKey = getCurrentOpponentKey(st);
+            const nextInfo = getTeamDisplay(nextKey, st, false);
+            const nextRoundLabel = st.phase === "knockout" ? ROUND_NAMES[st.knockoutRound] : `Fecha ${Math.min(st.leagueRound + 1, 4)}/4`;
+
+            if (window.parent && window.parent !== window) {
+                const rewardType = userGoals > cpuGoals ? "emmy_win" : (userGoals === cpuGoals ? "emmy_draw" : "emmy_loss");
+                window.parent.postMessage({
+                    type: "emmy_tournament_reward",
+                    result: rewardType,
+                    goals: userGoals,
+                    cpuGoals: cpuGoals,
+                    opponentName: rivalInfo.name,
+                    phase: st.phase,
+                    roundName: playedRoundLabel,
+                    isChampion: st.phase === "champion",
+                    justQualified,
+                    nextRivalName: nextInfo.name,
+                    nextRoundName: nextRoundLabel,
+                    rank: ourRankAfter,
+                    pts: usAfter ? usAfter.pts : 0,
+                    elimReason: st.elimReason || ""
+                }, "*");
+            }
+
+            matchPlayedThisVisit = true;
+            matchInProgress = false;
+            currentOpponent = nextInfo;
+            currentStageDiff = getStageDifficulty(st);
+            renderMenuUI(toastType);
+        }
+
+        function switchMenuTab(tab) {
+            activeTab = tab;
+            document.getElementById("tab-league").classList.toggle("active", tab === "league");
+            document.getElementById("tab-knockout").classList.toggle("active", tab === "knockout");
+            document.getElementById("panel-league").style.display = tab === "league" ? "flex" : "none";
+            document.getElementById("panel-knockout").style.display = tab === "knockout" ? "flex" : "none";
+        }
+
+        function renderStandingsTable() {
+            const sorted = sortStandings(tourneyState.standings);
+            const rivalKey = getCurrentOpponentKey(tourneyState);
+            const tbody = document.getElementById("standings-tbody");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            sorted.forEach((team, idx) => {
+                const tr = document.createElement("tr");
+                const classes = [];
+                if (idx < 4) classes.push("qualify-zone");
+                if (team.key === "us") classes.push("highlight-us");
+                else if (team.key === rivalKey && tourneyState.phase === "league") classes.push("highlight-rival");
+                tr.className = classes.join(" ");
+
+                const dg = team.gf - team.gc;
+                const dgStr = dg > 0 ? `+${dg}` : `${dg}`;
+                tr.innerHTML = `
+                    <td>${idx + 1}°</td>
+                    <td style="font-weight:${team.key === 'us' ? '800' : '600'};">${TEAMS[team.key]?.emoji || ""} ${team.name}</td>
+                    <td>${team.pj}</td>
+                    <td>${team.pg}</td>
+                    <td>${team.pe}</td>
+                    <td>${team.pp}</td>
+                    <td>${dgStr}</td>
+                    <td style="text-align:center; font-weight:800;">${team.pts}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const lbl = document.getElementById("league-progress-label");
+            if (lbl) lbl.textContent = `${Math.min(tourneyState.leagueRound, 4)} / 4 fechas jugadas`;
+        }
+
+        function renderBracket() {
+            const container = document.getElementById("bracket-container");
+            if (!container) return;
+
+            if (!tourneyState.bracket) {
+                container.innerHTML = `
+                    <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px; text-align:center; color:#cbd5e1; font-size:0.82rem; line-height:1.45;">
+                        <div style="font-size:1.5rem; margin-bottom:6px;">🔒</div>
+                        <strong>Cuadro de Octavos de Final bloqueado</strong><br>
+                        Terminá entre los <strong>4 primeros</strong> de la Liga de 4 Fechas para clasificar al cuadro interzonal de 16 equipos.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = "";
+            tourneyState.bracket.rounds.forEach((matches, rIdx) => {
+                const group = document.createElement("div");
+                group.className = "bracket-round-group";
+                const isCurrent = tourneyState.phase === "knockout" && tourneyState.knockoutRound === rIdx;
+                group.innerHTML = `
+                    <div class="bracket-round-title">
+                        <span>${ROUND_NAMES[rIdx]}</span>
+                        <span style="font-size:0.68rem; color:${isCurrent ? '#34d399' : '#64748b'};">${isCurrent ? 'EN CURSO' : (rIdx < tourneyState.knockoutRound || tourneyState.phase === 'champion' ? 'COMPLETADO' : 'PRÓXIMO')}</span>
+                    </div>
+                `;
+
+                const grid = document.createElement("div");
+                grid.className = "bracket-grid";
+
+                matches.forEach((m) => {
+                    const card = document.createElement("div");
+                    const isUsMatch = m.a === "us" || m.b === "us";
+                    const hasSecret = m.a === "secret_boss" || m.b === "secret_boss";
+                    card.className = `match-card${isUsMatch ? " us-match" : ""}${hasSecret && !isSecretRevealed(tourneyState) ? " secret-card" : ""}`;
+
+                    const teamA = getTeamDisplay(m.a, tourneyState, true);
+                    const teamB = getTeamDisplay(m.b, tourneyState, true);
+                    const scoreA = m.scoreA !== null ? m.scoreA : "-";
+                    const scoreB = m.scoreB !== null ? m.scoreB : "-";
+
+                    const classA = m.winner ? (m.winner === m.a ? "winner" : "loser") : "";
+                    const classB = m.winner ? (m.winner === m.b ? "winner" : "loser") : "";
+
+                    card.innerHTML = `
+                        <div class="match-row ${classA}">
+                            <span style="display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                <span class="mini-dot" style="background:${teamA.primary};border:1px solid ${teamA.trim || '#fff'};"></span>
+                                ${teamA.emoji} ${teamA.shortName}
+                            </span>
+                            <span>${scoreA}</span>
+                        </div>
+                        <div class="match-row ${classB}">
+                            <span style="display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                <span class="mini-dot" style="background:${teamB.primary};border:1px solid ${teamB.trim || '#fff'};"></span>
+                                ${teamB.emoji} ${teamB.shortName}
+                            </span>
+                            <span>${scoreB}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                group.appendChild(grid);
+                container.appendChild(group);
+            });
+        }
+
+        function renderDifficultyMeter(diff) {
+            const lbl = document.getElementById("stage-diff-label");
+            const bars = document.getElementById("stage-diff-bars");
+            const levelNum = diff.stageIndex + 1;
+            if (lbl) lbl.textContent = `Dificultad ${levelNum}/8 · ${diff.tierLabel}`;
+            if (bars) {
+                bars.innerHTML = "";
+                for (let i = 0; i < 8; i++) {
+                    const seg = document.createElement("span");
+                    const isOn = i < levelNum;
+                    seg.className = "diff-seg" + (isOn ? (levelNum >= 5 ? " on high" : " on") : "");
+                    bars.appendChild(seg);
+                }
+            }
+        }
+
+        function renderMenuUI(toastTone) {
+            const st = tourneyState;
+            const rivalKey = getCurrentOpponentKey(st);
+            const rivalInfo = getTeamDisplay(rivalKey, st, false);
+            currentOpponent = rivalInfo;
+            currentStageDiff = getStageDifficulty(st);
+
+            const badgeEl = document.getElementById("phase-badge");
+            const subEl = document.getElementById("tourney-subtitle");
+            const fixtureEl = document.getElementById("match-fixture-info");
+            const primaryBtn = document.getElementById("btn-primary-action");
+            const resumeBtn = document.getElementById("btn-resume-match");
+            const exitBtn = document.getElementById("btn-exit-emmy");
+            const schedBanner = document.getElementById("schedule-banner");
+            const statsCard = document.getElementById("post-match-stats");
+
+            const canStartTonight = canPlayParam && !matchPlayedThisVisit;
+
+            badgeEl.className = "phase-tag";
+            if (st.phase === "league") {
+                badgeEl.textContent = `LIGA · FECHA ${st.leagueRound + 1} / 4`;
+                subEl.textContent = "Fase 1: 4 fechas nocturnas por puntos · Dificultad creciente fecha a fecha";
+                fixtureEl.textContent = matchPlayedThisVisit
+                    ? `Próximo Choque (Mañana a la Noche): Fecha ${st.leagueRound + 1}/4`
+                    : `Fecha ${st.leagueRound + 1} de 4 · Liga Carlos Paz`;
+            } else if (st.phase === "knockout") {
+                badgeEl.classList.add("knockout");
+                const rName = ROUND_NAMES[st.knockoutRound];
+                const isKempesFinal = st.knockoutRound === 3;
+                badgeEl.textContent = isKempesFinal ? "🏟️ GRAN FINAL · ESTADIO KEMPES" : rName.toUpperCase();
+                subEl.textContent = isKempesFinal
+                    ? "🏟️ Estadio Mario Alberto Kempes (Córdoba) · 57.000 hinchas · Empate = Gol de Oro"
+                    : "Fase 2: Eliminación directa nocturna (empate = Gol de Oro)";
+                fixtureEl.textContent = matchPlayedThisVisit
+                    ? `Próximo Cruce (Mañana a la Noche): ${isKempesFinal ? "Gran Final en el Kempes" : rName}`
+                    : (isKempesFinal ? "🏟️ Estadio Mario Alberto Kempes · Córdoba Capital" : `${rName} · Cuadro Interzonal`);
+            } else if (st.phase === "eliminated") {
+                badgeEl.classList.add("eliminated");
+                badgeEl.textContent = "ELIMINADO";
+                subEl.textContent = st.elimReason || "No alcanzaste la clasificación";
+                fixtureEl.textContent = "Campaña Finalizada";
+            } else if (st.phase === "champion") {
+                badgeEl.classList.add("champion");
+                badgeEl.textContent = "🏆 ¡CAMPEÓN!";
+                subEl.textContent = "¡Ganaste la Copa Nocturna de Futsal!";
+                fixtureEl.textContent = "Temporada Completada con Gloria";
+            }
+
+            // Show post-match stats card if a match was just completed
+            if (matchPlayedThisVisit) {
+                const totalPoss = Math.max(0.1, matchStats.usPossSec + matchStats.themPossSec);
+                const possPct = Math.round((matchStats.usPossSec / totalPoss) * 100);
+                document.getElementById("stat-poss").textContent = `${possPct}%`;
+                document.getElementById("stat-shots").textContent = `${matchStats.usShots}`;
+                document.getElementById("stat-onetouch").textContent = `${matchStats.oneTouchPasses}`;
+                document.getElementById("stat-steals").textContent = `${matchStats.steals}`;
+                statsCard.style.display = "grid";
+            } else {
+                statsCard.style.display = "none";
+            }
+
+            // Primary / Resume / Schedule buttons logic (NO "Jugar Siguiente Fecha" after playing a match!)
+            resumeBtn.style.display = matchInProgress && !matchFinished ? "block" : "none";
+
+            if (matchInProgress && !matchFinished) {
+                primaryBtn.style.display = "none";
+                schedBanner.style.display = "block";
+                schedBanner.textContent = "⏸️ Partido en curso. Cerrá la tabla para volver al parqué (sin reiniciar).";
+                exitBtn.textContent = "🚪 Abandonar y volver con Emmy";
+                exitBtn.className = "menu-btn secondary-btn";
+            } else if (st.phase === "eliminated" || st.phase === "champion") {
+                primaryBtn.style.display = "block";
+                primaryBtn.textContent = "🔄 PREPARAR NUEVA TEMPORADA (4 FECHAS)";
+                primaryBtn.className = "menu-btn reset-btn";
+                if (matchPlayedThisVisit || !canPlayParam) {
+                    schedBanner.style.display = "block";
+                    schedBanner.textContent = matchPlayedThisVisit
+                        ? "🌙 Partido de hoy finalizado. Volvé con Emmy para el cierre y descansá hasta mañana a la noche."
+                        : (waitMsgParam || "🌙 La nueva temporada también se juega de noche.");
+                } else {
+                    schedBanner.style.display = "none";
+                }
+                exitBtn.textContent = "🚪 Volver a hablar con Emmy";
+                exitBtn.className = matchPlayedThisVisit ? "menu-btn" : "menu-btn secondary-btn";
+            } else if (!canStartTonight) {
+                // Daytime OR already played tonight -> NO "Jugar Siguiente Fecha" button!
+                primaryBtn.style.display = "none";
+                schedBanner.style.display = "block";
+                if (matchPlayedThisVisit) {
+                    schedBanner.textContent = "🌙 ¡Choque de esta noche completado! Volvé a hablar con Emmy y descansá en tu cama hasta mañana a la noche para la próxima fecha.";
+                } else {
+                    schedBanner.textContent = waitMsgParam || (nextDayParam > 0
+                        ? `🌙 Solo consulta: el próximo partido oficial está habilitado la NOCHE del Día ${nextDayParam}.`
+                        : "🌙 Los partidos oficiales se juegan de NOCHE. Descansá en tu cama hasta la noche y volvé con Emmy.");
+                }
+                exitBtn.textContent = "🚪 Volver a hablar con Emmy";
+                exitBtn.className = "menu-btn";
+            } else {
+                primaryBtn.style.display = "block";
+                primaryBtn.className = "menu-btn";
+                schedBanner.style.display = "none";
+                if (st.phase === "league") {
+                    primaryBtn.textContent = `🌙⚽ JUGAR FECHA ${st.leagueRound + 1} DE ESTA NOCHE`;
+                } else {
+                    const rName = ROUND_NAMES[st.knockoutRound];
+                    primaryBtn.textContent = st.knockoutRound === 3 ? "🏟️👑 JUGAR GRAN FINAL EN EL KEMPES (CÓRDOBA)" : `🌙⚽ JUGAR ${rName.toUpperCase()}`;
+                }
+                exitBtn.textContent = "🚪 Volver a hablar con Emmy";
+                exitBtn.className = "menu-btn secondary-btn";
+            }
+
+            // Rival card
+            document.getElementById("rival-name").textContent = rivalInfo.name;
+            document.getElementById("rival-origin").textContent = rivalInfo.origin;
+            const kitDot = document.getElementById("rival-kit-dot");
+            kitDot.textContent = rivalInfo.emoji || "⚽";
+            kitDot.style.background = rivalInfo.primary;
+            kitDot.style.borderColor = rivalInfo.trim;
+            document.getElementById("rival-flavor").textContent = rivalInfo.flavor || "";
+            renderDifficultyMeter(currentStageDiff);
+
+            const toastEl = document.getElementById("last-match-toast");
+            if (st.lastToast) {
+                toastEl.style.display = "block";
+                toastEl.textContent = st.lastToast;
+                toastEl.className = "result-toast";
+                if (toastTone === "warn" || st.phase === "eliminated") toastEl.classList.add("warn");
+                else if (toastTone === "gold" || st.phase === "champion" || st.phase === "knockout") toastEl.classList.add("gold");
+            } else {
+                toastEl.style.display = "none";
+            }
+
+            const statusBar = document.getElementById("sidebar-teams-label");
+            if (statusBar) statusBar.textContent = `C.P. vs ${rivalInfo.shortName.toUpperCase()}`;
+            const sideTitle = document.getElementById("sidebar-stage-title");
+            if (sideTitle) {
+                sideTitle.textContent = st.phase === "knockout"
+                    ? (st.knockoutRound === 3 ? "🏟️ FINAL · ESTADIO KEMPES" : ROUND_NAMES[st.knockoutRound])
+                    : `Fecha ${Math.min(st.leagueRound + 1, 4)} / 4`;
+            }
+            const sideDiff = document.getElementById("sidebar-diff-tag");
+            if (sideDiff) {
+                sideDiff.textContent = `Nivel ${currentStageDiff.stageIndex + 1}/8 · ${currentStageDiff.tierLabel}`;
+            }
+
+            renderStandingsTable();
+            renderBracket();
+            switchMenuTab(activeTab);
+        }
+
+        function handlePrimaryMenuAction() {
+            if (tourneyState.phase === "eliminated" || tourneyState.phase === "champion") {
+                const nextSeason = (tourneyState.season || 1) + 1;
+                tourneyState = createFreshLeagueState(`🆕 Temporada ${nextSeason} armada: 4 fechas nocturnas para buscar Octavos.`);
+                tourneyState.season = nextSeason;
+                activeTab = "league";
+                saveTournamentState(tourneyState);
+                renderMenuUI("gold");
+                return;
+            }
+            if (!canPlayParam || matchPlayedThisVisit) return;
+            document.getElementById('menu-container').style.display = 'none';
+            startOfficialMatch();
+            playSound('whistle');
+        }
+
+        function openStandingsDuringMatch() {
+            renderMenuUI("");
+            document.getElementById('menu-container').style.display = 'flex';
+        }
+
+        function resumeActiveMatch() {
+            document.getElementById('menu-container').style.display = 'none';
+            lastFrameTs = performance.now();
+        }
+
+        function exitToRamiRPG() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "emmy_close_menu" }, "*");
+            } else {
+                renderMenuUI("");
+                document.getElementById('menu-container').style.display = 'flex';
+            }
+        }
+
+        // ============================================================
+        // FUTSAL MATCH ENGINE (Delta-time, Arquero Jugador 5v4, 1-Toque)
+        // ============================================================
+        const COURT = { margin: 40, left: 40, right: 660, top: 40, bottom: 410, goalTop: 185, goalBottom: 265 };
+
+        let blueScore = 0;
+        let redScore = 0;
+        let matchTimeSec = 65.0;
+        let isGoldenGoal = false;
+        let matchFinished = false;
+        let showGoalBanner = false;
+        let goalBannerSec = 0;
+        let scoringTeam = "";
+        let hitstopSec = 0;
+        let shakeTimer = 0;
+        let shakeMag = 0;
+        let netRippleLeft = 0;
+        let netRippleRight = 0;
+
+        let flyingGkActive = false;
+        let gkHoldSec = 0;
+        let lastUsReceiveTime = -99;
+        let oneTouchStreak = 0;
+        let pressBurstTimer = 0;
+        let pressBurstCooldown = 0;
+        let pressTargetX = 350;
+        let pressTargetY = 225;
+        let dribbleTarget = null;
+        let hoverPos = null;
+        const keysDown = {};
+
+        // Dynamic futsal rotation & Botines bonus state
+        let rotationPhase = 0;
+        let rotationTimer = 0;
+        let lastPasserId = null;
+        let passAndGoTimer = 0;
+        let botinesLevel = 0;
+        let botinesDribbleMult = 1.0;
+        let botinesPowerMult = 1.0;
+
+        function triggerFutsalHaptic(pattern) {
+            try {
+                if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+                    navigator.vibrate(pattern);
+                }
+            } catch (e) {}
+        }
+
+        function dismissPortraitHint() {
+            const el = document.getElementById("portrait-rotate-banner");
+            if (el) el.classList.add("dismissed");
+        }
+
+        function syncBotinesBonus() {
+            let lv = 0;
+            try {
+                lv = Math.max(0, Math.min(3, parseInt(localStorage.getItem("cp_botines_level") || "0", 10) || 0));
+            } catch (e) {}
+            botinesLevel = lv;
+            botinesDribbleMult = 1 + lv * 0.08;
+            botinesPowerMult = 1 + lv * 0.06;
+            const badge = document.getElementById("botines-hud-badge");
+            const lbl = document.getElementById("botines-hud-label");
+            const bonus = document.getElementById("botines-hud-bonus");
+            if (badge) {
+                badge.classList.toggle("show", lv > 0);
+                if (lbl) lbl.textContent = `👟 Botines Nv.${lv}`;
+                if (bonus) bonus.textContent = `+${lv * 8}% Agil · +${lv * 6}% Pot`;
+            }
+        }
+        syncBotinesBonus();
+
+        function pointToSegmentDistance(p, a, b) {
+            const vx = b.x - a.x;
+            const vy = b.y - a.y;
+            const lenSq = vx * vx + vy * vy;
+            if (lenSq < 0.0001) return Math.hypot(p.x - a.x, p.y - a.y);
+            let t = ((p.x - a.x) * vx + (p.y - a.y) * vy) / lenSq;
+            const minT = Math.min(0.45, 28 / Math.sqrt(lenSq));
+            t = Math.max(minT, Math.min(0.92, t));
+            const projX = a.x + t * vx;
+            const projY = a.y + t * vy;
+            return Math.hypot(p.x - projX, p.y - projY);
+        }
+
+        function isPassLaneOpen(from, to, defenders, minClearance = 24) {
+            for (const d of defenders) {
+                if (pointToSegmentDistance(d, from, to) < minClearance) return false;
+            }
+            return true;
+        }
+
+        function pickBestRotationPocket(holder, baseAnchor, defenders) {
+            const offsets = [
+                { x: 0, y: 0 },
+                { x: 0, y: -58 },
+                { x: 0, y: 58 },
+                { x: -52, y: -38 },
+                { x: -52, y: 38 },
+                { x: 52, y: -36 },
+                { x: 52, y: 36 }
+            ];
+            let best = baseAnchor;
+            let bestScore = -Infinity;
+            for (const off of offsets) {
+                const cand = {
+                    x: Math.max(140, Math.min(575, baseAnchor.x + off.x)),
+                    y: Math.max(66, Math.min(384, baseAnchor.y + off.y))
+                };
+                let minDefDist = Infinity;
+                let minLaneDist = Infinity;
+                for (const d of defenders) {
+                    minDefDist = Math.min(minDefDist, Math.hypot(cand.x - d.x, cand.y - d.y));
+                    minLaneDist = Math.min(minLaneDist, pointToSegmentDistance(d, holder, cand));
+                }
+                const holderDist = Math.hypot(cand.x - holder.x, cand.y - holder.y);
+                const idealPenalty = holderDist < 70 ? -60 : holderDist > 330 ? -25 : 0;
+                const score = Math.min(minDefDist, 120) * 1.1 + Math.min(minLaneDist, 95) * 1.5 + idealPenalty;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = cand;
+                }
+            }
+            return best;
+        }
+
+        function triggerOffensiveRotation(manual = false) {
+            if (matchFinished || showGoalBanner) return;
+            rotationPhase = (rotationPhase + 1) % 4;
+            rotationTimer = 0;
+            // Brief marker readjustment window when rotating cleanly
+            activeLevelData.players.forEach(op => {
+                if (op.team === "them" && op.label !== "PO") {
+                    op.stunTimer = Math.max(op.stunTimer, manual ? 0.24 : 0.14);
+                }
+            });
+            if (manual) {
+                triggerFutsalHaptic(10);
+                playSound('onetouch');
+                const holder = activeLevelData.players.find(p => p.hasBall && p.team === "us");
+                addCallout("🔄 ¡ROTACIÓN 4-0!", holder ? holder.x : 350, holder ? holder.y - 26 : 160, "#38bdf8");
+            }
+        }
+
+        let matchStats = { usPossSec: 0, themPossSec: 0, usShots: 0, oneTouchPasses: 0, steals: 0 };
+
+        let activeLevelData = { players: [] };
+        let ball = {
+            x: 350, y: 225,
+            targetX: 350, targetY: 225,
+            speedPxPerSec: 0,
+            distTraveled: 0,
+            isMoving: false,
+            intendedReceiver: null,
+            fromTeam: "us",
+            isOneTouchShot: false,
+            isOpenNetShot: false,
+            trail: []
+        };
+        let particles = [];
+        let callouts = [];
+        let cpuPassSec = 0;
+        let cpuPlaySwitchSec = 0;
+        let tackleCooldownSec = 0;
+
+        let playerDefensiveTactic = "individual";
+        let cpuOffensivePlay = "Paralela";
+
+        const matchTemplate = {
+            players: [
+                { id: 1, name: "Cierre",  x: 185, y: 225, team: "us",   label: "C",  hasBall: false, baseSpeed: 105 },
+                { id: 2, name: "Ala Izq", x: 300, y: 115, team: "us",   label: "A",  hasBall: false, baseSpeed: 132 },
+                { id: 3, name: "Ala Der", x: 300, y: 335, team: "us",   label: "A",  hasBall: false, baseSpeed: 132 },
+                { id: 4, name: "Pívot",   x: 455, y: 225, team: "us",   label: "P",  hasBall: true,  baseSpeed: 118 },
+                { id: 5, name: "Arquero", x: 70,  y: 225, team: "us",   label: "PO", hasBall: false, baseSpeed: 145 },
+
+                { id: 6, name: "Cierre",  x: 515, y: 225, team: "them", label: "C",  hasBall: false, baseSpeed: 104 },
+                { id: 7, name: "Ala Izq", x: 400, y: 115, team: "them", label: "A",  hasBall: false, baseSpeed: 130 },
+                { id: 8, name: "Ala Der", x: 400, y: 335, team: "them", label: "A",  hasBall: false, baseSpeed: 130 },
+                { id: 9, name: "Pívot",   x: 245, y: 225, team: "them", label: "P",  hasBall: false, baseSpeed: 116 },
+                { id: 10, name: "Arquero", x: 630, y: 225, team: "them", label: "PO", hasBall: false, baseSpeed: 140 }
+            ]
+        };
+
+        function addCallout(text, x, y, color = "#fde68a") {
+            callouts.push({ text, x, y, vy: -34, life: 1.15, maxLife: 1.15, color });
+        }
+
+        function setDefensiveTactic(tactic) {
+            playerDefensiveTactic = tactic;
+            document.querySelectorAll('.tactic-btn').forEach(btn => btn.classList.remove('active'));
+            const btn = document.getElementById('def-' + tactic);
+            if (btn) btn.classList.add('active');
+        }
+
+        function updateFlyingGkUI() {
+            const btn = document.getElementById("btn-flying-gk");
+            const badge = document.getElementById("flying-gk-badge");
+            const warn = document.getElementById("gk-open-warning");
+            if (btn) btn.classList.toggle("active", flyingGkActive);
+            if (badge) badge.textContent = flyingGkActive ? "5v4 ACTIVO" : "OFF";
+            const usGk = activeLevelData.players.find(p => p.id === 5);
+            const openNet = flyingGkActive || (usGk && usGk.x > 140);
+            if (warn) warn.classList.toggle("show", Boolean(openNet));
+        }
+
+        function toggleFlyingGoalkeeper(forceVal) {
+            if (matchFinished) return;
+            flyingGkActive = typeof forceVal === "boolean" ? forceVal : !flyingGkActive;
+            updateFlyingGkUI();
+            const usGk = activeLevelData.players.find(p => p.id === 5);
+            if (usGk) {
+                addCallout(
+                    flyingGkActive ? "⚡ ¡ARQUERO JUGADOR 5v4!" : "🧤 Arquero vuelve al arco",
+                    usGk.x + 25,
+                    Math.max(70, usGk.y - 26),
+                    flyingGkActive ? "#fde047" : "#93c5fd"
+                );
+            }
+            playSound('onetouch');
+        }
+
+        function startOfficialMatch() {
+            const rivalKey = getCurrentOpponentKey(tourneyState);
+            currentOpponent = getTeamDisplay(rivalKey, tourneyState, false);
+            currentStageDiff = getStageDifficulty(tourneyState);
+
+            blueScore = 0;
+            redScore = 0;
+            matchTimeSec = 65.0;
+            isGoldenGoal = false;
+            matchFinished = false;
+            matchInProgress = true;
+            showGoalBanner = false;
+            goalBannerSec = 0;
+            hitstopSec = 0;
+            shakeTimer = 0;
+            tackleCooldownSec = 0;
+            flyingGkActive = false;
+            gkHoldSec = 0;
+            oneTouchStreak = 0;
+            dribbleTarget = null;
+            ball.trail = [];
+            particles = [];
+            callouts = [];
+            matchStats = { usPossSec: 0, themPossSec: 0, usShots: 0, oneTouchPasses: 0, steals: 0 };
+
+            activeLevelData = {
+                players: matchTemplate.players.map(p => ({
+                    ...p,
+                    diveTimer: 0,
+                    diveDir: 0,
+                    stunTimer: 0,
+                    aiTargetX: p.x,
+                    aiTargetY: p.y
+                }))
+            };
+
+            syncBotinesBonus();
+            rotationPhase = 0;
+            rotationTimer = 0;
+            lastPasserId = null;
+            passAndGoTimer = 0;
+            updateFlyingGkUI();
+            resetKickoff("us");
+            updateScoreboardUI();
+            lastFrameTs = performance.now();
+        }
+
+        function updateRivalReadUI() {
+            const readEl = document.getElementById("rival-play-read");
+            if (!readEl) return;
+            if (currentStageDiff.telegraphClarity === "full") {
+                readEl.textContent = cpuOffensivePlay;
+                readEl.style.color = "#fde68a";
+            } else if (currentStageDiff.telegraphClarity === "partial") {
+                readEl.textContent = cpuOffensivePlay === "Paralela" ? "Por bandas" : cpuOffensivePlay === "Corte Diagonal" ? "Cruces" : "Al pívot";
+                readEl.style.color = "#93c5fd";
+            } else {
+                readEl.textContent = "Lectura en cancha";
+                readEl.style.color = "#cbd5e1";
+            }
+        }
+
+        function changeCpuAttackPlay() {
+            const plays = ["Paralela", "Corte Diagonal", "Juego de Pívot"];
+            const others = plays.filter(pl => pl !== cpuOffensivePlay);
+            cpuOffensivePlay = others[Math.floor(Math.random() * others.length)];
+            cpuPlaySwitchSec = 0;
+            updateRivalReadUI();
+        }
+
+        function resetKickoff(startingTeam) {
+            const setPos = (id, x, y) => {
+                const pl = activeLevelData.players.find(p => p.id === id);
+                if (pl) {
+                    pl.x = x; pl.y = y; pl.hasBall = false; pl.stunTimer = 0; pl.diveTimer = 0;
+                    pl.aiTargetX = x; pl.aiTargetY = y;
+                }
+            };
+            setPos(1, 185, 225); setPos(2, 300, 115); setPos(3, 300, 335); setPos(4, 332, 225); setPos(5, 70, 225);
+            setPos(6, 515, 225); setPos(7, 400, 115); setPos(8, 400, 335); setPos(9, 368, 225); setPos(10, 630, 225);
+
+            if (startingTeam === "us") {
+                activeLevelData.players.find(p => p.id === 4).hasBall = true;
+                ball.x = 342; ball.y = 225;
+                lastUsReceiveTime = performance.now() / 1000;
+            } else {
+                activeLevelData.players.find(p => p.id === 9).hasBall = true;
+                ball.x = 358; ball.y = 225;
+            }
+            ball.isMoving = false;
+            ball.trail = [];
+            dribbleTarget = null;
+            gkHoldSec = 0;
+            oneTouchStreak = 0;
+            cpuPassSec = 0;
+            tackleCooldownSec = 0.55;
+            changeCpuAttackPlay();
+            updateFlyingGkUI();
+        }
+
+        function updateScoreboardUI() {
+            const el = document.getElementById('scoreboard-text');
+            if (el) el.innerText = `${blueScore} - ${redScore}`;
+        }
+
+        function isDefenseCountering() {
+            if (cpuOffensivePlay === "Paralela" && playerDefensiveTactic === "individual") return true;
+            if (cpuOffensivePlay === "Corte Diagonal" && playerDefensiveTactic === "rombo") return true;
+            if (cpuOffensivePlay === "Juego de Pívot" && playerDefensiveTactic === "bloque") return true;
+            return false;
+        }
+
+        function sendUsPass(holder, receiver) {
+            const nowSec = performance.now() / 1000;
+            const sinceRec = nowSec - lastUsReceiveTime;
+            let isOneTouch = false;
+            if (holder.label !== "PO" && sinceRec <= 1.25) {
+                oneTouchStreak = Math.min(4, oneTouchStreak + 1);
+                isOneTouch = true;
+                matchStats.oneTouchPasses++;
+            } else {
+                oneTouchStreak = 0;
+            }
+
+            const speedBoost = (isOneTouch ? (1 + oneTouchStreak * 0.08) : 1.0) * botinesPowerMult;
+            ball.isMoving = true;
+            ball.fromTeam = "us";
+            ball.targetX = receiver.x;
+            ball.targetY = receiver.y;
+            ball.speedPxPerSec = 790 * speedBoost;
+            ball.distTraveled = 0;
+            ball.intendedReceiver = receiver.id;
+            ball.isOneTouchShot = isOneTouch;
+            ball.isOpenNetShot = false;
+            holder.hasBall = false;
+            dribbleTarget = null;
+            gkHoldSec = 0;
+
+            // Pass-and-go futsal rotation: passer cuts forward into open space and team rotates slots!
+            lastPasserId = holder.id;
+            passAndGoTimer = 1.6;
+            rotationPhase = (rotationPhase + 1) % 4;
+            rotationTimer = 0;
+
+            if (isOneTouch) {
+                playSound('onetouch');
+                triggerFutsalHaptic(12);
+                addCallout(oneTouchStreak >= 2 ? `⚡ 1-TOQUE x${oneTouchStreak}!` : "⚡ ¡1 TOQUE!", holder.x, holder.y - 24, "#fde047");
+                // Brief defender hesitation from crisp one-touch futsal triangle
+                activeLevelData.players.forEach(op => {
+                    if (op.team === "them" && op.label !== "PO") op.stunTimer = Math.max(op.stunTimer, 0.25);
+                });
+            } else {
+                playSound('kick');
+            }
+        }
+
+        function handleInteraction(clickX, clickY) {
+            const activeHolder = activeLevelData.players.find(p => p.hasBall);
+            if (!activeHolder || ball.isMoving) return;
+
+            if (activeHolder.team === "us") {
+                // 1) Check teammate click -> Pass
+                let bestMate = null;
+                let bestDist = 42;
+                activeLevelData.players.forEach(p => {
+                    if (p.team === "us" && p.id !== activeHolder.id) {
+                        const d = Math.hypot(clickX - p.x, clickY - p.y);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestMate = p;
+                        }
+                    }
+                });
+                if (bestMate) {
+                    sendUsPass(activeHolder, bestMate);
+                    return;
+                }
+
+                // 2) Check rival goal click -> Aimed Shot (allowed from attacking half, x > 240, or if flying GK pushed up)
+                const clickedGoalArea = clickX >= 575 && clickY >= 135 && clickY <= 315;
+                if (clickedGoalArea && activeHolder.x >= 240) {
+                    const nowSec = performance.now() / 1000;
+                    const quickShot = (nowSec - lastUsReceiveTime) <= 1.25;
+                    const shotBoost = (quickShot ? (1 + Math.min(3, oneTouchStreak + 1) * 0.08) : 1.0) * botinesPowerMult;
+                    ball.isMoving = true;
+                    ball.fromTeam = "us";
+                    ball.targetX = 668;
+                    ball.targetY = Math.max(COURT.goalTop + 6, Math.min(COURT.goalBottom - 6, clickY));
+                    ball.speedPxPerSec = 940 * shotBoost;
+                    ball.distTraveled = 0;
+                    ball.intendedReceiver = "goal_red";
+                    ball.isOneTouchShot = quickShot;
+                    ball.isOpenNetShot = false;
+                    activeHolder.hasBall = false;
+                    dribbleTarget = null;
+                    matchStats.usShots++;
+                    playSound(quickShot ? 'onetouch' : 'kick');
+                    triggerFutsalHaptic(14);
+                    if (quickShot) addCallout("🔥 ¡REMATE DE PRIMERA!", activeHolder.x, activeHolder.y - 24, "#fb923c");
+                    return;
+                }
+
+                // 3) Otherwise: Dribble / guide the ball carrier into open space (NEVER move standard GK out of crease!)
+                if (activeHolder.label !== "PO" || flyingGkActive) {
+                    const tx = Math.max(COURT.left + 28, Math.min(COURT.right - 52, clickX));
+                    const ty = Math.max(COURT.top + 24, Math.min(COURT.bottom - 24, clickY));
+                    dribbleTarget = { x: tx, y: ty };
+                } else {
+                    addCallout("🧤 Tocá un compañero para salir jugando", activeHolder.x + 55, activeHolder.y - 26, "#93c5fd");
+                }
+            } else {
+                // Defensive click -> trigger quick Press Burst toward rival ball carrier
+                if (pressBurstCooldown <= 0) {
+                    pressBurstTimer = 0.75;
+                    pressBurstCooldown = 2.0;
+                    pressTargetX = activeHolder.x;
+                    pressTargetY = activeHolder.y;
+                    addCallout("🔥 ¡PRESIÓN!", activeHolder.x, activeHolder.y - 26, "#38bdf8");
+                }
+            }
+        }
+
+        function finishMatchNow() {
+            if (matchFinished) return;
+            matchFinished = true;
+            playSound('whistle');
+            const finalBlue = blueScore;
+            const finalRed = redScore;
+            setTimeout(() => {
+                recordFinishedMatch(finalBlue, finalRed);
+                document.getElementById('menu-container').style.display = 'flex';
+            }, 1900);
+        }
+
+        function triggerGoal(team) {
+            scoringTeam = team;
+            showGoalBanner = true;
+            goalBannerSec = 1.65;
+            hitstopSec = 0.08;
+            shakeTimer = 0.35;
+            shakeMag = 7;
+            if (team === "us") {
+                blueScore++;
+                netRippleRight = 1.0;
+            } else {
+                redScore++;
+                netRippleLeft = 1.0;
+            }
+            playSound('goal');
+            triggerFutsalHaptic([28, 30, 38]);
+            createExplosion(ball.x, ball.y, team === "us" ? "#60a5fa" : "#f87171", 34);
+            updateScoreboardUI();
+
+            if (isGoldenGoal) {
+                showGoalBanner = false;
+                finishMatchNow();
+            }
+        }
+
+        function createExplosion(x, y, baseColor, count = 20) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 60 + Math.random() * 210;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    radius: Math.random() * 3.5 + 1.8,
+                    color: baseColor || `hsl(${Math.random() * 360}, 95%, 58%)`,
+                    alpha: 1,
+                    decay: 1.3 + Math.random() * 1.1
+                });
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (matchFinished || showGoalBanner) return;
+            if (document.getElementById('menu-container').style.display !== 'none') return;
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+            handleInteraction(clickX, clickY);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            hoverPos = {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        });
+        canvas.addEventListener('pointerleave', () => { hoverPos = null; });
+
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            keysDown[k] = true;
+            if (document.getElementById('menu-container').style.display !== 'none') return;
+            if (k === '1') setDefensiveTactic('individual');
+            else if (k === '2') setDefensiveTactic('rombo');
+            else if (k === '3') setDefensiveTactic('bloque');
+            else if (k === 'g') toggleFlyingGoalkeeper();
+            else if (k === 'r') triggerOffensiveRotation(true);
+        });
+        window.addEventListener('keyup', (e) => {
+            keysDown[e.key.toLowerCase()] = false;
+        });
+
+        function moveTowards(p, tx, ty, speedPxPerSec, dt) {
+            const dx = tx - p.x;
+            const dy = ty - p.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 1.5) return;
+            const step = Math.min(dist, speedPxPerSec * dt);
+            p.x += (dx / dist) * step;
+            p.y += (dy / dist) * step;
+        }
+
+        function getUsOffballTarget(p, holder, usHasPossession) {
+            const isCountered = isDefenseCountering();
+            if (!usHasPossession && holder && holder.team === "them") {
+                // Real futsal defensive shapes
+                if (pressBurstTimer > 0) {
+                    // Closest field defender sprints to press the ball carrier
+                    const fieldUs = activeLevelData.players.filter(pl => pl.team === "us" && pl.label !== "PO");
+                    fieldUs.sort((a, b) => Math.hypot(a.x - holder.x, a.y - holder.y) - Math.hypot(b.x - holder.x, b.y - holder.y));
+                    if (fieldUs[0] && fieldUs[0].id === p.id) {
+                        return { x: holder.x - 6, y: holder.y };
+                    }
+                }
+                if (playerDefensiveTactic === "individual") {
+                    const opp = activeLevelData.players.find(op => op.id === p.id + 5);
+                    if (opp) return { x: Math.max(100, opp.x - 18), y: opp.y };
+                } else if (playerDefensiveTactic === "rombo") {
+                    const shiftY = (ball.y - 225) * 0.25;
+                    if (p.id === 1) return { x: 175, y: 225 + shiftY * 0.5 };
+                    if (p.id === 2) return { x: 255, y: 128 + shiftY };
+                    if (p.id === 3) return { x: 255, y: 322 + shiftY };
+                    if (p.id === 4) return { x: 325, y: 225 + shiftY * 0.7 };
+                } else {
+                    const shiftY = (ball.y - 225) * 0.22;
+                    if (p.id === 1) return { x: 132, y: 225 + shiftY * 0.4 };
+                    if (p.id === 2) return { x: 168, y: 145 + shiftY };
+                    if (p.id === 3) return { x: 168, y: 305 + shiftY };
+                    if (p.id === 4) return { x: 205, y: 225 + shiftY * 0.6 };
+                }
+            }
+
+            // Dynamic 4-0 / 3-1 Futsal Rotation + Pass-and-Go + Active Unmarking Pockets
+            const t = performance.now() / 1000;
+            const refHolder = holder || { x: ball.x, y: ball.y };
+            const ballShift = (refHolder.x - 300) * 0.28;
+            const defenders = activeLevelData.players.filter(op => op.team === "them" && op.label !== "PO");
+
+            // 4 rotating futsal attacking slots that cycle on rotationPhase
+            const slots = [
+                { x: flyingGkActive ? 305 : Math.max(175, Math.min(290, 220 + ballShift * 0.45)), y: 225 + Math.sin(t * 1.3) * 38 },
+                { x: Math.max(300, Math.min(548, 415 + ballShift + Math.sin(t * 1.5) * 34)), y: 92 + Math.cos(t * 1.1) * 20 },
+                { x: Math.max(300, Math.min(548, 415 + ballShift + Math.cos(t * 1.5) * 34)), y: 358 + Math.sin(t * 1.1) * 20 },
+                { x: Math.max(435, Math.min(568, 520 + Math.sin(t * 1.1) * 22)), y: 225 + Math.cos(t * 1.4) * 62 }
+            ];
+
+            let baseAnchor = slots[((p.id - 1) + rotationPhase) % 4];
+            // Pass-and-go diagonal break right after releasing a pass
+            if (passAndGoTimer > 0 && p.id === lastPasserId) {
+                const breakY = refHolder.y < 225 ? 348 : 102;
+                baseAnchor = {
+                    x: Math.min(558, Math.max(260, p.x + 115)),
+                    y: breakY
+                };
+            }
+            return pickBestRotationPocket(refHolder, baseAnchor, defenders);
+        }
+
+        function getThemOffballTarget(p, holder, themHasPossession) {
+            const t = performance.now() / 1000;
+            if (!themHasPossession && holder && holder.team === "us") {
+                // Realistic defender cushions & anti-goal-mouth-bunching spacing
+                const stageIdx = Math.max(0, Math.min(7, currentStageDiff.stageIndex || 0));
+                const carrierPressDist = Math.round(44 - stageIdx * 1.8); // 44px -> 31px
+                const offballMarkDist = Math.round(54 - stageIdx * 2.2);  // 54px -> 38px
+
+                const goalSideOffset = (target, dist, maxX) => {
+                    const gx = 630 - target.x;
+                    const gy = 225 - target.y;
+                    const glen = Math.hypot(gx, gy) || 1;
+                    return {
+                        x: Math.max(165, Math.min(maxX, target.x + (gx / glen) * dist)),
+                        y: Math.max(58, Math.min(392, target.y + (gy / glen) * dist))
+                    };
+                };
+
+                let desired;
+                if (p.id === 6) {
+                    // Only the lone anchor Cierre guards near the 6m arc (capped at x=542, never on goal line!)
+                    desired = {
+                        x: Math.max(460, Math.min(542, holder.x + 115)),
+                        y: Math.max(150, Math.min(300, 225 + (holder.y - 225) * 0.42))
+                    };
+                } else if (p.id === 9) {
+                    // Pressing forward stays on carrier outside the deep box
+                    desired = goalSideOffset(holder, carrierPressDist, 522);
+                } else {
+                    // Wing defenders stay wide & higher up — NEVER collapse together into the goalmouth
+                    const offballUs = activeLevelData.players
+                        .filter(m => m.team === "us" && m.label !== "PO" && m.id !== holder.id)
+                        .sort((a, b) => a.y - b.y);
+                    if (p.id === 7) {
+                        const topMate = offballUs[0];
+                        const raw = topMate ? goalSideOffset(topMate, offballMarkDist, 508) : { x: 425, y: 112 };
+                        desired = { x: Math.min(508, raw.x), y: Math.min(182, raw.y) };
+                    } else {
+                        const botMate = offballUs[offballUs.length - 1];
+                        const raw = botMate ? goalSideOffset(botMate, offballMarkDist, 508) : { x: 425, y: 338 };
+                        desired = { x: Math.min(508, raw.x), y: Math.max(268, raw.y) };
+                    }
+                }
+
+                // Mutual separation repulsion so CPU defenders never stack in front of the net
+                const cpuMates = activeLevelData.players.filter(m => m.team === "them" && m.label !== "PO" && m.id !== p.id);
+                for (const mate of cpuMates) {
+                    const dx = desired.x - mate.x;
+                    const dy = desired.y - mate.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 56) {
+                        const nx = dist > 0.1 ? dx / dist : -0.6;
+                        const ny = dist > 0.1 ? dy / dist : (p.id % 2 === 0 ? 0.8 : -0.8);
+                        desired.x = Math.max(160, Math.min(p.id === 6 ? 544 : 515, desired.x + nx * (56 - dist) * 0.65));
+                        desired.y = Math.max(58, Math.min(392, desired.y + ny * (56 - dist) * 0.65));
+                    }
+                }
+                return desired;
+            }
+
+            // CPU attacking play patterns (Paralela / Corte Diagonal / Juego de Pívot)
+            if (cpuOffensivePlay === "Paralela") {
+                if (p.id === 6) return { x: 470, y: 225 + Math.sin(t * 1.4) * 30 };
+                if (p.id === 7) return { x: 255 + Math.sin(t * 1.7) * 48, y: 76 };
+                if (p.id === 8) return { x: 255 + Math.cos(t * 1.7) * 48, y: 374 };
+                if (p.id === 9) return { x: 195 + Math.sin(t * 1.1) * 20, y: 225 + Math.cos(t * 1.4) * 45 };
+            } else if (cpuOffensivePlay === "Corte Diagonal") {
+                if (p.id === 6) return { x: 465, y: 225 };
+                if (p.id === 7) return { x: 245 + Math.sin(t * 1.9) * 35, y: 285 + Math.cos(t * 1.8) * 55 };
+                if (p.id === 8) return { x: 245 + Math.cos(t * 1.9) * 35, y: 165 - Math.sin(t * 1.8) * 55 };
+                if (p.id === 9) return { x: 185, y: 225 + Math.sin(t * 1.5) * 38 };
+            } else {
+                // Juego de Pívot
+                if (p.id === 6) return { x: 455, y: 225 };
+                if (p.id === 7) return { x: 320 + Math.sin(t * 1.4) * 35, y: 120 };
+                if (p.id === 8) return { x: 320 + Math.cos(t * 1.4) * 35, y: 330 };
+                if (p.id === 9) return { x: 185 + Math.sin(t * 1.2) * 14, y: 225 + Math.cos(t * 1.3) * 26 };
+            }
+            return { x: p.x, y: p.y };
+        }
+
+        function update(dt) {
+            if (!activeLevelData || activeLevelData.players.length === 0) return;
+            if (document.getElementById('menu-container').style.display !== 'none') return;
+
+            if (netRippleLeft > 0) netRippleLeft = Math.max(0, netRippleLeft - dt * 1.8);
+            if (netRippleRight > 0) netRippleRight = Math.max(0, netRippleRight - dt * 1.8);
+            if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+            if (pressBurstTimer > 0) pressBurstTimer = Math.max(0, pressBurstTimer - dt);
+            if (pressBurstCooldown > 0) pressBurstCooldown = Math.max(0, pressBurstCooldown - dt);
+
+            if (hitstopSec > 0) {
+                hitstopSec = Math.max(0, hitstopSec - dt);
+                return;
+            }
+
+            if (!matchFinished && !showGoalBanner && !isGoldenGoal) {
+                matchTimeSec -= dt;
+                if (matchTimeSec <= 0) {
+                    matchTimeSec = 0;
+                    if (tourneyState.phase === "knockout" && blueScore === redScore) {
+                        isGoldenGoal = true;
+                        playSound('whistle');
+                        addCallout("⚡ ¡GOL DE ORO!", 350, 140, "#fde047");
+                    } else {
+                        finishMatchNow();
+                    }
+                }
+            }
+
+            if (tackleCooldownSec > 0) tackleCooldownSec = Math.max(0, tackleCooldownSec - dt);
+            const activeHolder = activeLevelData.players.find(p => p.hasBall);
+            const usHasPossession = Boolean((activeHolder && activeHolder.team === "us") || (ball.isMoving && ball.fromTeam === "us"));
+            const themHasPossession = Boolean((activeHolder && activeHolder.team === "them") || (ball.isMoving && ball.fromTeam === "them"));
+
+            if (passAndGoTimer > 0) passAndGoTimer = Math.max(0, passAndGoTimer - dt);
+
+            if (!matchFinished && !showGoalBanner) {
+                if (usHasPossession) {
+                    matchStats.usPossSec += dt;
+                    rotationTimer += dt;
+                    if (rotationTimer >= 3.5) {
+                        triggerOffensiveRotation(false);
+                    }
+                } else if (themHasPossession) {
+                    matchStats.themPossSec += dt;
+                    rotationTimer = 0;
+                }
+            }
+
+            const isCountered = isDefenseCountering();
+            const defSpeedMult = isCountered ? 1.36 : 0.78;
+            const cpuSpeedMult = currentStageDiff.speedMult;
+
+            // Update player stun / dive timers
+            activeLevelData.players.forEach(p => {
+                if (p.stunTimer > 0) p.stunTimer = Math.max(0, p.stunTimer - dt);
+                if (p.diveTimer > 0) p.diveTimer = Math.max(0, p.diveTimer - dt);
+            });
+
+            // 1) Tackling / Steals
+            if (tackleCooldownSec <= 0 && activeHolder && !ball.isMoving && !showGoalBanner && !matchFinished) {
+                // Goalkeeper inside his own goal crease is protected from cheap field tackles
+                const holderProtectedInCrease = activeHolder.label === "PO" && (
+                    (activeHolder.team === "us" && activeHolder.x < 120) ||
+                    (activeHolder.team === "them" && activeHolder.x > 580)
+                );
+                if (!holderProtectedInCrease) {
+                    for (const p of activeLevelData.players) {
+                        if (p.team !== activeHolder.team && p.label !== "PO" && p.stunTimer <= 0) {
+                            const dist = Math.hypot(activeHolder.x - p.x, activeHolder.y - p.y);
+                            const pressBonus = (p.team === "us" && pressBurstTimer > 0) ? 7 : 0;
+                            const radius = p.team === "us"
+                                ? (isCountered ? 27 : 16) + pressBonus
+                                : currentStageDiff.interceptRadius;
+                            if (dist < radius) {
+                                activeHolder.hasBall = false;
+                                p.hasBall = true;
+                                tackleCooldownSec = 0.65;
+                                cpuPassSec = 0;
+                                dribbleTarget = null;
+                                gkHoldSec = 0;
+                                playSound('steal');
+                                triggerFutsalHaptic(16);
+                                createExplosion(p.x, p.y, p.team === "us" ? "#34d399" : "#f87171", 16);
+                                if (p.team === "us") {
+                                    matchStats.steals++;
+                                    lastUsReceiveTime = performance.now() / 1000;
+                                    oneTouchStreak = 0;
+                                    addCallout(isCountered ? "🛡️ ¡ROBO TÁCTICO!" : "⚡ ¡ROBO!", p.x, p.y - 24, "#34d399");
+                                    changeCpuAttackPlay();
+                                } else {
+                                    addCallout("💥 Perdida", p.x, p.y - 24, "#fca5a5");
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2) Goalkeeper 4-second futsal rule when holding ball in crease
+            const holderNow = activeLevelData.players.find(p => p.hasBall);
+            if (holderNow && holderNow.label === "PO" && !ball.isMoving && !showGoalBanner && !matchFinished) {
+                if (holderNow.team === "us" && !flyingGkActive) {
+                    gkHoldSec += dt;
+                    if (gkHoldSec >= 4.0) {
+                        gkHoldSec = 0;
+                        const mates = activeLevelData.players.filter(m => m.team === "us" && m.label !== "PO");
+                        mates.sort((a, b) => a.x - b.x);
+                        if (mates[0]) {
+                            addCallout("🧤 Saque rápido (4s)", holderNow.x + 40, holderNow.y - 24, "#93c5fd");
+                            sendUsPass(holderNow, mates[0]);
+                        }
+                    }
+                } else if (holderNow.team === "them") {
+                    gkHoldSec += dt;
+                    if (gkHoldSec >= 0.85) {
+                        gkHoldSec = 0;
+                        const mates = activeLevelData.players.filter(m => m.team === "them" && m.label !== "PO");
+                        const target = mates[Math.floor(Math.random() * mates.length)];
+                        if (target) {
+                            ball.isMoving = true;
+                            ball.fromTeam = "them";
+                            ball.targetX = target.x;
+                            ball.targetY = target.y;
+                            ball.speedPxPerSec = 760;
+                            ball.distTraveled = 0;
+                            ball.intendedReceiver = target.id;
+                            ball.isOneTouchShot = false;
+                            ball.isOpenNetShot = false;
+                            holderNow.hasBall = false;
+                            playSound('kick');
+                        }
+                    }
+                }
+            } else {
+                gkHoldSec = 0;
+            }
+
+            // 3) CPU Offense AI (including OPEN-NET long shot when player uses Arquero Jugador!)
+            const cpuHolder = activeLevelData.players.find(p => p.hasBall && p.team === "them" && p.label !== "PO");
+            if (cpuHolder && !ball.isMoving && !showGoalBanner && !matchFinished) {
+                cpuPlaySwitchSec += dt;
+                if (cpuPlaySwitchSec > 6.5) changeCpuAttackPlay();
+
+                const usGk = activeLevelData.players.find(p => p.id === 5);
+                const ourGoalIsOpen = Boolean(usGk && usGk.x > 140);
+                const canOpenNetShoot = ourGoalIsOpen && cpuHolder.x < 540;
+                const inShotRange = cpuHolder.x < 265;
+
+                const shootChancePerSec = canOpenNetShoot
+                    ? 1.9 + currentStageDiff.shotAggression * 1.4
+                    : inShotRange
+                    ? 0.55 + currentStageDiff.shotAggression * 1.25
+                    : 0;
+
+                if (shootChancePerSec > 0 && Math.random() < shootChancePerSec * dt) {
+                    ball.isMoving = true;
+                    ball.fromTeam = "them";
+                    ball.targetX = 32;
+                    ball.targetY = COURT.goalTop + 8 + Math.random() * (COURT.goalBottom - COURT.goalTop - 16);
+                    ball.speedPxPerSec = canOpenNetShoot ? 790 : (840 + currentStageDiff.stageIndex * 22);
+                    ball.distTraveled = 0;
+                    ball.intendedReceiver = "goal_blue";
+                    ball.isOneTouchShot = false;
+                    ball.isOpenNetShot = canOpenNetShoot;
+                    cpuHolder.hasBall = false;
+                    playSound('kick');
+                    if (canOpenNetShoot) {
+                        addCallout("⚠️ ¡REMATE AL ARCO VACÍO!", cpuHolder.x, cpuHolder.y - 28, "#f87171");
+                    }
+                } else {
+                    cpuPassSec += dt;
+                    if (cpuPassSec >= currentStageDiff.passCooldownSec) {
+                        cpuPassSec = 0;
+                        const mates = activeLevelData.players.filter(p => p.team === "them" && p.id !== cpuHolder.id && p.label !== "PO");
+                        if (mates.length > 0) {
+                            // Prefer forward/open teammates at higher difficulties
+                            mates.sort((a, b) => a.x - b.x);
+                            const pickIdx = Math.random() < 0.65 ? 0 : Math.floor(Math.random() * mates.length);
+                            const target = mates[pickIdx];
+                            ball.isMoving = true;
+                            ball.fromTeam = "them";
+                            ball.targetX = target.x;
+                            ball.targetY = target.y;
+                            ball.speedPxPerSec = 740 + currentStageDiff.stageIndex * 24;
+                            ball.distTraveled = 0;
+                            ball.intendedReceiver = target.id;
+                            ball.isOneTouchShot = false;
+                            ball.isOpenNetShot = false;
+                            cpuHolder.hasBall = false;
+                            playSound('kick');
+                        }
+                    }
+                }
+            }
+
+            // 4) Ball Carrier Movement (NEVER auto-advances standard GK out of crease!)
+            const holderForMove = activeLevelData.players.find(p => p.hasBall);
+            if (holderForMove && !ball.isMoving && !showGoalBanner && !matchFinished) {
+                if (holderForMove.team === "us") {
+                    if (holderForMove.label === "PO" && !flyingGkActive) {
+                        // Standard goalkeeper stays strictly inside his goal crease!
+                        moveTowards(holderForMove, 70, Math.max(190, Math.min(260, holderForMove.y)), 135, dt);
+                    } else {
+                        // Keyboard WASD/Arrows steering OR tap-to-dribble OR gentle futsal advance
+                        let kx = 0, ky = 0;
+                        if (keysDown['w'] || keysDown['arrowup']) ky -= 1;
+                        if (keysDown['s'] || keysDown['arrowdown']) ky += 1;
+                        if (keysDown['a'] || keysDown['arrowleft']) kx -= 1;
+                        if (keysDown['d'] || keysDown['arrowright']) kx += 1;
+                        if (kx !== 0 || ky !== 0) {
+                            const len = Math.hypot(kx, ky);
+                            holderForMove.x += (kx / len) * 145 * botinesDribbleMult * dt;
+                            holderForMove.y += (ky / len) * 145 * botinesDribbleMult * dt;
+                            dribbleTarget = null;
+                        } else if (dribbleTarget) {
+                            moveTowards(holderForMove, dribbleTarget.x, dribbleTarget.y, 148 * botinesDribbleMult, dt);
+                            if (Math.hypot(holderForMove.x - dribbleTarget.x, holderForMove.y - dribbleTarget.y) < 8) {
+                                dribbleTarget = null;
+                            }
+                        } else {
+                            // Subtle forward drift toward attacking zone without leaving role recklessly
+                            const maxX = holderForMove.label === "C" ? 265 : holderForMove.label === "PO" ? 410 : holderForMove.label === "P" ? 525 : 500;
+                            if (holderForMove.x < maxX) holderForMove.x += 54 * botinesDribbleMult * dt;
+                        }
+                        holderForMove.x = Math.max(COURT.left + 26, Math.min(COURT.right - 46, holderForMove.x));
+                        holderForMove.y = Math.max(COURT.top + 22, Math.min(COURT.bottom - 22, holderForMove.y));
+                    }
+                } else if (holderForMove.label !== "PO") {
+                    const minX = holderForMove.label === "C" ? 445 : holderForMove.label === "P" ? 185 : 210;
+                    if (holderForMove.x > minX) {
+                        holderForMove.x -= 82 * cpuSpeedMult * dt;
+                    }
+                    holderForMove.y += Math.sin(performance.now() / 320 + holderForMove.id) * 42 * dt;
+                    holderForMove.y = Math.max(COURT.top + 22, Math.min(COURT.bottom - 22, holderForMove.y));
+                }
+            }
+
+            // 5) Off-the-ball movement & Goalkeepers
+            const currentHolder = activeLevelData.players.find(p => p.hasBall);
+            activeLevelData.players.forEach(p => {
+                if (showGoalBanner || matchFinished) return;
+
+                // USER GOALKEEPER (id 5): Stays in crease at x=70 UNLESS flyingGkActive === true!
+                if (p.id === 5) {
+                    const clampedBallY = Math.max(COURT.goalTop + 6, Math.min(COURT.goalBottom - 6, ball.y));
+                    if (!flyingGkActive) {
+                        moveTowards(p, 70, clampedBallY, 175, dt);
+                    } else if (usHasPossession) {
+                        if (!p.hasBall) {
+                            const attackY = ball.y < 225 ? 295 : 155;
+                            moveTowards(p, 395, attackY, 170, dt);
+                        }
+                    } else {
+                        // Sprint back urgently to defend empty net
+                        moveTowards(p, 70, clampedBallY, 195, dt);
+                    }
+                    return;
+                }
+
+                // CPU GOALKEEPER (id 10): Always guards x=630, tracks ball Y with stage gkReaction
+                if (p.id === 10) {
+                    const clampedBallY = Math.max(COURT.goalTop + 6, Math.min(COURT.goalBottom - 6, ball.y));
+                    moveTowards(p, 630, clampedBallY, 125 * currentStageDiff.gkReaction, dt);
+                    return;
+                }
+
+                if (p.hasBall || p.stunTimer > 0) return;
+
+                if (p.team === "us") {
+                    const target = getUsOffballTarget(p, currentHolder, usHasPossession);
+                    const spd = (!usHasPossession ? p.baseSpeed * defSpeedMult : p.baseSpeed * 1.12 * botinesDribbleMult) * (pressBurstTimer > 0 && !usHasPossession ? 1.18 : 1.0);
+                    moveTowards(p, target.x, target.y, spd, dt);
+                } else {
+                    const target = getThemOffballTarget(p, currentHolder, themHasPossession);
+                    moveTowards(p, target.x, target.y, p.baseSpeed * cpuSpeedMult, dt);
+                }
+            });
+
+            // Soft 34px separation between field players so tokens and labels never stack or smother each other
+            if (!showGoalBanner && !matchFinished) {
+                const fieldPlayers = activeLevelData.players.filter(pl => pl.label !== "PO");
+                for (let i = 0; i < fieldPlayers.length; i++) {
+                    for (let j = i + 1; j < fieldPlayers.length; j++) {
+                        const a = fieldPlayers[i];
+                        const b = fieldPlayers[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const dist = Math.hypot(dx, dy);
+                        const minSep = 34;
+                        if (dist > 0.01 && dist < minSep) {
+                            const push = (minSep - dist) * 0.45;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            if (!a.hasBall) {
+                                a.x = Math.max(COURT.left + 26, Math.min(COURT.right - 46, a.x - nx * push));
+                                a.y = Math.max(COURT.top + 22, Math.min(COURT.bottom - 22, a.y - ny * push));
+                            }
+                            if (!b.hasBall) {
+                                b.x = Math.max(COURT.left + 26, Math.min(COURT.right - 46, b.x + nx * push));
+                                b.y = Math.max(COURT.top + 22, Math.min(COURT.bottom - 22, b.y + ny * push));
+                            }
+                        }
+                    }
+                }
+            }
+
+            updateFlyingGkUI();
+
+            // 6) Moving Ball, Interceptions & Goalkeeper Saves
+            if (ball.isMoving) {
+                ball.trail.push({ x: ball.x, y: ball.y, alpha: 0.7 });
+                if (ball.trail.length > 10) ball.trail.shift();
+
+                for (const p of activeLevelData.players) {
+                    const dist = Math.hypot(ball.x - p.x, ball.y - p.y);
+                    if (p.label !== "PO") {
+                        // 28px pass launch clearance so crisp passes out of pressure are never insta-stolen at the foot
+                        if ((ball.distTraveled || 0) < 28) continue;
+                        const targetPlayer = activeLevelData.players.find(pl => pl.id === ball.intendedReceiver);
+                        if (targetPlayer && targetPlayer.team !== p.team && p.stunTimer <= 0) {
+                            const oneTouchSlip = ball.isOneTouchShot ? 0.65 : 1.0;
+                            const r = (p.team === "us" ? (isCountered ? 18 : 9) : currentStageDiff.interceptRadius * 0.56) * oneTouchSlip;
+                            if (dist < r) {
+                                ball.isMoving = false;
+                                p.hasBall = true;
+                                tackleCooldownSec = 0.55;
+                                dribbleTarget = null;
+                                playSound('steal');
+                                createExplosion(p.x, p.y, p.team === "us" ? "#34d399" : "#f87171", 14);
+                                if (p.team === "us") {
+                                    matchStats.steals++;
+                                    lastUsReceiveTime = performance.now() / 1000;
+                                    oneTouchStreak = 0;
+                                    addCallout("🛡️ ¡INTERCEPTADO!", p.x, p.y - 24, "#34d399");
+                                    changeCpuAttackPlay();
+                                }
+                                break;
+                            }
+                        }
+                    } else {
+                        // Goalkeeper shot-stopping (only if GK is actually near the goal crease!)
+                        const isShotAtOurGoal = p.team === "us" && ball.intendedReceiver === "goal_blue" && p.x < 130;
+                        const isShotAtCpuGoal = p.team === "them" && ball.intendedReceiver === "goal_red" && p.x > 570;
+                        const saveRadius = p.team === "us" ? 23 : (18 + currentStageDiff.gkReaction * 3.5);
+                        if ((isShotAtOurGoal || isShotAtCpuGoal) && dist < saveRadius) {
+                            ball.isMoving = false;
+                            p.hasBall = true;
+                            p.diveTimer = 0.4;
+                            p.diveDir = ball.y >= p.y ? 1 : -1;
+                            tackleCooldownSec = 0.55;
+                            hitstopSec = 0.05;
+                            shakeTimer = 0.16;
+                            shakeMag = 3.5;
+                            playSound('save');
+                            createExplosion(p.x, p.y, "#fde047", 18);
+                            addCallout("🧤 ¡ATAJADÓN!", p.x + (p.team === "us" ? 45 : -45), p.y - 24, "#38bdf8");
+                            break;
+                        }
+                    }
+                }
+
+                if (ball.isMoving) {
+                    const dx = ball.targetX - ball.x;
+                    const dy = ball.targetY - ball.y;
+                    const dist = Math.hypot(dx, dy);
+                    const step = ball.speedPxPerSec * dt;
+                    if (dist > step) {
+                        ball.x += (dx / dist) * step;
+                        ball.y += (dy / dist) * step;
+                        ball.distTraveled = (ball.distTraveled || 0) + step;
+                    } else {
+                        ball.x = ball.targetX;
+                        ball.y = ball.targetY;
+                        ball.distTraveled = (ball.distTraveled || 0) + dist;
+                        ball.isMoving = false;
+                        if (ball.intendedReceiver === "goal_red") triggerGoal("us");
+                        else if (ball.intendedReceiver === "goal_blue") triggerGoal("them");
+                        else {
+                            const receiver = activeLevelData.players.find(p => p.id === ball.intendedReceiver);
+                            if (receiver) {
+                                receiver.hasBall = true;
+                                tackleCooldownSec = 0.48;
+                                if (receiver.team === "us") {
+                                    lastUsReceiveTime = performance.now() / 1000;
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (ball.trail.length > 0) {
+                ball.trail.shift();
+            }
+
+            // Particles & floating callouts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vx *= 0.94;
+                pt.vy *= 0.94;
+                pt.alpha -= pt.decay * dt;
+                if (pt.alpha <= 0) particles.splice(i, 1);
+            }
+            for (let i = callouts.length - 1; i >= 0; i--) {
+                const c = callouts[i];
+                c.y += c.vy * dt;
+                c.life -= dt;
+                if (c.life <= 0) callouts.splice(i, 1);
+            }
+
+            if (showGoalBanner) {
+                goalBannerSec -= dt;
+                if (goalBannerSec <= 0) {
+                    showGoalBanner = false;
+                    resetKickoff(scoringTeam === "us" ? "them" : "us");
+                }
+            }
+        }
+
+        function drawCourt() {
+            const isFinal = tourneyState.phase === "knockout" && tourneyState.knockoutRound === 3;
+            const nowMs = performance.now();
+            // Outer arena floor / Estadio Mario Alberto Kempes apron
+            ctx.fillStyle = isFinal ? '#0c1f35' : '#091926';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const m = COURT.margin;
+            const w = COURT.right - COURT.left;
+            const h = COURT.bottom - COURT.top;
+
+            if (isFinal) {
+                // Iconic Kempes concrete track + celeste/blanco/dorado stadium tribunes
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, 0, canvas.width, m);
+                ctx.fillRect(0, COURT.bottom, canvas.width, canvas.height - COURT.bottom);
+                ctx.fillRect(0, 0, m, canvas.height);
+                ctx.fillRect(COURT.right, 0, canvas.width - COURT.right, canvas.height);
+
+                // Kempes tribune steps (celeste, blanco, azul cordobés)
+                const tierColors = ['#0284c7', '#e2e8f0', '#0369a1'];
+                for (let t = 0; t < 3; t++) {
+                    ctx.fillStyle = tierColors[t];
+                    ctx.fillRect(0, t * 5, canvas.width, 4);
+                    ctx.fillRect(0, canvas.height - (t + 1) * 5, canvas.width, 4);
+                }
+                // Running track red-terracotta edge around the grass
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(m - 7, m - 7, w + 14, h + 14);
+
+                // Animated cheering crowd specks & camera flashes in top & bottom Kempes stands
+                const crowdCols = ['#38bdf8', '#f8fafc', '#facc15', '#60a5fa', '#fb7185', '#fef08a'];
+                for (let cx = 14; cx < canvas.width - 14; cx += 12) {
+                    const bobTop = Math.sin(nowMs / 180 + cx * 0.25) > 0.35 ? -1.5 : 0;
+                    const bobBot = Math.cos(nowMs / 170 + cx * 0.21) > 0.35 ? 1.5 : 0;
+                    ctx.fillStyle = crowdCols[(cx / 12 | 0) % crowdCols.length];
+                    ctx.fillRect(cx, 6 + bobTop, 5, 5);
+                    ctx.fillRect(cx + 3, canvas.height - 11 + bobBot, 5, 5);
+                }
+                // Occasional stadium camera flashes
+                const flashIdx = Math.floor(nowMs / 240) % 11;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.beginPath();
+                ctx.arc(40 + flashIdx * 64, 9, 3, 0, Math.PI * 2);
+                ctx.arc(canvas.width - 52 - flashIdx * 58, canvas.height - 9, 2.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Top & bottom stadium banner text
+                ctx.save();
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.92)';
+                ctx.font = 'bold 8px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('★ ESTADIO MARIO ALBERTO KEMPES · CÓRDOBA CAPITAL · GRAN FINAL ★', canvas.width / 2, 20);
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+                ctx.fillText('CHATEAU CARRERAS · PLATEA GASPARINI & ARDILES · 57.000 ESPECTADORES', canvas.width / 2, canvas.height - 14);
+                ctx.restore();
+            }
+
+            // Pitch Surface: Kempes lush manicured emerald grass vs indoor teal parquet
+            const pitchGrad = ctx.createLinearGradient(m, m, m, COURT.bottom);
+            if (isFinal) {
+                pitchGrad.addColorStop(0, '#14532d');
+                pitchGrad.addColorStop(0.5, '#15803d');
+                pitchGrad.addColorStop(1, '#14532d');
+            } else {
+                pitchGrad.addColorStop(0, '#0f4c5c');
+                pitchGrad.addColorStop(0.5, '#145f73');
+                pitchGrad.addColorStop(1, '#0f4c5c');
+            }
+            ctx.fillStyle = pitchGrad;
+            ctx.fillRect(m, m, w, h);
+
+            // Mowed grass bands (Kempes) or subtle parquet stripes
+            ctx.fillStyle = isFinal ? 'rgba(74, 222, 128, 0.13)' : 'rgba(255,255,255,0.032)';
+            const stripeStep = isFinal ? 52 : 62;
+            for (let sx = m; sx < COURT.right; sx += stripeStep) {
+                ctx.fillRect(sx, m, Math.min(stripeStep / 2, COURT.right - sx), h);
+            }
+
+            if (isFinal) {
+                // Kempes 4 corner floodlight glow beams
+                const corners = [
+                    [m, m],
+                    [COURT.right, m],
+                    [m, COURT.bottom],
+                    [COURT.right, COURT.bottom]
+                ];
+                corners.forEach(([fx, fy]) => {
+                    const rad = ctx.createRadialGradient(fx, fy, 4, fx, fy, 150);
+                    rad.addColorStop(0, 'rgba(254, 249, 195, 0.30)');
+                    rad.addColorStop(0.45, 'rgba(186, 230, 253, 0.10)');
+                    rad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = rad;
+                    ctx.fillRect(m, m, w, h);
+                });
+
+                // Subtle Kempes center pitch crest watermark
+                ctx.save();
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.14)';
+                ctx.font = '900 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('ESTADIO KEMPES', canvas.width / 2, canvas.height / 2 - 66);
+                ctx.font = '700 9px sans-serif';
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.22)';
+                ctx.fillText('CÓRDOBA · GRAN FINAL', canvas.width / 2, canvas.height / 2 + 74);
+                ctx.restore();
+            }
+
+            // Crisp pitch markings
+            ctx.strokeStyle = isFinal ? 'rgba(255, 255, 255, 0.88)' : 'rgba(248, 250, 252, 0.72)';
+            ctx.lineWidth = isFinal ? 2.8 : 2.5;
+            ctx.strokeRect(m, m, w, h);
+
+            // Halfway line & center circle
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, m);
+            ctx.lineTo(canvas.width / 2, COURT.bottom);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 56, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = isFinal ? '#fde047' : '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 6m Goal Areas (D-arcs)
+            ctx.fillStyle = isFinal ? 'rgba(56, 189, 248, 0.16)' : 'rgba(37, 99, 235, 0.14)';
+            ctx.beginPath();
+            ctx.arc(m, canvas.height / 2, 88, -Math.PI / 2, Math.PI / 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isFinal ? 'rgba(250, 204, 21, 0.14)' : 'rgba(239, 68, 68, 0.12)';
+            ctx.beginPath();
+            ctx.arc(COURT.right, canvas.height / 2, 88, Math.PI / 2, 3 * Math.PI / 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 6m & 10m Penalty Spots
+            [m + 88, m + 148, COURT.right - 88, COURT.right - 148].forEach(px => {
+                ctx.fillStyle = 'rgba(248,250,252,0.85)';
+                ctx.beginPath();
+                ctx.arc(px, canvas.height / 2, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Empty-goal danger glow if user GK is upfield
+            const usGk = activeLevelData.players.find(p => p.id === 5);
+            if (usGk && usGk.x > 140) {
+                const pulse = 0.28 + Math.sin(nowMs / 120) * 0.16;
+                ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+                ctx.fillRect(m - 12, COURT.goalTop - 6, 26, (COURT.goalBottom - COURT.goalTop) + 12);
+            }
+
+            // Left Goal (Ours) + Net lines
+            const leftOff = Math.sin(netRippleLeft * 25) * netRippleLeft * 5;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(m - 14 + leftOff, COURT.goalTop, 14, COURT.goalBottom - COURT.goalTop);
+            ctx.strokeStyle = isFinal ? '#fde047' : '#60a5fa';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(m - 14 + leftOff, COURT.goalTop, 14, COURT.goalBottom - COURT.goalTop);
+
+            // Right Goal (Rival)
+            const rightOff = Math.sin(netRippleRight * 25) * netRippleRight * 5;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(COURT.right, COURT.goalTop, 14 + rightOff, COURT.goalBottom - COURT.goalTop);
+            ctx.strokeStyle = isFinal ? '#fde047' : (currentOpponent ? currentOpponent.primary : '#ef4444');
+            ctx.lineWidth = 3;
+            ctx.strokeRect(COURT.right, COURT.goalTop, 14 + rightOff, COURT.goalBottom - COURT.goalTop);
+
+            // Subtle CPU Offensive Play Telegraph vectors when CPU attacks
+            const holder = activeLevelData.players.find(p => p.hasBall);
+            if (holder && holder.team === "them" && currentStageDiff.telegraphClarity !== "minimal") {
+                ctx.save();
+                ctx.strokeStyle = isDefenseCountering() ? 'rgba(52, 211, 153, 0.32)' : 'rgba(251, 191, 36, 0.28)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([7, 6]);
+                if (cpuOffensivePlay === "Paralela") {
+                    ctx.beginPath();
+                    ctx.moveTo(420, 76); ctx.lineTo(220, 76);
+                    ctx.moveTo(420, 374); ctx.lineTo(220, 374);
+                    ctx.stroke();
+                } else if (cpuOffensivePlay === "Corte Diagonal") {
+                    ctx.beginPath();
+                    ctx.moveTo(410, 115); ctx.lineTo(235, 310);
+                    ctx.moveTo(410, 335); ctx.lineTo(235, 140);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(195, 225, 38, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Dribble waypoint indicator
+            if (dribbleTarget) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(dribbleTarget.x, dribbleTarget.y, 10, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function drawPlayers() {
+            const activeHolder = activeLevelData.players.find(pl => pl.hasBall);
+            const canPass = activeHolder && !ball.isMoving;
+            const isCountered = isDefenseCountering();
+
+            // Aiming guide when hovering rival goal while holding ball in attacking half
+            if (canPass && activeHolder.team === "us" && activeHolder.x >= 240 && hoverPos && hoverPos.x >= 575 && hoverPos.y >= 135 && hoverPos.y <= 315) {
+                const aimY = Math.max(COURT.goalTop + 6, Math.min(COURT.goalBottom - 6, hoverPos.y));
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(activeHolder.x, activeHolder.y);
+                ctx.lineTo(660, aimY);
+                ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(660, aimY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            activeLevelData.players.forEach(p => {
+                const isUs = p.team === 'us';
+                const isFlyingPechera = p.id === 5 && flyingGkActive;
+                const fillCol = isFlyingPechera
+                    ? '#eab308'
+                    : isUs
+                    ? (p.label === "PO" ? '#0ea5e9' : '#2563eb')
+                    : (currentOpponent ? currentOpponent.primary : '#ef4444');
+                const borderCol = isFlyingPechera
+                    ? '#fef08a'
+                    : isUs
+                    ? '#ffffff'
+                    : (currentOpponent ? currentOpponent.trim : '#ffffff');
+
+                const diveY = p.diveTimer > 0 ? p.diveDir * Math.sin((p.diveTimer / 0.4) * Math.PI) * 10 : 0;
+                const drawX = p.x;
+                const drawY = p.y + diveY;
+
+                // Ground shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                ctx.beginPath();
+                ctx.ellipse(drawX, drawY + 13, 14, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Main jersey token
+                ctx.beginPath();
+                ctx.arc(drawX, drawY, 16, 0, Math.PI * 2);
+                ctx.fillStyle = fillCol;
+                ctx.fill();
+
+                if (!isUs && currentOpponent) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, 15, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.strokeStyle = currentOpponent.trim || '#ffffff';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(drawX - 16, drawY - 16);
+                    ctx.lineTo(drawX + 16, drawY + 16);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Green tactical counter ring when our defense counters CPU play
+                if (isUs && p.label !== "PO" && !p.hasBall && activeHolder && activeHolder.team === "them" && isCountered) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, 20 + Math.sin(performance.now() / 80) * 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 4-second rule ring around our goalkeeper when holding in crease
+                if (p.id === 5 && p.hasBall && !flyingGkActive && gkHoldSec > 0) {
+                    const frac = Math.min(1, gkHoldSec / 4.0);
+                    ctx.save();
+                    ctx.strokeStyle = frac > 0.72 ? '#f87171' : '#38bdf8';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Outline
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = borderCol;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY, 16, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Role badge
+                const badgeText = isFlyingPechera ? "5°" : p.label;
+                ctx.font = '800 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+                ctx.strokeText(badgeText, drawX, drawY);
+                ctx.fillStyle = isFlyingPechera ? '#090f1d' : '#ffffff';
+                ctx.fillText(badgeText, drawX, drawY);
+
+                // Name above head (clear of dashed pass ring with dark outline)
+                const labelText = isFlyingPechera ? "Arq. Jugador" : p.name;
+                ctx.font = '700 9.5px sans-serif';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(9, 15, 29, 0.92)';
+                ctx.strokeText(labelText, drawX, drawY - 28);
+                ctx.fillStyle = isFlyingPechera ? '#fde047' : '#e2e8f0';
+                ctx.fillText(labelText, drawX, drawY - 28);
+
+                // Pass target ring for our teammates (bright emerald + faint lane preview if open, subtle amber if marked)
+                if (canPass && p.team === "us" && activeHolder.team === "us" && p.id !== activeHolder.id) {
+                    const rivalDefs = activeLevelData.players.filter(op => op.team === "them" && op.label !== "PO");
+                    const laneOpen = isPassLaneOpen(activeHolder, p, rivalDefs, 22);
+                    ctx.save();
+                    if (laneOpen) {
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.24)';
+                        ctx.lineWidth = 1.6;
+                        ctx.setLineDash([5, 6]);
+                        ctx.beginPath();
+                        ctx.moveTo(activeHolder.x, activeHolder.y);
+                        ctx.lineTo(drawX, drawY);
+                        ctx.stroke();
+                    }
+                    ctx.strokeStyle = laneOpen ? 'rgba(52, 211, 153, 0.92)' : 'rgba(251, 191, 36, 0.48)';
+                    ctx.lineWidth = laneOpen ? 2.6 : 1.8;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, 22 + Math.sin(performance.now() / 120) * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            });
+
+            // Highlight rival goal when in shooting range
+            if (canPass && activeHolder.team === "us" && activeHolder.x >= 240) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.88)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.strokeRect(654, COURT.goalTop - 3, 18, (COURT.goalBottom - COURT.goalTop) + 6);
+                ctx.restore();
+            }
+        }
+
+        function drawBall() {
+            const holder = activeLevelData.players.find(p => p.hasBall);
+            if (holder && !ball.isMoving) {
+                ball.x = holder.x + (holder.team === "us" ? 13 : -13);
+                ball.y = holder.y + 11;
+            }
+
+            // Motion trail
+            ball.trail.forEach((pt, idx) => {
+                const a = ((idx + 1) / ball.trail.length) * 0.45;
+                ctx.fillStyle = ball.isOneTouchShot ? `rgba(250, 204, 21, ${a})` : `rgba(248, 250, 252, ${a})`;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4 + (idx / ball.trail.length) * 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = ball.isOneTouchShot && ball.isMoving ? '#fde047' : '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#090f1d';
+            ctx.stroke();
+        }
+
+        function drawHUD() {
+            ctx.save();
+            // Center Match Clock
+            ctx.fillStyle = isGoldenGoal ? 'rgba(127, 29, 29, 0.94)' : 'rgba(9, 15, 29, 0.88)';
+            const boxW = isGoldenGoal ? 164 : 108;
+            ctx.fillRect(canvas.width / 2 - boxW / 2, 44, boxW, 28);
+            ctx.strokeStyle = isGoldenGoal ? '#f59e0b' : '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(canvas.width / 2 - boxW / 2, 44, boxW, 28);
+
+            ctx.fillStyle = isGoldenGoal ? '#fde68a' : '#f8fafc';
+            ctx.font = '800 14px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (isGoldenGoal) {
+                ctx.fillText("⚡ GOL DE ORO", canvas.width / 2, 58);
+            } else {
+                const seconds = Math.max(0, Math.ceil(matchTimeSec));
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                ctx.fillText(`${mins}:${secs < 10 ? '0' : ''}${secs}`, canvas.width / 2, 58);
+            }
+
+            // Empty net warning badge on court when Arquero Jugador leaves crease
+            const usGk = activeLevelData.players.find(p => p.id === 5);
+            if (usGk && usGk.x > 140) {
+                ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
+                ctx.fillRect(46, 46, 132, 22);
+                ctx.strokeStyle = '#fca5a5';
+                ctx.strokeRect(46, 46, 132, 22);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 10px sans-serif';
+                ctx.fillText("⚠️ ARCO VACÍO (5v4)", 112, 57);
+            }
+            ctx.restore();
+        }
+
+        function drawParticlesAndCallouts() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            callouts.forEach(c => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, c.life / c.maxLife);
+                ctx.font = '800 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(9, 15, 29, 0.9)';
+                ctx.strokeText(c.text, c.x, c.y);
+                ctx.fillStyle = c.color;
+                ctx.fillText(c.text, c.x, c.y);
+                ctx.restore();
+            });
+        }
+
+        function drawOverlayText() {
+            if (showGoalBanner) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(9, 15, 29, 0.62)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = scoringTeam === "us" ? '#60a5fa' : (currentOpponent ? currentOpponent.primary : '#ef4444');
+                ctx.font = '900 44px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("¡¡GOOOOL!!", canvas.width / 2, canvas.height / 2 - 18);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 18px sans-serif';
+                ctx.fillText(scoringTeam === "us" ? "Anota Carlos Paz Futsal" : `Anota ${currentOpponent.shortName}`, canvas.width / 2, canvas.height / 2 + 26);
+                ctx.restore();
+            }
+
+            if (matchFinished) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(9, 15, 29, 0.92)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '900 34px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("FIN DEL PARTIDO", canvas.width / 2, canvas.height / 2 - 28);
+
+                let resultText = "¡Empate (+1 punto)!";
+                if (blueScore > redScore) resultText = "¡Victoria de Carlos Paz Futsal!";
+                else if (redScore > blueScore) resultText = `Victoria de ${currentOpponent.shortName}`;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 20px sans-serif';
+                ctx.fillText(resultText, canvas.width / 2, canvas.height / 2 + 12);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 14px sans-serif';
+                ctx.fillText(`Carlos Paz ${blueScore} - ${redScore} ${currentOpponent.shortName} · Guardando fecha...`, canvas.width / 2, canvas.height / 2 + 46);
+                ctx.restore();
+            }
+        }
+
+        function draw() {
+            ctx.save();
+            if (shakeTimer > 0) {
+                const mag = shakeMag * (shakeTimer / 0.35);
+                ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawCourt();
+            drawPlayers();
+            drawBall();
+            drawParticlesAndCallouts();
+            drawHUD();
+            drawOverlayText();
+            ctx.restore();
+        }
+
+        let lastFrameTs = performance.now();
+        let initialBgDrawn = false;
+        function loop(now) {
+            const rawDt = (now - lastFrameTs) / 1000;
+            lastFrameTs = now;
+            const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+            const menuEl = document.getElementById("menu-container");
+            const menuVisible = menuEl && menuEl.style.display !== "none";
+            if (!menuVisible) {
+                update(dt);
+                draw();
+            } else if (!initialBgDrawn) {
+                draw();
+                initialBgDrawn = true;
+            }
+            requestAnimationFrame(loop);
+        }
+
+        // Clean inspection hook for automated verification
+        window.__futsalDebug = {
+            getState: () => {
+                const gk = activeLevelData.players.find(p => p.id === 5);
+                return {
+                    blueScore,
+                    redScore,
+                    matchTimeSec,
+                    matchInProgress,
+                    matchPlayedThisVisit,
+                    flyingGkActive,
+                    gkX: gk ? Math.round(gk.x) : null,
+                    gkY: gk ? Math.round(gk.y) : null,
+                    stageDiff: currentStageDiff,
+                    canPlayParam
+                };
+            },
+            giveBallToUserGk: () => {
+                activeLevelData.players.forEach(p => { p.hasBall = false; });
+                const gk = activeLevelData.players.find(p => p.id === 5);
+                if (gk) { gk.hasBall = true; ball.isMoving = false; }
+            },
+            finishMatchWithScore: (u, c) => {
+                blueScore = u;
+                redScore = c;
+                updateScoreboardUI();
+                finishMatchNow();
+            }
+        };
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderMenuUI("");
+            // Prepare visual pitch behind menu without marking match active
+            activeLevelData = {
+                players: matchTemplate.players.map(p => ({ ...p, diveTimer: 0, diveDir: 0, stunTimer: 0 }))
+            };
+            lastFrameTs = performance.now();
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>

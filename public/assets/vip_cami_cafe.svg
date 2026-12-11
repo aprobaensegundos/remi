@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" shape-rendering="crispEdges">
+  <!-- Warm espresso wavy hair + gold clip -->
+  <rect x="6" y="1" width="12" height="3" fill="#451a03"/>
+  <rect x="5" y="3" width="14" height="5" fill="#5c2408"/>
+  <rect x="5" y="8" width="3" height="5" fill="#451a03"/>
+  <rect x="16" y="8" width="3" height="5" fill="#451a03"/>
+  <rect x="15" y="4" width="2" height="1" fill="#fbbf24"/>
+  <!-- Face -->
+  <rect x="8" y="5" width="8" height="5" fill="#f7c8a4"/>
+  <rect x="9" y="6" width="2" height="1" fill="#1c1917"/>
+  <rect x="13" y="6" width="2" height="1" fill="#1c1917"/>
+  <rect x="10" y="8" width="4" height="1" fill="#e11d48"/>
+  <!-- Cream Off-Shoulder Chic Knit -->
+  <rect x="8" y="10" width="8" height="1" fill="#f7c8a4"/>
+  <rect x="6" y="11" width="12" height="4" fill="#fef3c7"/>
+  <rect x="8" y="12" width="8" height="2" fill="#fde68a"/>
+  <!-- Arms + tiny coffee cup -->
+  <rect x="5" y="12" width="2" height="4" fill="#f7c8a4"/>
+  <rect x="17" y="12" width="2" height="4" fill="#f7c8a4"/>
+  <rect x="18" y="13" width="3" height="3" fill="#f8fafc"/>
+  <rect x="18" y="14" width="3" height="1" fill="#92400e"/>
+  <!-- Fitted Espresso Skirt -->
+  <rect x="7" y="15" width="10" height="5" fill="#78350f"/>
+  <rect x="8" y="15" width="8" height="1" fill="#b45309"/>
+  <rect x="13" y="18" width="2" height="2" fill="#f7c8a4"/>
+  <!-- Legs & Heels -->
+  <rect x="8" y="20" width="3" height="2" fill="#f7c8a4"/>
+  <rect x="13" y="20" width="3" height="2" fill="#f7c8a4"/>
+  <rect x="8" y="22" width="3" height="2" fill="#451a03"/>
+  <rect x="13" y="22" width="3" height="2" fill="#451a03"/>
+</svg>

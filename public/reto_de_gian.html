@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>EigenFlow: El Laberinto de Álgebra Lineal</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100dvh;
+            padding: 12px 12px 24px;
+            touch-action: manipulation;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: var(--accent-blue);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 0.78rem;
+            opacity: 0.8;
+        }
+
+        /* Pantalla de Introducción/Tutorial */
+        #tutorial-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+            margin-top: 4px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            border: 1px solid #334155;
+        }
+
+        #tutorial-screen h2 {
+            color: var(--accent-green);
+            margin-bottom: 2px;
+            font-size: 1.02rem;
+        }
+
+        /* Simulador Mini del Tutorial */
+        .tutorial-sandbox {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 4px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        #tutCanvas {
+            background: #111827;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .sandbox-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .btn-preset {
+            flex: 1 1 90px;
+            min-height: 40px;
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-preset.active {
+            background-color: var(--accent-blue);
+        }
+
+        .btn-start {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        /* Pantalla de Juego */
+        #game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background-color: rgba(30, 41, 59, 0.5);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-label {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            margin-bottom: 2px;
+        }
+
+        #canvas-container {
+            position: relative;
+            background-color: #111827;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            width: min(300px, calc(100vw - 32px));
+            aspect-ratio: 1 / 1;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .level-card {
+            background-color: var(--card-bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .level-title {
+            font-weight: bold;
+            color: var(--accent-green);
+            margin-bottom: 2px;
+        }
+
+        /* UI de la Matriz */
+        .matrix-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        .matrix-bracket {
+            font-size: 3.2rem;
+            font-weight: 100;
+            color: #94a3b8;
+            transform: scaleY(1.2);
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 0 6px;
+        }
+
+        .matrix-cell {
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px;
+            width: min(108px, 36vw);
+        }
+
+        .cell-label {
+            font-size: 0.68rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .cell-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .cell-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            min-width: 34px;
+            min-height: 38px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .cell-value {
+            font-family: monospace;
+            font-size: 0.85rem;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .eigenvalues-info {
+            font-size: 0.75rem;
+            font-family: monospace;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-action {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        #btn-simulate {
+            background-color: var(--accent-green);
+        }
+
+        #btn-reset {
+            background-color: #475569;
+        }
+
+        /* Botones de Soporte */
+        .support-buttons {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-support {
+            flex: 1;
+            min-height: 42px;
+            padding: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+        }
+
+        #btn-use-hint {
+            background-color: #0284c7;
+        }
+
+        #btn-abandon {
+            background-color: #4b5563;
+        }
+
+        /* Pantalla de Retiro */
+        #retire-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .big-gold-text {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+            width: 300px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal h3 {
+            margin-bottom: 10px;
+        }
+
+        .modal-btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .modal button {
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-modal-primary {
+            background-color: var(--accent-gold);
+        }
+
+        .btn-modal-secondary {
+            background-color: var(--accent-blue);
+        }
+
+        .btn-modal-danger {
+            background-color: #ef4444;
+        }
+
+        .btn-modal-gray {
+            background-color: #475569;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EigenFlow</h1>
+        <div class="subtitle">Sistemas Dinámicos Interactivos</div>
+    </header>
+
+    <!-- Pantalla de Inicio / Tutorial Visual -->
+    <div id="tutorial-screen">
+        <h2>¿Cómo se deforma el espacio?</h2>
+        <p>Prueba los siguientes preajustes dinámicos para ver de forma interactiva cómo los autovalores cambian la dirección de la corriente:</p>
+        
+        <div class="tutorial-sandbox">
+            <canvas id="tutCanvas" width="160" height="160"></canvas>
+            <div class="sandbox-controls">
+                <button class="btn-preset active" id="preset-saddle" onclick="setPreset('saddle')">Silla (Hiperbólico)</button>
+                <button class="btn-preset" id="preset-center" onclick="setPreset('center')">Centro (Órbita)</button>
+                <button class="btn-preset" id="preset-spiral" onclick="setPreset('spiral')">Espiral (Atractor)</button>
+            </div>
+        </div>
+
+        <p style="margin-bottom: 10px;"><strong>La Regla de las Ortizas:</strong><br>
+        Superar el Nivel 1 te otorga <strong>5 Ortizas</strong>. Al final de cada nivel, puedes retirarte o apostar para duplicarlas. 
+        <br><br>
+        <em>Tienes intentos infinitos para resolver cada nivel. Solo perderás las Ortizas acumuladas si decides rendirte y "Abandonar la partida".</em>
+        <br><br>
+        <strong>Duros de Pista:</strong> Dispones de 3 fichas para toda la partida. Si te quedas muy atascado, puedes gastar una para revelar la solución exacta.
+        </p>
+        
+        <button class="btn-start" onclick="startGame()">Aceptar Reto (Comenzar Nivel 1)</button>
+    </div>
+
+    <!-- Pantalla de Juego Principal -->
+    <div id="game-container">
+        <div class="score-bar">
+            <div class="score-item">
+                <span class="score-label">NIVEL</span>
+                <span><span id="lbl-level-num">1</span>/5</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">DUROS DE PISTA</span>
+                <span id="lbl-hints" style="color: var(--accent-blue)">🪙🪙🪙</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">ORTIZAS APUESTAS</span>
+                <span id="lbl-ortizas" style="color: var(--accent-gold)">0</span>
+            </div>
+        </div>
+
+        <div class="level-card">
+            <div class="level-title" id="lvl-title">Cargando...</div>
+            <p id="lvl-desc">Cargando descripción...</p>
+            <p style="margin-top: 4px; font-style: italic; opacity: 0.9; font-size: 0.75rem;" id="lvl-hint"></p>
+        </div>
+
+        <div id="canvas-container">
+            <canvas id="gameCanvas" width="300" height="300"></canvas>
+        </div>
+
+        <!-- Editor de Matrices -->
+        <div class="matrix-section">
+            <span class="matrix-bracket">[</span>
+            <div class="matrix-grid">
+                <div class="matrix-cell">
+                    <span class="cell-label">a</span>
+                    <div class="cell-controls">
+                        <button class="cell-btn" onclick="adjustValue('a', -0.1)">-</button>
+                        <span class="cell-value" id="val-a">0.0</span>
+                        <button class="cell-btn" onclick="adjustValue('a', 0.1)">+</button>
+                    </div>
+                </div>
+                <div class="matrix-cell">
+                    <span class="cell-label">b</span>
+                    <div class="cell-controls">
+                        <button class="cell-btn" onclick="adjustValue('b', -0.1)">-</button>
+                        <span class="cell-value" id="val-b">0.0</span>
+                        <button class="cell-btn" onclick="adjustValue('b', 0.1)">+</button>
+                    </div>
+                </div>
+                <div class="matrix-cell">
+                    <span class="cell-label">c</span>
+                    <div class="cell-controls">
+                        <button class="cell-btn" onclick="adjustValue('c', -0.1)">-</button>
+                        <span class="cell-value" id="val-c">0.0</span>
+                        <button class="cell-btn" onclick="adjustValue('c', 0.1)">+</button>
+                    </div>
+                </div>
+                <div class="matrix-cell">
+                    <span class="cell-label">d</span>
+                    <div class="cell-controls">
+                        <button class="cell-btn" onclick="adjustValue('d', -0.1)">-</button>
+                        <span class="cell-value" id="val-d">0.0</span>
+                        <button class="cell-btn" onclick="adjustValue('d', 0.1)">+</button>
+                    </div>
+                </div>
+            </div>
+            <span class="matrix-bracket">]</span>
+        </div>
+
+        <div class="eigenvalues-info" id="eigen-display">
+            Autovalores λ₁: 0, λ₂: 0
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-action" id="btn-simulate" onclick="toggleSimulation()">Simular</button>
+            <button class="btn-action" id="btn-reset" onclick="resetSimulation()">Reiniciar</button>
+        </div>
+
+        <div class="support-buttons">
+            <button class="btn-support" id="btn-use-hint" onclick="useHintToken()">💡 Usar Duro de Pista</button>
+            <button class="btn-support" id="btn-abandon" onclick="confirmAbandon()">🚨 Abandonar Partida</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de Retiro -->
+    <div id="retire-screen">
+        <h2 style="color: var(--accent-gold)">¡Retiro Exitoso!</h2>
+        <p style="margin-top: 10px;">Has asegurado tus ganancias antes de arriesgarte en un nivel superior:</p>
+        <div class="big-gold-text"><span id="final-score">0</span> Ortizas</div>
+        <button class="btn-start" onclick="returnToMainMenu()">Volver al Inicio</button>
+    </div>
+
+    <!-- Modales de Notificación -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Modal de Victoria del Nivel -->
+    <div class="modal" id="modal-win">
+        <h3 style="color: var(--accent-green)">¡Nivel Superado!</h3>
+        <p id="win-text">Has dominado las órbitas de este nivel.</p>
+        <div class="modal-btn-container">
+            <button class="btn-modal-primary" id="btn-retire-opt" onclick="retireGame()">💰 Cobrar e Irse</button>
+            <button class="btn-modal-secondary" id="btn-bet-opt" onclick="betAndContinue()">🎲 Apostar al Nivel Siguiente (Doble o Nada)</button>
+        </div>
+    </div>
+
+    <!-- Modal de Intento Fallido (Equivocación simple) -->
+    <div class="modal" id="modal-attempt-failed">
+        <h3 style="color: var(--accent-gold)">¡Desviación!</h3>
+        <p id="attempt-failed-text">La partícula colisionó o se perdió.</p>
+        <p style="margin-top: 8px; font-size: 0.8rem; opacity: 0.8;">No pasa nada, tienes intentos infinitos. Ajusta el campo vectorial e intenta de nuevo.</p>
+        <div class="modal-btn-container">
+            <button class="btn-modal-gray" onclick="closeModal('modal-attempt-failed')">Reajustar Matriz</button>
+        </div>
+    </div>
+
+    <!-- Modal para Mostrar la Pista Avanzada (Solución) -->
+    <div class="modal" id="modal-hint-solution">
+        <h3 style="color: var(--accent-blue)">Fórmula de Fase Revelada</h3>
+        <p id="hint-solution-text">Solución aproximada...</p>
+        <div class="modal-btn-container">
+            <button class="btn-modal-gray" onclick="closeModal('modal-hint-solution')">Entendido</button>
+        </div>
+    </div>
+
+    <!-- Modal de Abandono de Partida -->
+    <div class="modal" id="modal-lose">
+        <h3 style="color: var(--accent-red)">Partida Finalizada</h3>
+        <p id="lose-text">Has abandonado el desafío.</p>
+        <div class="modal-btn-container">
+            <button class="btn-modal-danger" onclick="restartFromZero()">Volver al Inicio</button>
+        </div>
+    </div>
+
+    <!-- Modal Genérico de Confirmación / Aviso (sin alert/confirm) -->
+    <div class="modal" id="modal-confirm">
+        <h3 id="confirm-title" style="color: var(--accent-gold)">Confirmación</h3>
+        <p id="confirm-text"></p>
+        <div class="modal-btn-container">
+            <button class="btn-modal-secondary" id="confirm-ok-btn">Aceptar</button>
+            <button class="btn-modal-gray" id="confirm-cancel-btn" onclick="closeConfirmModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE ORTIZAS Y PISTAS ---
+        let currentOrtizasAtRisk = 0; 
+        let hintTokens = 3; // 3 Duros de pista para toda la partida
+
+        // --- ESTADOS DEL JUEGO ---
+        let currentLevelIndex = 0;
+        let playing = false;
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const range = 5; 
+
+        const tutCanvas = document.getElementById('tutCanvas');
+        const tutCtx = tutCanvas.getContext('2d');
+
+        let matrix = { a: 0.0, b: 0.0, c: 0.0, d: 0.0 };
+        let particle = { x: 0, y: 0, trail: [] };
+
+        let tutMatrix = { a: 0.0, b: 0.5, c: 0.5, d: 0.0 }; 
+        let tutParticle = { x: -1.5, y: 1.5 };
+
+        // Definición de niveles con sus respectivas soluciones para las pistas
+        const levels = [
+            {
+                title: "1. El Impulsor Simétrico",
+                desc: "Guía la partícula directamente desde la esquina superior izquierda a la inferior derecha.",
+                hint: "Sugerencia: Usa un Punto de Silla con valores simétricos en la diagonal secundaria (b=0.5, c=0.5).",
+                start: {x: -3.5, y: 3.5},
+                target: {x: 3.5, y: -3.5, r: 0.6},
+                obstacles: [],
+                defaultMatrix: {a: 0.0, b: 0.0, c: 0.0, d: 0.0},
+                solution: {a: 0.0, b: 0.5, c: 0.5, d: 0.0}
+            },
+            {
+                title: "2. El Desvío Central",
+                desc: "Un obstáculo masivo bloquea el centro. Debes rodearlo con una órbita circular.",
+                hint: "Sugerencia: Para orbitar, necesitas autovalores puramente imaginarios. Pon b=-0.5, c=0.5.",
+                start: {x: -3.5, y: 0},
+                target: {x: 3.5, y: 0, r: 0.6},
+                obstacles: [{type: 'circle', x: 0, y: 0, r: 1.8}],
+                defaultMatrix: {a: 0.0, b: 0.0, c: 0.0, d: 0.0},
+                solution: {a: 0.0, b: -0.5, c: 0.5, d: 0.0}
+            },
+            {
+                title: "3. Atractor Sincronizado",
+                desc: "El portal está en el centro. Dos barreras impiden la aproximación tangencial.",
+                hint: "Sugerencia: Estabiliza el sumidero en el origen. Pon autovalores reales negativos como a=-0.4, d=-0.4.",
+                start: {x: -3.5, y: -3.5},
+                target: {x: 0, y: 0, r: 0.4},
+                obstacles: [
+                    {type: 'circle', x: -2.0, y: 1.5, r: 0.9},
+                    {type: 'circle', x: 2.0, y: -1.5, r: 0.9}
+                ],
+                defaultMatrix: {a: 0.0, b: 0.0, c: 0.0, d: 0.0},
+                solution: {a: -0.4, b: 0.0, c: 0.0, d: -0.4}
+            },
+            {
+                title: "4. Espiral de Ajuste Fino",
+                desc: "Acércate al centro esquivando los dos bloques laterales simétricos.",
+                hint: "Sugerencia: Un foco espiral estable requiere autovalores complejos con parte real negativa (ej. a=-0.3, b=-0.8, c=0.8, d=-0.3).",
+                start: {x: 4.0, y: 4.0},
+                target: {x: 0, y: 0, r: 0.4},
+                obstacles: [
+                    {type: 'circle', x: 2.0, y: 0, r: 1.1},
+                    {type: 'circle', x: -2.0, y: 0, r: 1.1}
+                ],
+                defaultMatrix: {a: 0.0, b: 0.0, c: 0.0, d: 0.0},
+                solution: {a: -0.3, b: -0.8, c: 0.8, d: -0.3}
+            },
+            {
+                title: "5. Lazo Elíptico Anisotrópico",
+                desc: "Una barrera horizontal central ancha impide el paso. Debes estirar tu órbita horizontalmente.",
+                hint: "Sugerencia: Usa un centro elíptico configurando b sustancialmente mayor que c (con signos opuestos, ej: b=-1.2, c=0.4).",
+                start: {x: 0, y: -2.8},
+                target: {x: 0, y: 2.8, r: 0.5},
+                obstacles: [{type: 'rect', x: 0, y: 0, w: 5.6, h: 0.8}],
+                defaultMatrix: {a: 0.0, b: 0.0, c: 0.0, d: 0.0},
+                solution: {a: 0.0, b: -1.2, c: 0.4, d: 0.0}
+            }
+        ];
+
+        // --- CONVERSIÓN DE COORDENADAS ---
+        function toCanvasX(x, w) { return (x + range) * (w / (2 * range)); }
+        function toCanvasY(y, h) { return (-y + range) * (h / (2 * range)); }
+
+        // --- PREAJUSTES DEL TUTORIAL ---
+        function setPreset(type) {
+            document.querySelectorAll('.btn-preset').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`preset-${type}`).classList.add('active');
+
+            if (type === 'saddle') {
+                tutMatrix = { a: 0, b: 0.5, c: 0.5, d: 0 };
+                tutParticle = { x: -2.0, y: 2.0 };
+            } else if (type === 'center') {
+                tutMatrix = { a: 0, b: -0.6, c: 0.6, d: 0 };
+                tutParticle = { x: -1.8, y: 0 };
+            } else if (type === 'spiral') {
+                tutMatrix = { a: -0.2, b: -0.7, c: 0.7, d: -0.2 };
+                tutParticle = { x: -2.0, y: 2.0 };
+            }
+        }
+
+        // --- FLUJO DEL JUEGO ---
+        function startGame() {
+            document.getElementById('tutorial-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            currentOrtizasAtRisk = 0; 
+            hintTokens = 3; // Resetear duros al inicio de la partida
+            loadLevel(0);
+        }
+
+        function loadLevel(idx) {
+            currentLevelIndex = idx;
+            const lvl = levels[currentLevelIndex];
+            
+            document.getElementById('lbl-level-num').innerText = currentLevelIndex + 1;
+            document.getElementById('lbl-ortizas').innerText = currentOrtizasAtRisk;
+            updateHintsUI();
+            
+            document.getElementById('lvl-title').innerText = lvl.title;
+            document.getElementById('lvl-desc').innerText = lvl.desc;
+            document.getElementById('lvl-hint').innerText = lvl.hint;
+            
+            matrix = { ...lvl.defaultMatrix };
+            updateMatrixUI();
+            resetSimulation();
+        }
+
+        function updateHintsUI() {
+            const coins = "🪙".repeat(hintTokens) + "⚪".repeat(3 - hintTokens);
+            document.getElementById('lbl-hints').innerHTML = coins;
+        }
+
+        function updateMatrixUI() {
+            document.getElementById('val-a').innerText = matrix.a.toFixed(1);
+            document.getElementById('val-b').innerText = matrix.b.toFixed(1);
+            document.getElementById('val-c').innerText = matrix.c.toFixed(1);
+            document.getElementById('val-d').innerText = matrix.d.toFixed(1);
+            calculateEigenvalues();
+        }
+
+        function adjustValue(cell, amount) {
+            if (playing) return;
+            matrix[cell] = parseFloat((matrix[cell] + amount).toFixed(1));
+            if (matrix[cell] > 2.5) matrix[cell] = 2.5;
+            if (matrix[cell] < -2.5) matrix[cell] = -2.5;
+            updateMatrixUI();
+        }
+
+        function calculateEigenvalues() {
+            const tr = matrix.a + matrix.d;
+            const det = (matrix.a * matrix.d) - (matrix.b * matrix.c);
+            const disc = (tr * tr) - (4 * det);
+            const disp = document.getElementById('eigen-display');
+
+            if (disc >= 0) {
+                const l1 = (tr + Math.sqrt(disc)) / 2;
+                const l2 = (tr - Math.sqrt(disc)) / 2;
+                disp.innerText = `Autovalores reales: λ₁ = ${l1.toFixed(2)}, λ₂ = ${l2.toFixed(2)}`;
+            } else {
+                const real = tr / 2;
+                const imag = Math.sqrt(-disc) / 2;
+                disp.innerText = `Autovalores complejos: λ = ${real.toFixed(2)} ± ${imag.toFixed(2)}i`;
+            }
+        }
+
+        function resetSimulation() {
+            playing = false;
+            document.getElementById('btn-simulate').innerText = "Simular";
+            document.getElementById('btn-simulate').style.backgroundColor = "var(--accent-green)";
+            
+            const lvl = levels[currentLevelIndex];
+            particle.x = lvl.start.x;
+            particle.y = lvl.start.y;
+            particle.trail = [];
+        }
+
+        function toggleSimulation() {
+            if (playing) {
+                playing = false;
+                document.getElementById('btn-simulate').innerText = "Simular";
+                document.getElementById('btn-simulate').style.backgroundColor = "var(--accent-green)";
+            } else {
+                playing = true;
+                document.getElementById('btn-simulate').innerText = "Pausar";
+                document.getElementById('btn-simulate').style.backgroundColor = "var(--accent-red)";
+            }
+        }
+
+        // --- SISTEMA DE VICTORIAS Y APUESTAS ---
+        function handleLevelWin() {
+            playing = false;
+            
+            let potentialOrtizas = 0;
+            if (currentLevelIndex === 0) {
+                potentialOrtizas = 5; 
+            } else {
+                potentialOrtizas = currentOrtizasAtRisk * 2; 
+            }
+
+            const btnRetire = document.getElementById('btn-retire-opt');
+            const btnBet = document.getElementById('btn-bet-opt');
+
+            btnRetire.innerText = `💰 Cobrar y Salvar ${potentialOrtizas} Ortizas`;
+            
+            if (currentLevelIndex + 1 < levels.length) {
+                btnBet.style.display = 'block';
+                btnBet.innerText = `🎲 Apostar al Nivel ${currentLevelIndex + 2} (Por ${potentialOrtizas * 2})`;
+            } else {
+                btnBet.style.display = 'none';
+                btnRetire.innerText = `🏆 Cobrar Victoria Absoluta (${potentialOrtizas} Ortizas)`;
+            }
+
+            btnRetire.dataset.value = potentialOrtizas;
+
+            document.getElementById('win-text').innerHTML = `¡Nivel completado!<br><br>Fondo acumulado disponible: <strong>${potentialOrtizas} Ortizas</strong>.`;
+            showModal('modal-win');
+        }
+
+        function retireGame() {
+            const score = parseInt(document.getElementById('btn-retire-opt').dataset.value);
+            closeModal('modal-win');
+            
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('retire-screen').style.display = 'flex';
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function betAndContinue() {
+            const currentPotential = parseInt(document.getElementById('btn-retire-opt').dataset.value);
+            currentOrtizasAtRisk = currentPotential;
+            
+            closeModal('modal-win');
+            loadLevel(currentLevelIndex + 1);
+        }
+
+        function openConfirmModal(title, text, onOk, hideCancel = false) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-text').innerText = text;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+            cancelBtn.style.display = hideCancel ? 'none' : 'block';
+            okBtn.onclick = () => {
+                closeConfirmModal(false);
+                if (onOk) onOk();
+            };
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('modal-confirm').style.display = 'block';
+        }
+
+        function closeConfirmModal(doReset = false) {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('modal-confirm').style.display = 'none';
+            if (doReset) resetSimulation();
+        }
+
+        // --- SISTEMA DE PISTAS (DUROS) ---
+        function useHintToken() {
+            if (playing) return;
+            if (hintTokens <= 0) {
+                openConfirmModal("Sin Duros de Pista", "No te quedan Duros de Pista para esta partida.", null, true);
+                return;
+            }
+            openConfirmModal(
+                "Usar Duro de Pista",
+                "¿Quieres gastar 1 Duro de Pista para revelar la solución exacta de este nivel?",
+                () => {
+                    hintTokens--;
+                    updateHintsUI();
+                    const lvl = levels[currentLevelIndex];
+                    
+                    document.getElementById('hint-solution-text').innerHTML = `
+                        <strong>Configuración de matriz recomendada:</strong><br><br>
+                        <div style="font-family: monospace; font-size: 1.1rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px;">
+                            a = ${lvl.solution.a.toFixed(1)}<br>
+                            b = ${lvl.solution.b.toFixed(1)}<br>
+                            c = ${lvl.solution.c.toFixed(1)}<br>
+                            d = ${lvl.solution.d.toFixed(1)}
+                        </div>
+                    `;
+                    showModal('modal-hint-solution');
+                }
+            );
+        }
+
+        // --- COLISIONES E INTENTOS INFINITOS ---
+        function handleCollision(reason) {
+            playing = false;
+            document.getElementById('attempt-failed-text').innerText = reason;
+            showModal('modal-attempt-failed');
+        }
+
+        function confirmAbandon() {
+            openConfirmModal(
+                "¿Abandonar Partida?",
+                "Perderás todas las Ortizas acumuladas y volverás al Nivel 1.",
+                () => {
+                    currentOrtizasAtRisk = 0;
+                    hintTokens = 3;
+                    closeModal('modal-attempt-failed');
+                    document.getElementById('game-container').style.display = 'none';
+                    document.getElementById('retire-screen').style.display = 'none';
+                    document.getElementById('tutorial-screen').style.display = 'flex';
+                }
+            );
+        }
+
+        function restartFromZero() {
+            closeModal('modal-lose');
+            currentOrtizasAtRisk = 0;
+            loadLevel(0);
+        }
+
+        function returnToMainMenu() {
+            if (window.parent && window.parent !== window) {
+                const score = parseInt(document.getElementById('final-score').innerText) || 0;
+                window.parent.postMessage({ type: 'gian_win', score: score }, '*');
+            } else {
+                document.getElementById('retire-screen').style.display = 'none';
+                document.getElementById('tutorial-screen').style.display = 'flex';
+            }
+        }
+
+        // --- FÍSICA E INTEGRACIÓN ---
+        const dt = 0.012;
+
+        function updatePhysics() {
+            if (document.getElementById('tutorial-screen').style.display !== 'none') {
+                const dx = tutMatrix.a * tutParticle.x + tutMatrix.b * tutParticle.y;
+                const dy = tutMatrix.c * tutParticle.x + tutMatrix.d * tutParticle.y;
+                tutParticle.x += dx * dt;
+                tutParticle.y += dy * dt;
+
+                if (Math.hypot(tutParticle.x, tutParticle.y) > range || Math.hypot(dx, dy) < 0.001) {
+                    const activePreset = document.querySelector('.btn-preset.active').id;
+                    setPreset(activePreset.split('-')[1]);
+                }
+                return;
+            }
+
+            if (!playing) return;
+
+            particle.trail.push({x: particle.x, y: particle.y});
+            if (particle.trail.length > 320) particle.trail.shift();
+
+            const dx = matrix.a * particle.x + matrix.b * particle.y;
+            const dy = matrix.c * particle.x + matrix.d * particle.y;
+
+            particle.x += dx * dt;
+            particle.y += dy * dt;
+
+            checkCollisionsAndTarget();
+        }
+
+        function checkCollisionsAndTarget() {
+            const lvl = levels[currentLevelIndex];
+
+            const distToTarget = Math.hypot(particle.x - lvl.target.x, particle.y - lvl.target.y);
+            if (distToTarget < lvl.target.r) {
+                handleLevelWin();
+                return;
+            }
+
+            for (let obs of lvl.obstacles) {
+                if (obs.type === 'circle') {
+                    const distToObs = Math.hypot(particle.x - obs.x, particle.y - obs.y);
+                    if (distToObs < obs.r) {
+                        handleCollision("Colisión física contra obstáculo circular.");
+                        return;
+                    }
+                } else if (obs.type === 'rect') {
+                    if (particle.x >= obs.x - obs.w/2 && particle.x <= obs.x + obs.w/2 &&
+                        particle.y >= obs.y - obs.h/2 && particle.y <= obs.y + obs.h/2) {
+                        handleCollision("Colisión contra barrera rectangular central.");
+                        return;
+                    }
+                }
+            }
+
+            if (Math.abs(particle.x) > range * 1.5 || Math.abs(particle.y) > range * 1.5) {
+                handleCollision("La partícula escapó de la zona de control dimensional.");
+            }
+        }
+
+        // --- RENDERIZADO ---
+        function draw() {
+            if (document.getElementById('tutorial-screen').style.display !== 'none') {
+                drawTutorial();
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawVectorField(ctx, canvas.width, canvas.height, matrix);
+
+            ctx.strokeStyle = '#222d3d';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+
+            const lvl = levels[currentLevelIndex];
+
+            for (let obs of lvl.obstacles) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 1.5;
+                if (obs.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(toCanvasX(obs.x, canvas.width), toCanvasY(obs.y, canvas.height), obs.r * (canvas.width / (2 * range)), 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (obs.type === 'rect') {
+                    const wPx = obs.w * (canvas.width / (2 * range));
+                    const hPx = obs.h * (canvas.height / (2 * range));
+                    ctx.fillRect(toCanvasX(obs.x, canvas.width) - wPx/2, toCanvasY(obs.y, canvas.height) - hPx/2, wPx, hPx);
+                    ctx.strokeRect(toCanvasX(obs.x, canvas.width) - wPx/2, toCanvasY(obs.y, canvas.height) - hPx/2, wPx, hPx);
+                }
+            }
+
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            const targetRadPx = lvl.target.r * (canvas.width / (2 * range));
+            ctx.arc(toCanvasX(lvl.target.x, canvas.width), toCanvasY(lvl.target.y, canvas.height), targetRadPx, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            if (particle.trail.length > 1) {
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(particle.trail[0].x, canvas.width), toCanvasY(particle.trail[0].y, canvas.height));
+                for (let pt of particle.trail) {
+                    ctx.lineTo(toCanvasX(pt.x, canvas.width), toCanvasY(pt.y, canvas.height));
+                }
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(lvl.start.x, canvas.width), toCanvasY(lvl.start.y, canvas.height), 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(toCanvasX(particle.x, canvas.width), toCanvasY(particle.y, canvas.height), 5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawTutorial() {
+            tutCtx.clearRect(0, 0, tutCanvas.width, tutCanvas.height);
+            drawVectorField(tutCtx, tutCanvas.width, tutCanvas.height, tutMatrix);
+
+            tutCtx.strokeStyle = '#1e293b';
+            tutCtx.lineWidth = 1;
+            tutCtx.beginPath();
+            tutCtx.moveTo(tutCanvas.width/2, 0); tutCtx.lineTo(tutCanvas.width/2, tutCanvas.height);
+            tutCtx.moveTo(0, tutCanvas.height/2); tutCtx.lineTo(tutCanvas.width, tutCanvas.height/2);
+            tutCtx.stroke();
+
+            tutCtx.fillStyle = '#10b981';
+            tutCtx.beginPath();
+            tutCtx.arc(toCanvasX(tutParticle.x, tutCanvas.width), toCanvasY(tutParticle.y, tutCanvas.height), 4, 0, 2 * Math.PI);
+            tutCtx.fill();
+        }
+
+        function drawVectorField(targetCtx, w, h, m) {
+            targetCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            targetCtx.lineWidth = 1;
+            const density = 0.95; 
+
+            for (let x = -range + 0.4; x <= range - 0.4; x += density) {
+                for (let y = -range + 0.4; y <= range - 0.4; y += density) {
+                    if (Math.hypot(x, y) < 0.25) continue;
+
+                    const dx = m.a * x + m.b * y;
+                    const dy = m.c * x + m.d * y;
+                    const len = Math.hypot(dx, dy);
+
+                    if (len < 0.01) continue;
+
+                    const drawLen = Math.min(len * 0.22, 0.35);
+
+                    const pxStart = toCanvasX(x, w);
+                    const pyStart = toCanvasY(y, h);
+                    const pxEnd = toCanvasX(x + (dx / len) * drawLen, w);
+                    const pyEnd = toCanvasY(y + (dy / len) * drawLen, h);
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(pxStart, pyStart);
+                    targetCtx.lineTo(pxEnd, pyEnd);
+                    targetCtx.stroke();
+
+                    const angle = Math.atan2(pyEnd - pyStart, pxEnd - pxStart);
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(pxEnd, pyEnd);
+                    targetCtx.lineTo(pxEnd - 3 * Math.cos(angle - Math.PI/6), pyEnd - 3 * Math.sin(angle - Math.PI/6));
+                    targetCtx.lineTo(pxEnd - 3 * Math.cos(angle + Math.PI/6), pyEnd - 3 * Math.sin(angle + Math.PI/6));
+                    targetCtx.stroke();
+                }
+            }
+        }
+
+        function loop() {
+            updatePhysics();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        function showModal(id) {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById(id).style.display = 'none';
+            resetSimulation();
+        }
+
+        loop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+  <!-- Casco de obra municipal -->
+  <rect x="4" y="0" width="8" height="2" fill="#f59e0b" />
+  <rect x="3" y="2" width="10" height="1" fill="#d97706" />
+  <rect x="5" y="0" width="5" height="1" fill="#fde047" />
+
+  <!-- Cara ancha morada/verde mutante -->
+  <rect x="4" y="3" width="8" height="5" fill="#a855f7" />
+  <rect x="4" y="7" width="8" height="1" fill="#7e22ce" />
+
+  <!-- Cejas pesadas y ojos amarillos -->
+  <rect x="5" y="4" width="2" height="1" fill="#3b0764" />
+  <rect x="9" y="4" width="2" height="1" fill="#3b0764" />
+  <rect x="5" y="5" width="2" height="1" fill="#facc15" />
+  <rect x="9" y="5" width="2" height="1" fill="#facc15" />
+
+  <!-- Mandíbula con colmillos -->
+  <rect x="6" y="6" width="4" height="1" fill="#3b0764" />
+  <rect x="6" y="6" width="1" height="1" fill="#f8fafc" />
+  <rect x="9" y="6" width="1" height="1" fill="#f8fafc" />
+
+  <!-- Torso pesado blindado -->
+  <rect x="3" y="8" width="10" height="4" fill="#1e293b" />
+  <rect x="4" y="8" width="8" height="4" fill="#e11d48" />
+  <rect x="4" y="10" width="8" height="1" fill="#cbd5e1" />
+
+  <!-- Brazos gruesos -->
+  <rect x="1" y="8" width="2" height="3" fill="#7e22ce" />
+  <rect x="13" y="8" width="2" height="3" fill="#7e22ce" />
+  <rect x="1" y="11" width="2" height="1" fill="#a855f7" />
+  <rect x="13" y="11" width="2" height="1" fill="#a855f7" />
+
+  <!-- Piernas robustas -->
+  <rect x="4" y="12" width="3" height="3" fill="#0f172a" />
+  <rect x="9" y="12" width="3" height="3" fill="#0f172a" />
+
+  <!-- Botas pesadas -->
+  <rect x="3" y="15" width="4" height="1" fill="#475569" />
+  <rect x="9" y="15" width="4" height="1" fill="#475569" />
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+  <!-- Pelo / gorra agresiva oscura -->
+  <rect x="4" y="1" width="8" height="2" fill="#312e81" />
+  <rect x="3" y="2" width="2" height="1" fill="#4338ca" />
+  <rect x="11" y="1" width="2" height="2" fill="#1e1b4b" />
+
+  <!-- Cara pálida rojiza frenética -->
+  <rect x="5" y="3" width="6" height="5" fill="#fca5a5" />
+  <rect x="5" y="7" width="6" height="1" fill="#dc2626" />
+
+  <!-- Ojos cian brillantes -->
+  <rect x="5" y="4" width="2" height="2" fill="#450a0a" />
+  <rect x="9" y="4" width="2" height="2" fill="#450a0a" />
+  <rect x="6" y="4" width="1" height="1" fill="#22d3ee" />
+  <rect x="9" y="4" width="1" height="1" fill="#22d3ee" />
+
+  <!-- Boca abierta con colmillos -->
+  <rect x="6" y="6" width="4" height="1" fill="#7f1d1d" />
+  <rect x="7" y="6" width="1" height="1" fill="#ffffff" />
+  <rect x="9" y="6" width="1" height="1" fill="#ffffff" />
+
+  <!-- Campera deportiva municipal neón -->
+  <rect x="4" y="8" width="8" height="4" fill="#db2777" />
+  <rect x="5" y="8" width="6" height="4" fill="#be185d" />
+  <rect x="5" y="9" width="6" height="1" fill="#22d3ee" />
+  <rect x="7" y="8" width="2" height="4" fill="#f59e0b" />
+
+  <!-- Garras rápidas -->
+  <rect x="2" y="8" width="2" height="2" fill="#db2777" />
+  <rect x="12" y="8" width="2" height="2" fill="#db2777" />
+  <rect x="1" y="10" width="2" height="2" fill="#ef4444" />
+  <rect x="13" y="10" width="2" height="2" fill="#ef4444" />
+
+  <!-- Pantalón y zapatillas -->
+  <rect x="5" y="12" width="2" height="3" fill="#18181b" />
+  <rect x="9" y="12" width="2" height="3" fill="#18181b" />
+  <rect x="4" y="15" width="3" height="1" fill="#22d3ee" />
+  <rect x="9" y="15" width="3" height="1" fill="#22d3ee" />
+</svg>

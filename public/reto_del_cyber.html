@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reto del Ciber</title>
+    <style>
+        body { margin: 0; padding: 0; background: #008080; font-family: 'Tahoma', system-ui, sans-serif; overflow: hidden; color: black; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        #desktop { width: 100vw; height: 100dvh; position: relative; overflow: hidden; }
+        .window {
+            position: absolute; width: 184px; height: 112px; background: #c0c0c0; border: 2px solid;
+            border-color: #fff #808080 #808080 #fff; top: -120px; left: 0;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.55);
+            display: flex; flex-direction: column;
+        }
+        .titlebar { background: #000080; color: white; padding: 3px 4px 3px 6px; font-size: 11px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+        .close-btn { background: #c0c0c0; border: 1px solid; border-color: #fff #808080 #808080 #fff; color: black; font-weight: bold; min-width: 34px; min-height: 32px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 13px; flex-shrink: 0; }
+        .close-btn:active { border-color: #808080 #fff #fff #808080; }
+        
+        .content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; font-size: 11px; padding: 6px; text-align: center; }
+        .msg-text { margin-bottom: 4px; font-size: 11px; font-weight: 600; }
+        .respond-btn { width: 100%; min-height: 40px; padding: 6px 10px; background: #c0c0c0; border: 2px solid; border-color: #fff #808080 #808080 #fff; cursor: pointer; font-family: 'Tahoma', system-ui, sans-serif; font-size: 11px; font-weight: bold; color: black; }
+        .respond-btn:active { border-color: #808080 #fff #fff #808080; }
+        
+        #hud { position: absolute; top: 0; left: 0; right: 0; padding: 8px 12px; background: rgba(0,0,0,0.8); color: lime; font-size: 12px; display: flex; justify-content: space-between; font-family: monospace; z-index: 1000; }
+        
+        #game-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); color: white; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; font-family: monospace; text-align: center; padding: 20px; box-sizing: border-box; }
+        
+        .start-btn { min-height: 44px; padding: 12px 22px; background: #008080; border: 2px solid; border-color: #fff #004040 #004040 #fff; color: white; font-weight: bold; cursor: pointer; font-family: 'Tahoma', system-ui, sans-serif; font-size: 14px; }
+        .start-btn:active { border-color: #004040 #fff #fff #004040; }
+        
+        #welcome { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92vw, 380px); box-sizing: border-box; text-align: center; color: white; text-shadow: 1px 1px 0 #000; z-index: 500; background: rgba(0,0,0,0.75); padding: 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        <span id="score-disp">Puntos (Ortizas): 0</span>
+        <span id="time-disp">Tiempo: 20s</span>
+        <span id="error-disp" style="color: #ef4444; font-weight:bold;">Errores: 0</span>
+    </div>
+    
+    <div id="welcome">
+        <h3>MSN Messenger</h3>
+        <p>¡Disociando en la PC tubo del Ciber!</p>
+        <p>Regla de oro: <b>RESPONDÉ</b> a las Minitas (❤️), y <b>CERRÁ (X)</b> los mensajes de los pesados de tus amigos.</p>
+        <ul style="text-align: left; font-size: 12px;">
+            <li><span style="color: pink;">Minitas:</span> Sol, Mili, Jenny, Sofía, Enfermera</li>
+            <li><span style="color: skyblue;">Amigos:</span> Nico, Gian, Ian, Emmy...</li>
+        </ul>
+        <br>
+        <button class="start-btn" onclick="startGame()">CONECTAR BANDA ANCHA</button>
+    </div>
+
+    <div id="desktop"></div>
+
+    <div id="game-over">
+        <h2 id="end-title" style="color:#ef4444;">¡DESCONECTADO!</h2>
+        <p id="end-desc">Se acabó el tiempo y la ficha.</p>
+        <h3 style="color:#10b981;" id="final-score">Ganaste 0 Ortizas</h3>
+        <br>
+        <button class="start-btn" onclick="finishGame()">COBRAR Y SALIR</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let errors = 0;
+        let timeLeft = 20;
+        let timerInterval = null;
+        let spawnTimeoutId = null;
+        let isGameOver = true;
+        let currentWindowId = 0;
+        
+        const senderMinas = ["Sol", "Mili", "Jenny", "Sofía", "Enfermera"];
+        const senderAmigos = ["Nico", "Gian", "Ian", "Emmy", "Fede", "Paco"];
+        const texts = ["¿Qué onda?", "¿Vamos a dar una vuelta?", "Che Rami", "Respondé", "¿Estás loco?"];
+        
+        function startGame() {
+            clearInterval(timerInterval);
+            clearTimeout(spawnTimeoutId);
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('game-over').style.display = 'none';
+            score = 0;
+            errors = 0;
+            timeLeft = 20;
+            isGameOver = false;
+            currentWindowId = 0;
+            updateHUD();
+            document.getElementById('desktop').innerHTML = '';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateHUD();
+                if (timeLeft <= 0) {
+                    endGame("¡TIEMPO AGOTADO!", "Sobreviviste los 20 segundos de MSN.");
+                }
+            }, 1000);
+            
+            spawnWindow();
+        }
+        
+        function updateHUD() {
+            document.getElementById('score-disp').innerText = `Puntos (Ortizas): ${score}`;
+            document.getElementById('time-disp').innerText = `Tiempo: ${timeLeft}s`;
+            document.getElementById('error-disp').innerText = `Errores: ${errors}/3`;
+        }
+        
+        function handleAction(winId, action, isMinita) {
+            if (isGameOver) return;
+            const winEl = document.getElementById('win-' + winId);
+            if (winEl) winEl.remove();
+            
+            // Si es minita, la acción correcta es "RESPONDER". Si es amigo, "CERRAR"
+            let correct = false;
+            if (isMinita && action === 'RESPONDER') correct = true;
+            if (!isMinita && action === 'CERRAR') correct = true;
+            
+            if (correct) {
+                score += 2;
+                flashScreen('rgba(16, 185, 129, 0.2)');
+            } else {
+                errors += 1;
+                score = Math.max(0, score - 1);
+                flashScreen('rgba(239, 68, 68, 0.3)');
+                if (errors >= 3) {
+                    endGame("¡PANTALLA AZUL!", "Cometiste 3 errores (Ramiro se estresó demasiado).");
+                }
+            }
+            updateHUD();
+        }
+
+        function flashScreen(color) {
+            const f = document.createElement('div');
+            f.style.position = 'absolute'; f.style.top = 0; f.style.left = 0;
+            f.style.width = '100vw'; f.style.height = '100vh';
+            f.style.backgroundColor = color; f.style.zIndex = 999;
+            f.style.pointerEvents = 'none';
+            document.body.appendChild(f);
+            setTimeout(() => f.remove(), 150);
+        }
+        
+        function spawnWindow() {
+            if (isGameOver) return;
+            
+            const win = document.createElement('div');
+            const wid = ++currentWindowId;
+            win.id = 'win-' + wid;
+            win.className = 'window';
+            
+            const desktopEl = document.getElementById('desktop');
+            const maxX = Math.max(8, desktopEl.clientWidth - 192);
+            const maxY = Math.max(42, desktopEl.clientHeight - 122);
+            const rx = Math.max(8, Math.min(maxX, 8 + Math.random() * (maxX - 8)));
+            const ry = Math.max(40, Math.min(maxY, 40 + Math.random() * (maxY - 40)));
+            
+            win.style.left = rx + 'px';
+            win.style.top = ry + 'px';
+            
+            const isMinita = Math.random() > 0.5;
+            const senderList = isMinita ? senderMinas : senderAmigos;
+            const senderName = senderList[Math.floor(Math.random() * senderList.length)];
+            const msgT = texts[Math.floor(Math.random() * texts.length)];
+            
+            win.innerHTML = `
+                <div class="titlebar">
+                    <span>💬 ${senderName} dice:</span>
+                    <button class="close-btn" aria-label="Cerrar" onclick="handleAction(${wid}, 'CERRAR', ${isMinita})">X</button>
+                </div>
+                <div class="content">
+                    <div class="msg-text">"${msgT}"</div>
+                    <button class="respond-btn" onclick="handleAction(${wid}, 'RESPONDER', ${isMinita})">❤️ RESPONDER</button>
+                </div>
+            `;
+            
+            desktopEl.appendChild(win);
+            
+            let limit = 800 - (score * 20);
+            if (limit < 250) limit = 250;
+            
+            spawnTimeoutId = setTimeout(spawnWindow, limit + Math.random() * 300);
+        }
+        
+        function endGame(title, desc) {
+            isGameOver = true;
+            clearInterval(timerInterval);
+            clearTimeout(spawnTimeoutId);
+            document.getElementById('desktop').innerHTML = '';
+            document.getElementById('game-over').style.display = 'flex';
+            document.getElementById('end-title').innerText = title;
+            document.getElementById('end-desc').innerText = desc;
+            document.getElementById('final-score').innerText = `Ganaste ${score} Ortizas`;
+        }
+        
+        function finishGame() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'ciber_win', score: score }, '*');
+            }
+        }
+    </script>
+</body>
+</html>

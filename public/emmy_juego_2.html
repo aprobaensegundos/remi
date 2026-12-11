@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Futsal Tactics Matchday Pro</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #eab308;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            box-sizing: border-box;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Contenedor principal del juego */
+        .game-container {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            width: 100vw;
+            height: 100dvh;
+            max-width: 100%;
+            max-height: 100%;
+            padding: 6px;
+            box-sizing: border-box;
+            align-items: stretch;
+        }
+
+        canvas {
+            flex: 1 1 auto;
+            background-color: #1b4332;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            touch-action: none;
+            max-height: 96dvh;
+            max-width: calc(100vw - 280px);
+            width: auto;
+            aspect-ratio: 700 / 450;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Sidebar compacta */
+        .sidebar {
+            width: 250px;
+            min-width: 220px;
+            background-color: var(--card-dark);
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            height: 96dvh;
+            overflow-y: auto;
+        }
+
+        .header-mini h1 {
+            font-size: 1rem;
+            margin: 0 0 5px 0;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+
+        .mode-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .badge-tutorial { background-color: var(--primary); color: white; }
+        .badge-match { background-color: var(--danger); color: white; animation: blink 1s infinite alternate; }
+
+        @keyframes blink {
+            from { opacity: 1; } to { opacity: 0.6; }
+        }
+
+        h2 {
+            font-size: 0.9rem;
+            margin: 0 0 4px 0;
+            color: var(--accent);
+        }
+
+        p.desc {
+            font-size: 0.75rem;
+            line-height: 1.3;
+            color: var(--text-muted);
+            margin: 0 0 8px 0;
+        }
+
+        .instruction-banner {
+            background-color: #121824;
+            border-left: 4px solid var(--accent);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            line-height: 1.35;
+            margin-bottom: 8px;
+        }
+
+        .instruction-banner.completed {
+            border-left-color: var(--success);
+        }
+
+        .tactical-tip {
+            font-size: 0.68rem;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .play-indicator {
+            font-size: 0.7rem;
+            background: #1e1b4b;
+            border: 1px solid #4f46e5;
+            color: #c7d2fe;
+            padding: 5px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        button {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button.primary { background-color: var(--primary); color: white; }
+        button.secondary { background-color: #475569; color: white; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .footer-mini {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 6px;
+            border-top: 1px solid #334155;
+            padding-top: 6px;
+        }
+
+        @media (max-height: 500px), (max-width: 800px) {
+            .game-container {
+                padding: 4px;
+                gap: 5px;
+            }
+            .sidebar {
+                width: 220px;
+                min-width: 200px;
+                padding: 6px;
+                overflow-y: auto;
+            }
+            canvas {
+                max-width: calc(100vw - 230px);
+            }
+            .header-mini h1 { font-size: 0.85rem; margin-bottom: 2px; }
+            h2 { font-size: 0.8rem; margin-bottom: 2px; }
+            p.desc { font-size: 0.70rem; margin-bottom: 4px; line-height: 1.2; }
+            .instruction-banner { font-size: 0.70rem; padding: 6px; margin-bottom: 4px; }
+            .tactical-tip { font-size: 0.65rem; padding: 4px; margin-bottom: 4px; }
+            .status-bar { padding: 4px; font-size: 0.70rem; margin-bottom: 4px; }
+            .play-indicator { font-size: 0.65rem; padding: 3px; margin-bottom: 4px; }
+            button { font-size: 0.78rem; padding: 8px; }
+            .controls { gap: 4px; }
+        }
+
+        @media (orientation: portrait) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 8px;
+                padding: 8px;
+            }
+            canvas {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 100%;
+                max-height: 48dvh;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                flex: 1 1 auto;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <canvas id="courtCanvas" width="700" height="450"></canvas>
+
+        <div class="sidebar">
+            <div>
+                <div class="header-mini">
+                    <h1>Futsal Tactics Pro</h1>
+                </div>
+                
+                <div class="status-bar">
+                    <span id="mode-text"><span class="mode-badge badge-tutorial">Tutorial</span></span>
+                    <span id="fail-counter" style="color: var(--danger)">Errores: 0</span>
+                </div>
+
+                <h2 id="level-title">Cargando...</h2>
+                <p class="desc" id="level-desc"></p>
+
+                <div class="play-indicator">
+                    <span>Estrategia:</span>
+                    <span id="play-name" style="color: var(--accent)">Estándar</span>
+                </div>
+
+                <div class="tactical-tip">
+                    <b>Pizarra Futsal:</b> El Cierre (C) temporiza atrás. Busca conectar con las alas en carrera o apóyate de espaldas con el Pívot.
+                </div>
+
+                <div class="instruction-banner" id="instructions-box">
+                    Cargando instrucciones...
+                </div>
+            </div>
+
+            <div>
+                <div class="controls">
+                    <button class="secondary" id="reset-btn" onclick="resetLevel()">Reiniciar</button>
+                    <button class="primary" id="next-btn" onclick="nextLevel()" disabled>Siguiente</button>
+                </div>
+                <div class="footer-mini">
+                    Toca a tus compañeros para pasar el balón. Toca la portería para chutar.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('courtCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const levels = [
+            {
+                type: "tutorial",
+                title: "Nivel 1: Paralela",
+                description: "Aprende el movimiento básico. El Ala corre por la banda y el Cierre asiste al espacio.",
+                instructions: [
+                    "Toca en el <b>Ala Izquierda (A)</b> abajo para que inicie su carrera.",
+                    "Toca en la <b>zona parpadeante amarilla</b> para enviarle el pase en paralelo.",
+                    "Toca en la <b>portería (área verde)</b> para disparar al arco."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 180, y: 225, team: "us", label: "C", hasBall: true },
+                    { id: 2, name: "Ala Izq", x: 200, y: 350, team: "us", label: "A", hasBall: false },
+                    { id: 3, name: "Defensa 1", x: 260, y: 225, team: "them", label: "D" },
+                    { id: 4, name: "Defensa 2", x: 260, y: 330, team: "them", label: "D" }
+                ],
+                ball: { x: 180, y: 225 },
+                targets: [
+                    { type: "player", id: 2 },
+                    { type: "zone", x: 530, y: 350, radius: 25 },
+                    { type: "goal", x: 660, y: 225, radius: 40 }
+                ]
+            },
+            {
+                type: "training",
+                title: "Nivel 2: Juego con Pívot",
+                description: "Pasa al Pívot de espaldas, haz que el Ala rompa en diagonal y asístele de cara.",
+                instructions: [
+                    "Pasa el balón directo al <b>Pívot (P)</b> que está arriba.",
+                    "Toca al <b>Ala Derecha (A)</b> abajo para iniciar su carrera diagonal.",
+                    "Toca el espacio libre del Ala para que el Pívot asista.",
+                    "Toca la <b>portería</b> para marcar."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 160, y: 225, team: "us", label: "C", hasBall: true },
+                    { id: 2, name: "Pívot", x: 480, y: 225, team: "us", label: "P", hasBall: false },
+                    { id: 3, name: "Ala Der", x: 180, y: 340, team: "us", label: "A", hasBall: false },
+                    { id: 4, name: "Defensa 1", x: 230, y: 170, team: "them", label: "D" },
+                    { id: 5, name: "Defensa 2", x: 515, y: 225, team: "them", label: "D" }
+                ],
+                ball: { x: 160, y: 225 },
+                targets: [
+                    { type: "player", id: 2 },
+                    { type: "player", id: 3 },
+                    { type: "zone", x: 420, y: 300, radius: 25 },
+                    { type: "goal", x: 660, y: 225, radius: 40 }
+                ]
+            },
+            {
+                type: "match",
+                title: "Nivel 3: Defensa en Zona",
+                description: "Los rivales custodian sus respectivas bandas. Tu equipo rotará cada 4 segundos de forma autónoma.",
+                instructions: [
+                    "<b>Objetivo:</b> Toca a tus compañeros para dar pases rápidos y descolocar a la defensa. Chuta tocando la portería."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 180, y: 225, team: "us", label: "C", hasBall: true, roamUs: { xMin: 140, xMax: 200, yMin: 180, yMax: 270, speed: 0.6 } },
+                    { id: 2, name: "Ala Izq", x: 340, y: 90, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 60, yMax: 150, speed: 1.2 } },
+                    { id: 3, name: "Ala Der", x: 340, y: 360, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 300, yMax: 390, speed: 1.2 } },
+                    { id: 4, name: "Pívot", x: 490, y: 225, team: "us", label: "P", hasBall: false, roamUs: { xMin: 450, xMax: 540, yMin: 160, yMax: 290, speed: 1.0 } },
+                    // Rivales
+                    { id: 5, name: "Def Alto", x: 290, y: 150, team: "them", label: "D", reactionTimer: 0, targetX: 290, targetY: 150 },
+                    { id: 6, name: "Def Bajo", x: 290, y: 300, team: "them", label: "D", reactionTimer: 0, targetX: 290, targetY: 300 },
+                    { id: 7, name: "Def Central", x: 430, y: 225, team: "them", label: "D", reactionTimer: 0, targetX: 430, targetY: 225 },
+                    { id: 8, name: "Portero", x: 630, y: 225, team: "them", label: "PO", patrol: { yMin: 195, yMax: 255, speed: 1.5, dir: -1 } }
+                ],
+                ball: { x: 180, y: 225 }
+            },
+            {
+                type: "match",
+                title: "Nivel 4: Presión Individual",
+                description: "Defensa hombre a hombre agresiva. Tus jugadores deben realizar rotaciones rápidas para zafarse.",
+                instructions: [
+                    "<b>Objetivo:</b> El rival presiona de cerca. Aprovecha cuando tu compañero gane la espalda para meter el pase filtrado."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 180, y: 225, team: "us", label: "C", hasBall: true, roamUs: { xMin: 140, xMax: 200, yMin: 180, yMax: 270, speed: 0.6 } },
+                    { id: 2, name: "Ala Izq", x: 340, y: 90, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 60, yMax: 150, speed: 1.2 } },
+                    { id: 3, name: "Ala Der", x: 340, y: 360, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 300, yMax: 390, speed: 1.2 } },
+                    { id: 4, name: "Pívot", x: 490, y: 225, team: "us", label: "P", hasBall: false, roamUs: { xMin: 450, xMax: 540, yMin: 160, yMax: 290, speed: 1.0 } },
+                    // Rivales
+                    { id: 5, name: "Presión Ala Izq", x: 320, y: 120, team: "them", label: "D", pressSpeed: 2.2, reactionTimer: 0, targetX: 320, targetY: 120 },
+                    { id: 6, name: "Presión Ala Der", x: 320, y: 330, team: "them", label: "D", pressSpeed: 2.2, reactionTimer: 0, targetX: 320, targetY: 330 },
+                    { id: 7, name: "Presión Pívot", x: 460, y: 225, team: "them", label: "D", pressSpeed: 2.4, reactionTimer: 0, targetX: 460, targetY: 225 },
+                    { id: 8, name: "Portero", x: 630, y: 225, team: "them", label: "PO", patrol: { yMin: 195, yMax: 255, speed: 1.8, dir: 1 } }
+                ],
+                ball: { x: 180, y: 225 }
+            },
+            {
+                type: "match",
+                title: "Nivel 5: Bloque Bajo",
+                description: "La defensa rival se agrupa atrás de forma escalonada. Rota el balón en la periferia para obligar a abrir el cerrojo.",
+                instructions: [
+                    "<b>Objetivo:</b> Mueve el balón entre las bandas. Saca un disparo cruzado rápidamente cuando consigas espacio."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 180, y: 225, team: "us", label: "C", hasBall: true, roamUs: { xMin: 140, xMax: 200, yMin: 180, yMax: 270, speed: 0.6 } },
+                    { id: 2, name: "Ala Izq", x: 340, y: 90, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 60, yMax: 150, speed: 1.2 } },
+                    { id: 3, name: "Ala Der", x: 340, y: 360, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 300, yMax: 390, speed: 1.2 } },
+                    { id: 4, name: "Pívot", x: 490, y: 225, team: "us", label: "P", hasBall: false, roamUs: { xMin: 450, xMax: 540, yMin: 160, yMax: 290, speed: 0.7 } },
+                    // Rivales
+                    { id: 5, name: "Zaguero Alto", x: 440, y: 150, team: "them", label: "D", reactionTimer: 0, targetX: 440, targetY: 150 },
+                    { id: 6, name: "Zaguero Bajo", x: 440, y: 300, team: "them", label: "D", reactionTimer: 0, targetX: 440, targetY: 300 },
+                    { id: 7, name: "Zaguero Último", x: 510, y: 225, team: "them", label: "D", reactionTimer: 0, targetX: 510, targetY: 225 },
+                    { id: 8, name: "Portero", x: 630, y: 225, team: "them", label: "PO", patrol: { yMin: 195, yMax: 255, speed: 2.1, dir: -1 } }
+                ],
+                ball: { x: 180, y: 225 }
+            },
+            {
+                type: "match",
+                title: "Nivel 6: El Gran Clásico",
+                description: "Cuatro defensas veloces presionando intensamente en toda la pista. Aprovecha la rotación de tus alas.",
+                instructions: [
+                    "<b>Objetivo:</b> Los rivales asfixian la salida. Espera el momento de desmarque idóneo y sé letal en los pases de primera."
+                ],
+                players: [
+                    { id: 1, name: "Cierre", x: 180, y: 225, team: "us", label: "C", hasBall: true, roamUs: { xMin: 140, xMax: 200, yMin: 180, yMax: 270, speed: 0.6 } },
+                    { id: 2, name: "Ala Izq", x: 340, y: 90, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 60, yMax: 150, speed: 1.2 } },
+                    { id: 3, name: "Ala Der", x: 340, y: 360, team: "us", label: "A", hasBall: false, roamUs: { xMin: 280, xMax: 380, yMin: 300, yMax: 390, speed: 1.2 } },
+                    { id: 4, name: "Pívot", x: 490, y: 225, team: "us", label: "P", hasBall: false, roamUs: { xMin: 450, xMax: 540, yMin: 160, yMax: 290, speed: 1.0 } },
+                    // Rivales
+                    { id: 5, name: "Marca Alto", x: 280, y: 130, team: "them", label: "D", pressSpeed: 2.3, reactionTimer: 0, targetX: 280, targetY: 130 },
+                    { id: 6, name: "Marca Bajo", x: 280, y: 320, team: "them", label: "D", pressSpeed: 2.3, reactionTimer: 0, targetX: 280, targetY: 320 },
+                    { id: 7, name: "Marca Interior", x: 400, y: 225, team: "them", label: "D", pressSpeed: 2.5, reactionTimer: 0, targetX: 400, targetY: 225 },
+                    { id: 8, name: "Marca Cierre", x: 500, y: 225, team: "them", label: "D", pressSpeed: 2.5, reactionTimer: 0, targetX: 500, targetY: 225 },
+                    { id: 9, name: "Portero", x: 630, y: 225, team: "them", label: "PO", patrol: { yMin: 195, yMax: 255, speed: 2.8, dir: 1 } }
+                ],
+                ball: { x: 180, y: 225 }
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentStepIndex = 0;
+        let activeLevelData = null;
+        let levelComplete = false;
+        let gameFinished = false;
+        let failures = 0;
+        let rotationTimer = 0;
+        let activePlay = "Rotación Estándar";
+
+        let ball = { x: 0, y: 0, targetX: 0, targetY: 0, speed: 0, isMoving: false, intendedReceiver: null };
+        let particles = [];
+        let showGoalText = false;
+        let goalTextTimer = 0;
+        let showFailText = false;
+        let failTextTimer = 0;
+        let failReasonText = "";
+        let stepTimeouts = [];
+
+        function loadLevel(index) {
+            stepTimeouts.forEach(t => clearTimeout(t));
+            stepTimeouts = [];
+            currentLevel = index;
+            currentStepIndex = 0;
+            levelComplete = false;
+            showFailText = false;
+            rotationTimer = 0;
+            activePlay = "Rotación Estándar";
+            document.getElementById('play-name').innerText = activePlay;
+            
+            let template = levels[index];
+            activeLevelData = {
+                type: template.type,
+                title: template.title,
+                description: template.description,
+                instructions: [...template.instructions],
+                players: template.players.map(p => ({ 
+                    ...p, 
+                    isMoving: false,
+                    isSprinting: false,
+                    currentSpeed: p.roamUs ? p.roamUs.speed : 0,
+                    patrol: p.patrol ? { ...p.patrol } : null,
+                    roamUs: p.roamUs ? { ...p.roamUs, targetX: null, targetY: null } : null 
+                })),
+                targets: template.targets ? template.targets.map(t => ({ ...t })) : []
+            };
+
+            ball = {
+                x: template.ball.x,
+                y: template.ball.y,
+                targetX: template.ball.x,
+                targetY: template.ball.y,
+                speed: 0,
+                isMoving: false,
+                intendedReceiver: null
+            };
+
+            let modeText = document.getElementById('mode-text');
+            if (activeLevelData.type === "tutorial") {
+                modeText.innerHTML = `<span class="mode-badge badge-tutorial">Nivel ${index + 1}/6: Tutorial</span>`;
+            } else if (activeLevelData.type === "training") {
+                modeText.innerHTML = `<span class="mode-badge badge-tutorial" style="background:#8b5cf6">Nivel ${index + 1}/6: Práctica</span>`;
+            } else {
+                modeText.innerHTML = `<span class="mode-badge badge-match">Nivel ${index + 1}/6: Partido</span>`;
+            }
+
+            document.getElementById('level-title').innerText = activeLevelData.title;
+            document.getElementById('level-desc').innerText = activeLevelData.description;
+            updateInstructionUI();
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function updateInstructionUI() {
+            let container = document.getElementById('instructions-box');
+            if (activeLevelData.type === "match") {
+                container.innerHTML = activeLevelData.instructions[0];
+                container.className = "instruction-banner";
+            } else {
+                let currentInstruction = activeLevelData.instructions[currentStepIndex];
+                if (currentInstruction) {
+                    container.innerHTML = `<b>Paso ${currentStepIndex + 1}:</b> ${currentInstruction}`;
+                    container.className = "instruction-banner";
+                } else {
+                    container.innerHTML = "<b>¡Listo!</b> Chuta a portería.";
+                    container.className = "instruction-banner completed";
+                }
+            }
+        }
+
+        // SISTEMA DE JUGADAS DE PIZARRA DE FUTSAL: Define las desmarques y zonas según la táctica elegida
+        function rotateZones() {
+            if (!activeLevelData || activeLevelData.type !== "match") return;
+
+            // Seleccionamos un diseño táctico aleatorio para el equipo
+            const plays = ["Paralela", "Corte Diagonal", "Sobreposición", "Aclarado Central"];
+            activePlay = plays[Math.floor(Math.random() * plays.length)];
+            document.getElementById('play-name').innerText = activePlay;
+
+            let zones = [];
+
+            if (activePlay === "Paralela") {
+                // Las Alas abren las bandas verticalmente buscando recibir en profundidad pegados a la línea
+                zones = [
+                    { xMin: 420, xMax: 520, yMin: 60, yMax: 100, role: "Ala Izq", label: "A" },   // Banda Izquierda arriba
+                    { xMin: 420, xMax: 520, yMin: 350, yMax: 390, role: "Ala Der", label: "A" },  // Banda Derecha abajo
+                    { xMin: 460, xMax: 540, yMin: 200, yMax: 250, role: "Pívot", label: "P" }     // Pívot fijando centrales
+                ];
+            } else if (activePlay === "Corte Diagonal") {
+                // Las alas cruzan trayectorias en diagonal para arrastrar y descolocar marcas
+                zones = [
+                    { xMin: 360, xMax: 460, yMin: 280, yMax: 360, role: "Ala Izq", label: "A" },   // Cruza al lado opuesto abajo
+                    { xMin: 360, xMax: 460, yMin: 90, yMax: 170, role: "Ala Der", label: "A" },    // Cruza al lado opuesto arriba
+                    { xMin: 480, xMax: 540, yMin: 200, yMax: 250, role: "Pívot", label: "P" }
+                ];
+            } else if (activePlay === "Sobreposición") {
+                // Una de las alas baja mucho a recibir para desdoblar por fuera en velocidad
+                zones = [
+                    { xMin: 200, xMax: 260, yMin: 100, yMax: 150, role: "Ala Izq", label: "A" },   // Baja a ofrecer apoyo en corto
+                    { xMin: 440, xMax: 520, yMin: 300, yMax: 380, role: "Ala Der", label: "A" },   // Explota el lado opuesto
+                    { xMin: 460, xMax: 520, yMin: 200, yMax: 250, role: "Pívot", label: "P" }
+                ];
+            } else {
+                // "Aclarado Central": El Pívot se abre a la banda alta para liberar el carril central al Ala
+                zones = [
+                    { xMin: 350, xMax: 450, yMin: 180, yMax: 270, role: "Ala Izq", label: "A" },   // Se infiltra directo por el medio libre
+                    { xMin: 280, xMax: 380, yMin: 310, yMax: 380, role: "Ala Der", label: "A" },   // Aguanta posición atrás
+                    { xMin: 460, xMax: 520, yMin: 70, yMax: 130, role: "Pívot", label: "P" }      // Se abre totalmente arriba
+                ];
+            }
+            
+            // Reasignar zonas únicamente a los jugadores 2, 3 y 4 (Alas y Pívot)
+            let usPlayers = activeLevelData.players.filter(p => p.team === "us" && p.id !== 1);
+            usPlayers.forEach((p, idx) => {
+                p.roamUs = { 
+                    ...p.roamUs,
+                    xMin: zones[idx].xMin,
+                    xMax: zones[idx].xMax,
+                    yMin: zones[idx].yMin,
+                    yMax: zones[idx].yMax
+                };
+                p.name = zones[idx].role;
+                p.label = zones[idx].label;
+                
+                p.roamUs.targetX = null;
+                p.roamUs.targetY = null;
+                p.isSprinting = true;
+                p.currentSpeed = p.roamUs.speed * 2.0; // Desmarque explosivo
+            });
+        }
+
+        function handleMatchInteraction(clickX, clickY) {
+            // 1. Tocar un compañero para pasarle
+            let clickedTeammate = activeLevelData.players.find(p => p.team === "us" && Math.hypot(clickX - p.x, clickY - p.y) < 34);
+            
+            if (clickedTeammate) {
+                let currentHolder = activeLevelData.players.find(p => p.hasBall);
+                if (currentHolder && currentHolder.id !== clickedTeammate.id) {
+                    ball.isMoving = true;
+                    ball.targetX = clickedTeammate.x;
+                    ball.targetY = clickedTeammate.y;
+                    ball.speed = 13; // Velocidad de pase cómoda
+                    ball.intendedReceiver = clickedTeammate.id;
+                    currentHolder.hasBall = false;
+                }
+                return;
+            }
+
+            // 2. Chutar tocando la portería rival (extremo derecho)
+            if (clickX >= 620 && clickY >= 170 && clickY <= 280) {
+                let currentHolder = activeLevelData.players.find(p => p.hasBall);
+                if (currentHolder) {
+                    ball.isMoving = true;
+                    ball.targetX = 660;
+                    ball.targetY = clickY;
+                    ball.speed = 16;
+                    ball.intendedReceiver = "goal";
+                    currentHolder.hasBall = false;
+                }
+                return;
+            }
+        }
+
+        function executeStepAction(level, step) {
+            let data = activeLevelData;
+            
+            if (level === 0) {
+                if (step === 0) {
+                    let ala = data.players.find(p => p.id === 2);
+                    ala.isMoving = true;
+                    ala.targetX = 530;
+                    ala.targetY = 350;
+                    ala.speed = 3.5;
+
+                    let def = data.players.find(p => p.id === 4);
+                    stepTimeouts.push(setTimeout(() => {
+                        def.isMoving = true;
+                        def.targetX = 480;
+                        def.targetY = 330;
+                        def.speed = 2.0;
+                    }, 300));
+
+                    advanceStep();
+                } else if (step === 1) {
+                    ball.isMoving = true;
+                    ball.targetX = 530;
+                    ball.targetY = 350;
+                    ball.speed = 8;
+                } else if (step === 2) {
+                    ball.isMoving = true;
+                    ball.targetX = 660;
+                    ball.targetY = 210;
+                    ball.speed = 12;
+                }
+            } else if (level === 1) {
+                if (step === 0) {
+                    ball.isMoving = true;
+                    ball.targetX = 480;
+                    ball.targetY = 225;
+                    ball.speed = 8;
+                } else if (step === 1) {
+                    let ala = data.players.find(p => p.id === 3);
+                    ala.isMoving = true;
+                    ala.targetX = 420;
+                    ala.targetY = 300;
+                    ala.speed = 3.8;
+
+                    let def = data.players.find(p => p.id === 4);
+                    stepTimeouts.push(setTimeout(() => {
+                        def.isMoving = true;
+                        def.targetX = 370;
+                        def.targetY = 270;
+                        def.speed = 2.2;
+                    }, 200));
+
+                    advanceStep();
+                } else if (step === 2) {
+                    ball.isMoving = true;
+                    ball.targetX = 420;
+                    ball.targetY = 300;
+                    ball.speed = 7;
+                } else if (step === 3) {
+                    ball.isMoving = true;
+                    ball.targetX = 660;
+                    ball.targetY = 240;
+                    ball.speed = 12;
+                }
+            }
+        }
+
+        function onBallArrival() {
+            let data = activeLevelData;
+            
+            if (data.type === "match") {
+                if (ball.intendedReceiver === "goal") {
+                    triggerGoal();
+                } else {
+                    data.players.forEach(p => p.hasBall = false);
+                    let receiver = data.players.find(p => p.id === ball.intendedReceiver);
+                    if (receiver) receiver.hasBall = true;
+                    
+                    rotateZones();
+                    rotationTimer = 0;
+                }
+                return;
+            }
+
+            if (currentLevel === 0) {
+                if (currentStepIndex === 1) {
+                    data.players.find(p => p.id === 1).hasBall = false;
+                    data.players.find(p => p.id === 2).hasBall = true;
+                    advanceStep();
+                } else if (currentStepIndex === 2) {
+                    data.players.find(p => p.id === 2).hasBall = false;
+                    triggerGoal();
+                }
+            } else if (currentLevel === 1) {
+                if (currentStepIndex === 0) {
+                    data.players.find(p => p.id === 1).hasBall = false;
+                    data.players.find(p => p.id === 2).hasBall = true;
+                    advanceStep();
+                } else if (currentStepIndex === 2) {
+                    data.players.find(p => p.id === 2).hasBall = false;
+                    data.players.find(p => p.id === 3).hasBall = true;
+                    advanceStep();
+                } else if (currentStepIndex === 3) {
+                    data.players.find(p => p.id === 3).hasBall = false;
+                    triggerGoal();
+                }
+            }
+        }
+
+        function advanceStep() {
+            currentStepIndex++;
+            updateInstructionUI();
+        }
+
+        function triggerGoal() {
+            createExplosion(ball.x, ball.y);
+            showGoalText = true;
+            goalTextTimer = 100;
+            levelComplete = true;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function triggerFailure(reason) {
+            failures++;
+            document.getElementById('fail-counter').innerText = `Errores: ${failures}`;
+            failReasonText = reason;
+            showFailText = true;
+            failTextTimer = 120;
+        }
+
+        function createExplosion(x, y) {
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    radius: Math.random() * 4 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    alpha: 1,
+                    decay: Math.random() * 0.02 + 0.015
+                });
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (levelComplete || gameFinished || showFailText) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            if (activeLevelData.type === "match") {
+                handleMatchInteraction(clickX, clickY);
+                return;
+            }
+
+            let target = activeLevelData.targets[currentStepIndex];
+            if (!target) return;
+
+            let success = false;
+
+            if (target.type === "player") {
+                let player = activeLevelData.players.find(p => p.id === target.id);
+                if (player) {
+                    let dist = Math.hypot(clickX - player.x, clickY - player.y);
+                    if (dist < 34) success = true;
+                }
+            } else if (target.type === "zone") {
+                let dist = Math.hypot(clickX - target.x, clickY - target.y);
+                if (dist < target.radius + 22) success = true;
+            } else if (target.type === "goal") {
+                if (clickX >= 625 && clickY >= 170 && clickY <= 280) success = true;
+            }
+
+            if (success) {
+                executeStepAction(currentLevel, currentStepIndex);
+            }
+        });
+
+        function resetLevel() {
+            loadLevel(currentLevel);
+        }
+
+        function nextLevel() {
+            if (currentLevel < levels.length - 1) {
+                loadLevel(currentLevel + 1);
+            } else {
+                gameFinished = true;
+                document.getElementById('next-btn').disabled = true;
+                showVictoryMessage();
+            }
+        }
+
+        function showVictoryMessage() {
+            document.getElementById('level-title').innerText = "¡CAMPEONES!";
+            document.getElementById('level-desc').innerText = `Superaste las pruebas con un total de ${failures} pérdidas de balón.`;
+            document.getElementById('instructions-box').innerHTML = `<b>¡Logro Desbloqueado!</b> Eres un maestro táctico del futsal.`;
+            document.getElementById('instructions-box').className = "instruction-banner completed";
+            setTimeout(() => {
+                if (window.parent) {
+                    window.parent.postMessage({ type: "emmy_win", score: failures }, "*");
+                }
+            }, 2500);
+        }
+
+        function update() {
+            if (!activeLevelData) return;
+
+            // ROTACIÓN AUTOMÁTICA COLECTIVA CADA 4 SEGUNDOS (Activa nueva jugada)
+            if (activeLevelData.type === "match" && !showFailText && !levelComplete) {
+                rotationTimer++;
+                if (rotationTimer >= 240) {
+                    rotationTimer = 0;
+                    rotateZones(); 
+                }
+            }
+
+            // ROBO POR PRESIÓN EXCESIVA (CUERPO A CUERPO)
+            let activeHolder = activeLevelData.players.find(pl => pl.hasBall);
+            if (activeHolder && !ball.isMoving && activeLevelData.type === "match" && !showFailText && !levelComplete) {
+                activeLevelData.players.forEach(enemy => {
+                    if (enemy.team === "them" && enemy.label === "D") {
+                        let dist = Math.hypot(activeHolder.x - enemy.x, activeHolder.y - enemy.y);
+                        if (dist < 21) { 
+                            triggerFailure("¡Te robaron el balón por mantenerlo demasiado tiempo!");
+                        }
+                    }
+                });
+            }
+
+            // NUEVA CONDUCCIÓN AUTOMÁTICA REALISTA DE ACUERDO AL ROL DE FUTSAL (I)
+            if (activeHolder && activeHolder.team === "us" && activeLevelData.type === "match" && !showFailText && !levelComplete) {
+                let isCierre = (activeHolder.label === "C" || activeHolder.name === "Cierre");
+                let isPivot = (activeHolder.label === "P" || activeHolder.name === "Pívot");
+
+                let closestDefender = null;
+                let minDist = Infinity;
+                activeLevelData.players.forEach(enemy => {
+                    if (enemy.team === "them" && enemy.label === "D") {
+                        let d = Math.hypot(activeHolder.x - enemy.x, activeHolder.y - enemy.y);
+                        if (d < minDist) {
+                            minDist = d;
+                            closestDefender = enemy;
+                        }
+                    }
+                });
+
+                let advanceSpeed = 0.9;
+                if (minDist < 65) {
+                    advanceSpeed = 0.45;
+                    if (closestDefender) {
+                        let dy = activeHolder.y - closestDefender.y;
+                        if (Math.abs(dy) < 35) {
+                            activeHolder.y += dy > 0 ? 1.3 : -1.3;
+                        }
+                    }
+                } else {
+                    advanceSpeed = 1.15;
+                    activeHolder.y += Math.sin(Date.now() / 300) * 0.9;
+                }
+
+                // LÍMITES TÁCTICOS SEGÚN POSICIÓN REAL
+                let maxX = 500;
+                if (isCierre) {
+                    maxX = 210; 
+                } else if (isPivot) {
+                    maxX = 510;
+                }
+
+                if (activeHolder.x < maxX) {
+                    activeHolder.x += advanceSpeed;
+                } else {
+                    activeHolder.y += Math.sin(Date.now() / 250) * 1.0;
+                }
+
+                // Mantener al jugador dentro de los límites de la cancha
+                if (activeHolder.y < 65) activeHolder.y = 65;
+                if (activeHolder.y > 385) activeHolder.y = 385;
+            }
+
+            activeLevelData.players.forEach(p => {
+                // II. MOVIMIENTO INTELIGENTE DE TU EQUIPO (Sin balón - Buscando zona de desmarque táctico)
+                if (p.team === "us" && p.roamUs && !p.hasBall && activeLevelData.type === "match" && !showFailText && !levelComplete) {
+                    
+                    let nearDefender = activeLevelData.players.find(enemy => enemy.team === "them" && enemy.label === "D" && Math.hypot(p.x - enemy.x, p.y - enemy.y) < 55);
+                    
+                    if (nearDefender) {
+                        if (!p.isSprinting) {
+                            p.isSprinting = true;
+                            p.roamUs.targetX = p.roamUs.xMin + Math.random() * (p.roamUs.xMax - p.roamUs.xMin);
+                            p.roamUs.targetY = p.roamUs.yMin + Math.random() * (p.roamUs.yMax - p.roamUs.yMin);
+                            p.currentSpeed = p.roamUs.speed * 2.0; 
+                        }
+                    } else if (!p.isSprinting) {
+                        p.currentSpeed = p.roamUs.speed;
+                    }
+
+                    if (!p.roamUs.targetX || Math.hypot(p.x - p.roamUs.targetX, p.y - p.roamUs.targetY) < 12) {
+                        p.roamUs.targetX = p.roamUs.xMin + Math.random() * (p.roamUs.xMax - p.roamUs.xMin);
+                        p.roamUs.targetY = p.roamUs.yMin + Math.random() * (p.roamUs.yMax - p.roamUs.yMin);
+                        if (Math.random() < 0.5) {
+                            p.roamUs.targetX = p.roamUs.xMin; 
+                        } else {
+                            p.roamUs.targetX = p.roamUs.xMax; 
+                        }
+                        p.isSprinting = false; 
+                    }
+
+                    let uDx = p.roamUs.targetX - p.x;
+                    let uDy = p.roamUs.targetY - p.y;
+                    let uDist = Math.hypot(uDx, uDy);
+                    if (uDist > 1) {
+                        p.x += (uDx / uDist) * p.currentSpeed;
+                        p.y += (uDy / uDist) * p.currentSpeed;
+                    }
+                }
+
+                // III. INTELIGENCIA DEFENSIVA RIVAL
+                if (p.team === "them" && p.label === "D" && activeLevelData.type === "match" && !showFailText && !levelComplete) {
+                    let targetRole = "";
+                    if (p.name.includes("Alto") || p.name.includes("Ala Izq")) targetRole = "Ala Izq";
+                    else if (p.name.includes("Bajo") || p.name.includes("Ala Der")) targetRole = "Ala Der";
+                    else if (p.name.includes("Central") || p.name.includes("Pívot") || p.name.includes("Último") || p.name.includes("Interior")) targetRole = "Pívot";
+                    else if (p.name.includes("Cierre")) targetRole = "Cierre";
+
+                    let targetPlayer = activeLevelData.players.find(pl => pl.team === "us" && pl.name === targetRole);
+                    
+                    if (targetPlayer) {
+                        p.reactionTimer++;
+                        
+                        if (p.reactionTimer >= 25 || p.targetX === undefined) {
+                            p.reactionTimer = 0;
+                            
+                            if (targetPlayer.hasBall) {
+                                p.targetX = targetPlayer.x;
+                                p.targetY = targetPlayer.y;
+                            } else {
+                                p.targetX = targetPlayer.x + 30; 
+                                p.targetY = targetPlayer.y + (targetPlayer.y > 225 ? -25 : 25); 
+                            }
+                        }
+
+                        let dX = p.targetX - p.x;
+                        let dY = p.targetY - p.y;
+                        let dist = Math.hypot(dX, dY);
+                        let speed = targetPlayer.hasBall ? (p.pressSpeed ? p.pressSpeed : 2.5) : 1.3;
+                        
+                        let stopDistance = targetPlayer.hasBall ? 38 : 8;
+                        if (dist > stopDistance) {
+                            p.x += (dX / dist) * speed;
+                            p.y += (dY / dist) * speed;
+                        }
+                    }
+                }
+
+                // IV. PATRULLA DEL PORTERO
+                if (p.patrol && !showFailText && !levelComplete) {
+                    p.y += p.patrol.speed * p.patrol.dir;
+                    if (p.y > p.patrol.yMax || p.y < p.patrol.yMin) {
+                        p.patrol.dir *= -1;
+                    }
+                }
+
+                // V. MOVIMIENTOS GUIADOS EN TUTORIALES
+                if (p.isMoving && p.targetX !== undefined && p.targetY !== undefined) {
+                    let dx = p.targetX - p.x;
+                    let dy = p.targetY - p.y;
+                    let dist = Math.hypot(dx, dy);
+                    if (dist > 2) {
+                        p.x += (dx / dist) * p.speed;
+                        p.y += (dy / dist) * p.speed;
+                    } else {
+                        p.x = p.targetX;
+                        p.y = p.targetY;
+                        p.isMoving = false;
+                    }
+                }
+            });
+
+            // CORRECCIÓN DEL BUG: El movimiento ahora utiliza "dist > ball.speed" para evitar la oscilación y el congelamiento
+            if (ball.isMoving) {
+                if (activeLevelData.type === "match") {
+                    activeLevelData.players.forEach(p => {
+                        if (p.team === "them") {
+                            let dist = Math.hypot(ball.x - p.x, ball.y - p.y);
+                            
+                            if (p.label === "D") {
+                                if (dist < 12) { 
+                                    ball.isMoving = false;
+                                    triggerFailure("¡Pase cortado por " + p.name + "!");
+                                }
+                            } else if (p.label === "PO" && ball.intendedReceiver === "goal") {
+                                if (dist < 22) { 
+                                    ball.isMoving = false;
+                                    triggerFailure("¡El portero atajó tu disparo!");
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (ball.isMoving && ball.targetX !== undefined && ball.targetY !== undefined) {
+                    let dx = ball.targetX - ball.x;
+                    let dy = ball.targetY - ball.y;
+                    let dist = Math.hypot(dx, dy);
+                    
+                    // Asegura que no haya sobreimpulso por el paso de velocidad
+                    if (dist > ball.speed) {
+                        ball.x += (dx / dist) * ball.speed;
+                        ball.y += (dy / dist) * ball.speed;
+                    } else {
+                        ball.x = ball.targetX;
+                        ball.y = ball.targetY;
+                        ball.isMoving = false;
+                        onBallArrival();
+                    }
+                }
+            }
+
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(idx, 1);
+                }
+            });
+
+            if (showGoalText && goalTextTimer > 0) {
+                goalTextTimer--;
+                if (goalTextTimer <= 0) showGoalText = false;
+            }
+
+            if (showFailText && failTextTimer > 0) {
+                failTextTimer--;
+                if (failTextTimer <= 0) {
+                    showFailText = false;
+                    resetLevel();
+                }
+            }
+        }
+
+        function drawCourt() {
+            ctx.fillStyle = '#1b4332';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#ffffff77';
+            ctx.lineWidth = 2.5;
+
+            const margin = 40;
+            const w = canvas.width - (margin * 2);
+            const h = canvas.height - (margin * 2);
+
+            ctx.strokeRect(margin, margin, w, h);
+
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, margin);
+            ctx.lineTo(canvas.width / 2, canvas.height - margin);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 60, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(margin, canvas.height / 2, 90, -Math.PI/2, Math.PI/2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(canvas.width - margin, canvas.height / 2, 90, Math.PI/2, 3 * Math.PI/2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(margin - 10, (canvas.height / 2) - 35, 10, 70);
+            ctx.strokeStyle = '#ffffff';
+            ctx.strokeRect(margin - 10, (canvas.height / 2) - 35, 10, 70);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(canvas.width - margin, (canvas.height / 2) - 35, 10, 70);
+            ctx.strokeStyle = '#22c55e';
+            ctx.strokeRect(canvas.width - margin, (canvas.height / 2) - 35, 10, 70);
+        }
+
+        function drawPlayers() {
+            let activeHolder = activeLevelData.players.find(pl => pl.hasBall);
+            let canPass = activeHolder && activeHolder.team === "us" && !ball.isMoving;
+
+            activeLevelData.players.forEach(p => {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 4;
+                ctx.shadowOffsetY = 3;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+                ctx.fillStyle = p.team === 'us' ? '#2563eb' : '#ef4444';
+                ctx.fill();
+                ctx.restore();
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.label, p.x, p.y);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(p.name, p.x, p.y - 24);
+
+                // Anillos de asistencia
+                if (canPass && p.team === "us" && p.id !== activeHolder.id) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 22 + Math.sin(Date.now() / 120) * 3, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            });
+
+            // Resaltado visual en la portería para el chut
+            if (canPass && activeHolder.x > 320) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(34, 197, 94, 0.7)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 3]);
+                ctx.strokeRect(650, 185 - Math.sin(Date.now() / 100) * 3, 15, 80 + Math.sin(Date.now() / 100) * 6);
+                ctx.restore();
+            }
+        }
+
+        function drawBall() {
+            let holder = activeLevelData.players.find(p => p.hasBall);
+            if (holder && !ball.isMoving) {
+                ball.x = holder.x + 12;
+                ball.y = holder.y + 12;
+            }
+
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#000000';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(ball.x - 4, ball.y);
+            ctx.lineTo(ball.x + 4, ball.y);
+            ctx.moveTo(ball.x, ball.y - 4);
+            ctx.lineTo(ball.x, ball.y + 4);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+        }
+
+        function drawTargets() {
+            if (levelComplete || gameFinished || activeLevelData.type !== "tutorial") return; 
+            let target = activeLevelData.targets[currentStepIndex];
+            if (!target) return;
+
+            let pulse = 0.5 + 0.5 * Math.sin(Date.now() / 150);
+
+            ctx.save();
+            ctx.globalAlpha = pulse;
+
+            if (target.type === "zone") {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.15)';
+                ctx.beginPath();
+                ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (target.type === "player") {
+                let player = activeLevelData.players.find(p => p.id === target.id);
+                if (player) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(player.x, player.y, 23, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            } else if (target.type === "goal") {
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(650, 190, 20, 70);
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+                ctx.fillRect(650, 190, 20, 70);
+            }
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawOverlayText() {
+            if (showGoalText) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#22c55e';
+                ctx.font = 'bold 44px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("¡¡GOOOOL!!", canvas.width / 2, canvas.height / 2 - 20);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '18px sans-serif';
+                ctx.fillText("¡Excelente ejecución táctica!", canvas.width / 2, canvas.height / 2 + 30);
+                ctx.restore();
+            }
+
+            if (showFailText) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 36px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("BALÓN PERDIDO", canvas.width / 2, canvas.height / 2 - 20);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '16px sans-serif';
+                ctx.fillText(failReasonText, canvas.width / 2, canvas.height / 2 + 25);
+                ctx.restore();
+            }
+
+            if (gameFinished) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#3b82f6';
+                ctx.font = 'bold 32px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText("¡Campaña Completada!", canvas.width / 2, canvas.height / 2 - 20);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '16px sans-serif';
+                ctx.fillText(`Errores totales: ${failures} | Eres un maestro táctico.`, canvas.width / 2, canvas.height / 2 + 25);
+                ctx.restore();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawCourt();
+            drawTargets();
+            drawPlayers();
+            drawBall();
+            drawParticles();
+            drawOverlayText();
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        loadLevel(0);
+        loop();
+    </script>
+</body>
+</html>

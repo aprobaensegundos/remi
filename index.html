@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Carlos Paz RPG - La Leyenda del Cucú</title>
+    <meta name="description" content="Un juego retro RPG ambientado en Villa Carlos Paz. Explora las calles de la costanera, conversa con personajes locales y resolvé la misteriosa Leyenda del Cucú." />
+    <meta property="og:title" content="Carlos Paz RPG - La Leyenda del Cucú" />
+    <meta property="og:description" content="Explora Villa Carlos Paz, combatí mutantes del San Roque, jugá minijuegos y revelá la Leyenda del Cucú." />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <script>
+      setInterval(() => {
+        if (window.SaveSystem && window.currentSaveSlot && window.MapSystem && window.MapSystem.currentMapId) {
+          if (
+            !window.isRamiSleeping &&
+            !window.isShopping &&
+            !window.isPhoneActive &&
+            !window.isMenuOpen &&
+            !(window.BossSystem && window.BossSystem.active) &&
+            !(window.DialogueEngine && window.DialogueEngine.active)
+          ) {
+            window.SaveSystem.save(window.currentSaveSlot, true);
+          }
+        }
+      }, 20000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+  <!-- Hair Bun (Rodete canoso) -->
+  <rect x="7" y="0" width="2" height="2" fill="#d2d2d2" />
+  <rect x="6" y="1" width="4" height="1" fill="#b0b0b0" />
+
+  <!-- Hair (Cabello gris) -->
+  <rect x="4" y="2" width="8" height="3" fill="#d2d2d2" />
+  <rect x="3" y="3" width="10" height="1" fill="#b0b0b0" />
+
+  <!-- Face (Rostro de abuela) -->
+  <rect x="5" y="4" width="6" height="4" fill="#fcd5b5" />
+  
+  <!-- Glasses (Anteojos de abuelita) -->
+  <rect x="5" y="5" width="2" height="1" fill="#4a4a4a" /> <!-- Left lens frame -->
+  <rect x="8" y="5" width="2" height="1" fill="#4a4a4a" /> <!-- Right lens frame -->
+  <rect x="7" y="5" width="1" height="1" fill="#e9c46a" /> <!-- Gold bridge -->
+  <rect x="6" y="5" width="1" height="1" fill="#e9d8a6" opacity="0.8" /> <!-- Glass reflection -->
+  <rect x="9" y="5" width="1" height="1" fill="#e9d8a6" opacity="0.8" /> 
+
+  <!-- Mouth and wrinkle lines -->
+  <rect x="7" y="7" width="2" height="1" fill="#e76f51" /> <!-- Soft mouth -->
+  <rect x="5" y="6" width="1" height="1" fill="#e7c169" opacity="0.4" /> <!-- Cheek wrinkle -->
+  <rect x="10" y="6" width="1" height="1" fill="#e7c169" opacity="0.4" />
+
+  <!-- Dress with Apron (Vestido con delantal de cocina) -->
+  <rect x="4" y="8" width="8" height="7" fill="#8338ec" /> <!-- Purple dress base -->
+  
+  <rect x="5" y="9" width="6" height="6" fill="#f8f9fa" /> <!-- White kitchen apron -->
+  <rect x="6" y="8" width="4" height="1" fill="#f8f9fa" /> <!-- Apron bib -->
+  <rect x="6" y="11" width="1" height="1" fill="#ff006e" /> <!-- Tiny apron flower accent -->
+  <rect x="8" y="13" width="1" height="1" fill="#ffbb00" /> <!-- Tiny apron flower accent -->
+  
+  <!-- Slippers (Pantuflas de abuelita) -->
+  <rect x="4" y="15" width="3" height="1" fill="#3a4f5c" />
+  <rect x="9" y="15" width="3" height="1" fill="#3a4f5c" />
+</svg>

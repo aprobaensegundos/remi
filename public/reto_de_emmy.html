@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Definición de Penales con Emi DT</title>
+    <style>
+        :root {
+            --bg-color: #022c22;
+            --card-bg: #064e3b;
+            --text-color: #f8fafc;
+            --accent-gold: #fbbf24;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
+            padding: 8px;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        /* Contenedor del Juego */
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            max-width: min(96vw, 380px);
+            max-height: 100%;
+            position: relative;
+        }
+
+        /* Marcador Superior */
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(3, 43, 32, 0.9);
+            border: 1.5px solid var(--accent-green);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+
+        .score-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-label {
+            font-size: 0.6rem;
+            color: #a7f3d0;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 1px;
+        }
+
+        .score-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            font-family: monospace;
+        }
+
+        /* Panel de comentarios */
+        .speech-bubble {
+            background: #090d16;
+            border-bottom: 2px solid var(--accent-gold);
+            border-radius: 6px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .avatar {
+            font-size: 1.2rem;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #fff;
+        }
+
+        .speech-content {
+            flex: 1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.2;
+            color: #f8fafc;
+        }
+
+        /* Lienzo del juego */
+        #canvas-wrapper {
+            flex: 1;
+            width: 100%;
+            background: #045f43;
+            border: 2px solid #fff;
+            border-radius: 6px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Indicador de Ayuda / Instrucciones */
+        #hint-overlay {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.85);
+            background: rgba(0,0,0,0.4);
+            padding: 3px 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        /* Pantallas de Fin de Intento / Victoria */
+        .modal-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 44, 34, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+            max-width: 260px;
+        }
+
+        .btn-action {
+            background-color: var(--accent-gold);
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #b45309;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b45309;
+        }
+
+        /* Historial de chutes */
+        .attempts-hud {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .attempt-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+        }
+
+        .attempt-dot.goal {
+            background: var(--accent-gold);
+            border-color: #fff;
+        }
+
+        .attempt-dot.miss {
+            background: var(--accent-red);
+            border-color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Marcador -->
+        <div class="scoreboard">
+            <div class="score-info">
+                <span class="score-label">Intento</span>
+                <span class="score-value" id="lbl-shot-num">1 / 5</span>
+            </div>
+            <div class="score-info" style="align-items: flex-end;">
+                <span class="score-label">Goles Anotados</span>
+                <span class="score-value" id="lbl-goals-scored" style="color: var(--accent-gold);">0</span>
+            </div>
+        </div>
+
+        <!-- Comentario de Emi -->
+        <div class="speech-bubble">
+            <div class="avatar">👴</div>
+            <div class="speech-content" id="lbl-emi-speech">
+                "¡Se viene la cátedra táctica! Rami, hacete el carnet de una vez... ¡Tenés que meter al menos 4 de 5 para ganar!"
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div id="canvas-wrapper">
+            <canvas id="gameCanvas" width="320" height="360"></canvas>
+            <div id="hint-overlay">¡DESLIZA DESDE LA PELOTA HACIA ARRIBA PARA PATEAR!</div>
+        </div>
+
+        <!-- Historial de tiros -->
+        <div class="attempts-hud" id="attempts-hud">
+            <div class="attempt-dot"></div>
+            <div class="attempt-dot"></div>
+            <div class="attempt-dot"></div>
+            <div class="attempt-dot"></div>
+            <div class="attempt-dot"></div>
+        </div>
+
+        <!-- Pantallas Modales -->
+        <div class="modal-screen" id="modal-screen">
+            <h2 class="modal-title" id="modal-title">Resultado de la Serie</h2>
+            <p class="modal-desc" id="modal-desc">Detalle...</p>
+            <button class="btn-action" id="btn-modal" onclick="onModalButtonClick()">Acción</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SONIDOS SINTÉTICOS CON WEB AUDIO API ---
+        let isMuted = new URLSearchParams(window.location.search).get('muted') === '1';
+        window.addEventListener('message', (e) => {
+            if (e && e.data && e.data.type === 'cp_mute_sync') {
+                isMuted = !!e.data.muted;
+            }
+        });
+
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                const ctxAudio = getAudioCtx();
+                if (!ctxAudio) return;
+                if (ctxAudio.state === 'suspended') {
+                    ctxAudio.resume();
+                }
+                const osc = ctxAudio.createOscillator();
+                const gain = ctxAudio.createGain();
+                osc.connect(gain);
+                gain.connect(ctxAudio.destination);
+
+                if (type === 'kick') {
+                    // Kick puff sound
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(180, ctxAudio.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, ctxAudio.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.5, ctxAudio.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctxAudio.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(ctxAudio.currentTime + 0.15);
+                } else if (type === 'goal') {
+                    // Goal fanfarria
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, ctxAudio.currentTime);
+                    osc.frequency.setValueAtTime(554, ctxAudio.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(659, ctxAudio.currentTime + 0.2);
+                    osc.frequency.setValueAtTime(880, ctxAudio.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, ctxAudio.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctxAudio.currentTime + 0.5);
+                    osc.start();
+                    osc.stop(ctxAudio.currentTime + 0.5);
+                } else if (type === 'save') {
+                    // Save crunch
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(100, ctxAudio.currentTime);
+                    osc.frequency.setValueAtTime(80, ctxAudio.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.4, ctxAudio.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctxAudio.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(ctxAudio.currentTime + 0.2);
+                } else if (type === 'whistle') {
+                    // Referee whistle
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1200, ctxAudio.currentTime);
+                    osc.frequency.setValueAtTime(1500, ctxAudio.currentTime + 0.08);
+                    osc.frequency.setValueAtTime(1200, ctxAudio.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.2, ctxAudio.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctxAudio.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctxAudio.currentTime + 0.3);
+                }
+            } catch (e) {
+                console.log("Audio non-blocking error", e);
+            }
+        }
+
+        // --- SISTEMA DEL JUEGO ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Estados del juego
+        let shotNum = 1;
+        let goalsScored = 0;
+        const totalShots = 5;
+        let attemptsList = []; // Array of boolean (true=goal, false=miss/save)
+
+        let isGameOver = false;
+        let winState = false; // true=won game, false=lost/retry
+
+        // Frases de Emmy
+        const emmySavesSMS = [
+            "¡Se las come el Dibu, se las come EmiK!",
+            "¿Qué pasa? ¿Falta olla? ¡Acá hay candado!",
+            "¡No hay banda que me haga un gol a mí! ¡Respeten los rangos de EmiK!",
+            "Demasiado predecible ese remate, pichón. ¡Haceme transpirar, EmiK es un muro!",
+            "¡Ufff, un tiro de cebollitas! ¡EmiK ataja hasta con los ojos vendados!"
+        ];
+
+        const emmyGoalsSMS = [
+            "¡Orto! Eso fue puro orto loco, el viento me movió el buzo...",
+            "¡Me cegó el sol carajo! Pst, igual la toqué antes, reventá EmiK no perdona la próxima.",
+            "Fue palo y adentro... a vos te la dejan servida, pichón. Un 10% nomás de mi nivel.",
+            "¡La red estaba floja loco! Así cualquiera. ¡Para el campeonato eso no vale!",
+            "Uy, casi te lo muerdo. Dale, tirame otro pero con furia eh, no me llores."
+        ];
+
+        const emmyStartSMS = [
+            "¡A ver de qué estás hecho! Pasá la prueba de EmiK.",
+            "¡Mostrame qué tenés, pichón! ¡Esto es zona de EmiK!"
+        ];
+
+        // Entidades
+        let ball = {
+            startX: 160,
+            startY: 280,
+            x: 160,
+            y: 280,
+            vx: 0,
+            vy: 0,
+            radius: 8,
+            scale: 1,
+            rotation: 0,
+            vrot: 0,
+            state: 'idle', // 'idle', 'aiming', 'flying', 'result'
+            bounceCount: 0
+        };
+
+        let keeper = {
+            x: 160,
+            y: 70,
+            targetX: 160,
+            width: 32,
+            height: 48,
+            diveX: 0,
+            diveY: 0,
+            diveProgress: 0, // 0 to 1
+            state: 'center', // 'center', 'moving', 'diving_left', 'diving_right', 'recovering'
+            face: '😐'
+        };
+
+        // Arcos de fútbol coordinates (Goal)
+        const goalRect = {
+            leftX: 55,
+            rightX: 265,
+            topY: 40,
+            bottomY: 82
+        };
+
+        // Para arrastrar y apuntar (Drag control)
+        let dragStart = null;
+        let currentDrag = null;
+
+        let defenseMates = [];
+        let trampolines = [];
+        let puddles = []; // New slowing traps
+        let vallas = [];  // New static blocking walls
+
+        // Inicializar
+        function initShot() {
+            // Randomize distance for shots 2-5
+            let distMod = 0;
+            if (shotNum > 1) {
+                distMod = Math.random() * 40; // Push ball further back randomly
+            }
+            ball.startY = 280 + distMod;
+            
+            ball.x = ball.startX;
+            ball.y = ball.startY;
+            ball.vx = 0;
+            ball.vy = 0;
+            ball.scale = 1;
+            ball.rotation = 0;
+            ball.vrot = 0;
+            ball.state = 'idle';
+            ball.bounceCount = 0;
+
+            keeper.x = 160;
+            keeper.targetX = 160;
+            keeper.diveX = 0;
+            keeper.diveY = 0;
+            keeper.diveProgress = 0;
+            keeper.state = (shotNum > 1) ? 'moving' : 'center'; // Start moving earlier
+            keeper.face = '😐';
+
+            // Configurar Dificultad / Obstáculos (TOTALMENTE AL AZAR)
+            defenseMates = [];
+            trampolines = [];
+            puddles = [];
+            vallas = [];
+
+            // Add procedural randomness based on shot number
+            const difficultyLevel = shotNum;
+
+            // 1. Random Puddles (Traps that slow the ball)
+            if (difficultyLevel >= 2) {
+                const count = Math.floor(Math.random() * 2) + 1;
+                for(let i=0; i<count; i++) {
+                    puddles.push({
+                        x: 50 + Math.random() * 220,
+                        y: 120 + Math.random() * 100,
+                        radius: 15 + Math.random() * 15
+                    });
+                }
+            }
+
+            // 2. Random Static Walls (Vallas) - Higher frequency
+            if (difficultyLevel >= 1) {
+                const count = Math.floor(Math.random() * 2) + 1;
+                for(let i=0; i<count; i++) {
+                    vallas.push({
+                        x: 100 + Math.random() * 120, // Slightly more centered
+                        y: 130 + Math.random() * 60,
+                        w: 40 + Math.random() * 30,
+                        h: 12
+                    });
+                }
+            }
+
+            // 3. Random Moving Defenders - Always central path blocking
+            const defCount = Math.max(1, Math.min(4, Math.floor(difficultyLevel / 1.2)));
+            for(let i=0; i<defCount; i++) {
+                defenseMates.push({
+                    x: 60 + Math.random() * 200,
+                    y: 100 + Math.random() * 90,
+                    dir: Math.random() > 0.5 ? 1 : -1,
+                    speed: 2.5 + Math.random() * (difficultyLevel * 1.0),
+                    w: 25 + Math.random() * 20,
+                    color: i % 2 === 0 ? '#f43f5e' : '#0ea5e9'
+                });
+            }
+
+            // 4. Occasional trampolines boost
+            if (Math.random() > 0.6) {
+                trampolines.push({
+                    x: Math.random() > 0.5 ? 40 : 280,
+                    y: 140,
+                    w: 25,
+                    color: '#fbbf24',
+                    effect: 'boost'
+                });
+            }
+
+            // Actualizar scoreboard
+            document.getElementById('lbl-shot-num').innerText = `${shotNum} / ${totalShots}`;
+            document.getElementById('lbl-goals-scored').innerText = goalsScored;
+
+            // Mostrar sugerencia de deslizar
+            document.getElementById('hint-overlay').style.opacity = '1';
+        }
+
+        // --- ENTRADA DE GESTOS UNIFICADA (POINTER EVENTS) ---
+        let activePointerId = null;
+        canvas.addEventListener('pointerdown', (e) => {
+            if (activePointerId !== null) return;
+            activePointerId = e.pointerId;
+            onStartDrag(e);
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== activePointerId) return;
+            onDragMove(e);
+        });
+        window.addEventListener('pointerup', (e) => {
+            if (e.pointerId !== activePointerId) return;
+            activePointerId = null;
+            onEndDrag(e);
+        });
+        window.addEventListener('pointercancel', (e) => {
+            if (e.pointerId !== activePointerId) return;
+            activePointerId = null;
+            if (ball.state === 'aiming') {
+                ball.state = 'idle';
+                dragStart = null;
+                currentDrag = null;
+            }
+        });
+
+        function getCanvasLocation(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (320 / rect.width),
+                y: (e.clientY - rect.top) * (360 / rect.height)
+            };
+        }
+
+        function onStartDrag(e) {
+            if (ball.state !== 'idle' || isGameOver) return;
+            const pts = getCanvasLocation(e);
+            const dist = Math.hypot(pts.x - ball.x, pts.y - ball.y);
+            
+            // Allow drag starting close to the ball or slightly wider for touch convenience
+            if (dist < 46) {
+                const ctxAudio = getAudioCtx();
+                if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume();
+                dragStart = { x: ball.x, y: ball.y };
+                currentDrag = { x: pts.x, y: pts.y };
+                ball.state = 'aiming';
+                document.getElementById('hint-overlay').style.opacity = '0';
+            }
+        }
+
+        function onDragMove(e) {
+            if (ball.state !== 'aiming') return;
+            const pts = getCanvasLocation(e);
+            currentDrag = { x: pts.x, y: pts.y };
+        }
+
+        function onEndDrag(e) {
+            if (ball.state !== 'aiming') return;
+
+            // Calculate drag vector
+            const dx = currentDrag.x - ball.x;
+            const dy = currentDrag.y - ball.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > 10) {
+                // Kick the ball in the Drag Direction or Slingshot direction?
+                // Let's do DRAG-TO-AIM (pull backward to shoot forward - very intuitive like slingshot!)
+                let vx = -dx * 0.18; // Slightly more power sensitivity
+                let vy = -dy * 0.18;
+
+                // Clamp speeds to a balanced arcade feel (Increased from 16 to 22 for more freedom)
+                const speed = Math.hypot(vx, vy);
+                if (speed > 22) {
+                    vx = (vx / speed) * 22;
+                    vy = (vy / speed) * 22;
+                }
+
+                ball.vx = vx;
+                ball.vy = vy;
+                ball.vrot = (vx > 0 ? 0.15 : -0.15) * Math.abs(vx);
+                ball.state = 'flying';
+
+                playSound('kick');
+
+                // Let Emmy decide where to dive
+                chooseKeeperDefense(ball.vx, ball.vy);
+            } else {
+                ball.state = 'idle';
+            }
+
+            dragStart = null;
+            currentDrag = null;
+        }
+
+        // Emmy AI Defense Logic (Much harder! Constant sweeping!)
+        function chooseKeeperDefense(bvx, bvy) {
+            // Emi dt starts sweeping wildly!
+            if (shotNum > 1) {
+                keeper.state = 'moving';
+            }
+        }
+
+        // --- UPDATE SIMULATION SYSTEM ---
+        function updatePhysics() {
+            // Animated keeper movement sweeping constantly in hard mode
+            if (keeper.state === 'moving' || ball.state === 'flying') {
+                 keeper.x += keeper.diveProgress > 0 ? 3.5 : -3.5;
+                 if (keeper.x < 100) keeper.diveProgress = 1; // move right
+                 if (keeper.x > 220) keeper.diveProgress = 0; // move left
+            } else if (keeper.state === 'center') {
+                keeper.x += Math.sin(Date.now() / 320) * 0.95;
+            }
+
+            // Defensores moving
+            for (let def of defenseMates) {
+                def.x += def.dir * def.speed;
+                if (def.x < 40) def.dir = 1;
+                if (def.x > 280) def.dir = -1;
+            }
+
+            if (ball.state === 'flying') {
+                // Move ball
+                ball.x += ball.vx;
+                ball.y += ball.vy;
+                ball.rotation += ball.vrot;
+
+                // Scale shrinks from 1 to 0.45 as it gets closer to goal to simulate 3D flight!
+                const progressToGoal = Math.max(0, Math.min(1, (280 - ball.y) / (280 - 70)));
+                ball.scale = 1 - progressToGoal * 0.50;
+
+                // Air friction slightly
+                ball.vx *= 0.985;
+                ball.vy *= 0.985;
+
+                // 1. Handle Puddle Traps (Friction increase)
+                for(let p of puddles) {
+                    const d = Math.hypot(ball.x - p.x, ball.y - p.y);
+                    if (d < p.radius) {
+                        ball.vx *= 0.92; // Much more friction
+                        ball.vy *= 0.92;
+                    }
+                }
+                
+                // Wall Bounce Mechanics (Realism)
+                if (ball.x < 10 || ball.x > 310) {
+                    ball.vx *= -0.8; // Bounce off the lateral wall
+                    ball.x = ball.x < 10 ? 10 : 310;
+                    playSound('save');
+                }
+
+                // Check collision/interaction with Static Walls
+                for (let v of vallas) {
+                    if (ball.y < v.y + v.h && ball.y > v.y && ball.x > v.x - v.w/2 && ball.x < v.x + v.w/2) {
+                        playSound('save');
+                        ball.vy = Math.abs(ball.vy) * 0.6 + 2;
+                        ball.state = 'result';
+                        handleShotDone(false, "¡Eso es un muro táctico de vallas! ¡Imposible pasar!");
+                        return;
+                    }
+                }
+
+                // Check collision/interaction with Defenders
+                for (let def of defenseMates) {
+                    if (Math.abs(ball.y - def.y) < 15 && Math.abs(ball.x - def.x) < def.w) {
+                         // Hit defender!
+                         playSound('kick');
+                         ball.vx = -ball.vx * 0.8 + (Math.random() - 0.5) * 6;
+                         ball.vy = Math.abs(ball.vy) * 0.5 + 2.5; // Bounce back harder
+                         ball.vrot = (Math.random() - 0.5) * 1;
+                         ball.state = 'result';
+                         handleShotDone(false, "¡Rebotaste en la muralla táctica, pecho frío!");
+                         return; // stop further checks
+                    }
+                }
+
+                // Check collision with Trampolines
+                for (let tramp of trampolines) {
+                    if (Math.abs(ball.y - tramp.y) < 20 && Math.abs(ball.x - tramp.x) < tramp.w + 10) {
+                         // Hit trampoline!
+                         playSound('kick');
+                         // Boost towards goal!
+                         ball.vx = tramp.x < 160 ? 8 : -8; // Send towards center
+                         ball.vy = -12; // Fast shot!
+                         ball.vrot = 2;
+                    }
+                }
+
+                // Check collision/interaction at Emmy's Goalie reach line (Y <= 90)
+                const ballDistanceToKeeper = Math.hypot(ball.x - keeper.x, ball.y - keeper.y);
+
+                // Check physical Save - Emi's hit-box covers slightly wider due to faster reflex!
+                if (ball.y < 110 && ball.y > 60 && ball.state === 'flying') {
+                    // Keeper hit-box bounding circle
+                    const saveRange = 36 * ball.scale; // increased hit-box
+                    if (ballDistanceToKeeper < saveRange) {
+                        // SAVED! Ball bounces backward
+                        playSound('save');
+                        ball.vx = -ball.vx * 0.5 + (Math.random() - 0.5) * 4;
+                        ball.vy = Math.abs(ball.vy) * 0.4 + 2;
+                        ball.vrot = (Math.random() - 0.5) * 0.4;
+                        ball.state = 'result';
+                        keeper.face = '😎';
+                        handleShotDone(false, emmySavesSMS[Math.floor(Math.random() * emmySavesSMS.length)]);
+                    }
+                }
+
+                // Check physical outline goal bounds or misses
+                if (ball.state === 'flying' && ball.y <= goalRect.bottomY) {
+                    if (ball.x >= goalRect.leftX && ball.x <= goalRect.rightX && ball.y >= goalRect.topY) {
+                        // GOAL!!
+                        playSound('goal');
+                        ball.state = 'result';
+                        keeper.face = '😓';
+                        handleShotDone(true, emmyGoalsSMS[Math.floor(Math.random() * emmyGoalsSMS.length)]);
+                    } else if (ball.y <= 10) { // If it passes all the way past without hitting goal bounds
+                        // Kicked over or wide of the goalpost!
+                        ball.state = 'result';
+                        if (keeper.face === '😐' || keeper.face === '😮') keeper.face = '😂';
+                        handleShotDone(false, "¡Afuera! Al monte mandarías esa camiseta premium china.");
+                    }
+                }
+            }
+        }
+
+        function handleShotDone(isGoal, comment) {
+            attemptsList.push(isGoal);
+            if (isGoal) goalsScored++;
+
+            // Update individual bottom indicators
+            const dots = document.getElementById('attempts-hud').children;
+            if (dots[shotNum - 1]) {
+                dots[shotNum - 1].className = `attempt-dot ${isGoal ? 'goal' : 'miss'}`;
+                dots[shotNum - 1].innerText = isGoal ? "⚽" : "❌";
+            }
+
+            document.getElementById('lbl-emi-speech').innerText = `"${comment}"`;
+            document.getElementById('lbl-goals-scored').innerText = goalsScored;
+
+            setTimeout(() => {
+                if (shotNum < totalShots) {
+                    shotNum++;
+                    initShot();
+                } else {
+                    finishGameSeries();
+                }
+            }, 2500);
+        }
+
+        // Finalizar tanda de penales
+        function finishGameSeries() {
+            isGameOver = true;
+            winState = goalsScored >= 4;
+
+            const modal = document.getElementById('modal-screen');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const btn = document.getElementById('btn-modal');
+
+            title.innerText = winState ? "🏆 SERIE GANADA 🏆" : "❌ SERIE PERDIDA ❌";
+            
+            if (winState) {
+                desc.innerHTML = `¡Felicitaciones master! Metiste <strong>${goalsScored} goles</strong> de 5.<br><br>Emi el DT quedó mudo en su mente. Has ganado el respeto de Emmy Corps táctico.`;
+                btn.innerText = "COBRAR Y RECLAMAR ORTIZAS 🎁";
+            } else {
+                desc.innerHTML = `Solo metiste <strong>${goalsScored} goles</strong> de 5. Se requiere meter al menos <strong>4 goles</strong> para pasar.<br><br>Emi el DT grita: <em>"¡Manga de perros pechos fríos! ¡Se disuelven bajo presión mental! ¡Vuelvan a entrenar o les aumento el alquiler de la cancha!"</em>`;
+                btn.innerText = "INTENTAR DE NUEVO ⚙️";
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function onModalButtonClick() {
+            if (winState) {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'emmy_win', goals: goalsScored }, '*');
+                } else {
+                    resetTotalGame();
+                }
+            } else {
+                resetTotalGame();
+            }
+        }
+
+        function resetTotalGame() {
+            shotNum = 1;
+            goalsScored = 0;
+            attemptsList = [];
+            isGameOver = false;
+
+            // Reset dot views
+            const dots = document.getElementById('attempts-hud').children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = 'attempt-dot';
+                dots[i].innerText = '';
+            }
+
+            // Hide modal
+            document.getElementById('modal-screen').style.display = 'none';
+
+            // Comment
+            document.getElementById('lbl-emi-speech').innerText = `"${emmyStartSMS[Math.floor(Math.random() * emmyStartSMS.length)]}"`;
+
+            playSound('whistle');
+            initShot();
+        }
+
+        // --- RENDERIZADO DEL LIENZO ---
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Dibujar parquet de futsal
+            ctx.fillStyle = '#045f43';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 1b. Dibujar Puddles (Charcos)
+            for(let p of puddles) {
+                ctx.fillStyle = 'rgba(2, 60, 40, 0.6)';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(167, 243, 208, 0.1)';
+                ctx.stroke();
+            }
+
+            // 1c. Dibujar Vallas (Static Walls)
+            for (let v of vallas) {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(v.x - v.w/2, v.y, v.w, v.h);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.strokeRect(v.x - v.w/2, v.y, v.w, v.h);
+                // Stripes
+                ctx.beginPath();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([4, 4]);
+                ctx.moveTo(v.x - v.w/2, v.y + v.h/2);
+                ctx.lineTo(v.x + v.w/2, v.y + v.h/2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Líneas de cancha blancas
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+            ctx.lineWidth = 1.5;
+
+            // Línea de meta de fondo
+            ctx.beginPath();
+            ctx.moveTo(15, 82);
+            ctx.lineTo(305, 82);
+            ctx.stroke();
+
+            // Semicírculo de área de arquero
+            ctx.beginPath();
+            ctx.arc(160, 82, 95, 0, Math.PI, true);
+            ctx.stroke();
+
+            // Círculo central o punto de penal
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath();
+            ctx.arc(160, 185, 2.5, 0, 2*Math.PI);
+            ctx.fill();
+
+            // Punto de penal de lanzamiento (donde pateamos)
+            ctx.beginPath();
+            ctx.arc(160, 280, 2.5, 0, 2*Math.PI);
+            ctx.fill();
+
+            // 2. Red de arco
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fillRect(goalRect.leftX, goalRect.topY, goalRect.rightX - goalRect.leftX, goalRect.bottomY - goalRect.topY);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = 1;
+            // Diagonales de la red
+            for (let d = goalRect.leftX - 10; d < goalRect.rightX + 10; d += 8) {
+                ctx.beginPath();
+                ctx.moveTo(d, goalRect.topY);
+                ctx.lineTo(d + 15, goalRect.bottomY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(d, goalRect.topY);
+                ctx.lineTo(d - 15, goalRect.bottomY);
+                ctx.stroke();
+            }
+
+            // Postes blancos gruesos de futsal
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(goalRect.leftX, goalRect.bottomY);
+            ctx.lineTo(goalRect.leftX, goalRect.topY);
+            ctx.lineTo(goalRect.rightX, goalRect.topY);
+            ctx.lineTo(goalRect.rightX, goalRect.bottomY);
+            ctx.stroke();
+
+            // 3. Dibujar Defensores
+            for (let def of defenseMates) {
+                ctx.save();
+                ctx.translate(def.x, def.y);
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.ellipse(0, 10, def.w, 5, 0, 0, 2*Math.PI);
+                ctx.fill();
+
+                // Body
+                ctx.fillStyle = def.color;
+                ctx.fillRect(-def.w/2, -15, def.w, 20);
+
+                // Head
+                ctx.fillStyle = '#fed7aa';
+                ctx.fillRect(-6, -26, 12, 11);
+                
+                // Eyes
+                ctx.fillStyle = '#000';
+                ctx.fillRect(def.dir > 0 ? 0 : -4, -23, 2, 2);
+                ctx.fillRect(def.dir > 0 ? 4 : 0, -23, 2, 2);
+
+                ctx.restore();
+            }
+
+            // Dibujar Trampolines
+            for (let tramp of trampolines) {
+                ctx.save();
+                ctx.translate(tramp.x, tramp.y);
+                ctx.fillStyle = tramp.color;
+                ctx.fillRect(-tramp.w/2, -10, tramp.w, 20);
+                // line details
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(-tramp.w/2, 0, tramp.w, 2);
+                ctx.restore();
+            }
+
+            // 4. Dibujar Arquero Emi DT
+            ctx.save();
+            const keeperX = keeper.x + keeper.diveX * keeper.diveProgress;
+            // Let diving keeper slide a bit lower
+            const keeperY = keeper.y + Math.abs(keeper.diveX * 0.15) * keeper.diveProgress;
+
+            ctx.translate(keeperX, keeperY);
+
+            // Sombra del arquero
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(0, 18, 16 + keeper.diveProgress * 10, 6, 0, 0, 2*Math.PI);
+            ctx.fill();
+
+            // Rotation angle if diving
+            if (keeper.diveProgress > 0) {
+                const angle = (keeper.diveX < 0 ? -Math.PI / 4 : Math.PI / 4) * keeper.diveProgress;
+                ctx.rotate(angle);
+            }
+
+            // Cuerpo / Saco de corcho verde oliva
+            ctx.fillStyle = '#65a30d'; // Olive/gold/brown DT jacket
+            ctx.fillRect(-12, -8, 24, 20);
+
+            // Corbata elegante
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.moveTo(-2, -6);
+            ctx.lineTo(2, -6);
+            ctx.lineTo(3, 4);
+            ctx.lineTo(0, 8);
+            ctx.lineTo(-3, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cabeza (piel beige)
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -18, 10, 0, 2*Math.PI);
+            ctx.fill();
+
+            // Pelo blanco (DT anciano)
+            ctx.fillStyle = '#f1f5f9';
+            // Pelo lateral
+            ctx.beginPath();
+            ctx.ellipse(-10, -18, 4, 8, 0, 0, 2 * Math.PI);
+            ctx.ellipse(10, -18, 4, 8, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            // Calva pronunciada arriba (pelo corona fina detrás)
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.arc(0, -25, 4, 0, Math.PI, true);
+            ctx.fill();
+
+            // Lentes / anteojos negros
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(-4, -18, 3, 0, 2*Math.PI);
+            ctx.arc(4, -18, 3, 0, 2*Math.PI);
+            ctx.stroke();
+            // Puente lentes
+            ctx.beginPath();
+            ctx.moveTo(-1, -18);
+            ctx.lineTo(1, -18);
+            ctx.stroke();
+
+            // Cara emoji text inside
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 8px Courier';
+            ctx.textAlign = 'center';
+            ctx.fillText(keeper.face, 0, -8);
+
+            // Tablero de DT táctica (clipboard) en la mano
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(8, -1, 10, 14);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(9, 1, 8, 11);
+
+            ctx.restore();
+
+            // 4. Dibujar línea guía de tiro al apuntar
+            if (ball.state === 'aiming' && dragStart && currentDrag) {
+                const dx = currentDrag.x - ball.x;
+                const dy = currentDrag.y - ball.y;
+                
+                // Calculate opposite point for slingshot aim visualization
+                const aimX = ball.x - dx;
+                const aimY = ball.y - dy;
+                
+                // Draw dotted dynamic predictor line
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)'; // golden aim
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(ball.x, ball.y);
+                ctx.lineTo(aimX, aimY);
+                ctx.stroke();
+                
+                // Draw target crosshair at endpoint
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(aimX, aimY, 7, 0, 2*Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(aimX - 10, aimY); ctx.lineTo(aimX + 10, aimY);
+                ctx.moveTo(aimX, aimY - 10); ctx.lineTo(aimX, aimY + 10);
+                ctx.stroke();
+                
+                // Draw the pull line (from ball to drag point) to show slingshot tension
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.setLineDash([2, 4]);
+                ctx.moveTo(ball.x, ball.y);
+                ctx.lineTo(currentDrag.x, currentDrag.y);
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+
+            // 5. Dibujar pelota de Futsal
+            ctx.save();
+            ctx.translate(ball.x, ball.y);
+            ctx.scale(ball.scale, ball.scale);
+
+            // Sombra ovalada de la pelota proporcional a la altura (simula 3D)
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.shadowColor = 'transparent';
+            const shadowY = 32 / ball.scale - 32; // gets lower as ball scales down
+            ctx.beginPath();
+            ctx.ellipse(0, shadowY + 6, ball.radius * 0.9, ball.radius * 0.25, 0, 0, 2*Math.PI);
+            ctx.fill();
+
+            // Pelota cuerpo blanca
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, ball.radius, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // Pentágonos de futsal clásicos rotados
+            ctx.rotate(ball.rotation);
+            ctx.fillStyle = '#1e293b'; // dark panels
+
+            // Panel central
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 2 * Math.PI) / 5 - Math.PI/2;
+                const px = Math.cos(angle) * (ball.radius * 0.25);
+                const py = Math.sin(angle) * (ball.radius * 0.25);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Líneas de los paneles hacia el borde
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 0.75;
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 2 * Math.PI) / 5 - Math.PI/2;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * (ball.radius * 0.25), Math.sin(angle) * (ball.radius * 0.25));
+                ctx.lineTo(Math.cos(angle) * ball.radius, Math.sin(angle) * ball.radius);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function loop() {
+            updatePhysics();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // Iniciar
+        resetTotalGame();
+        loop();
+    </script>
+</body>
+</html>

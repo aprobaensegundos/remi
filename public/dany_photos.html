@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sesión VIP de Dany — Estudio Carlos Paz</title>
+    <style>
+        :root {
+            --bg-dark: #090612;
+            --surface: #140d24;
+            --hot-pink: #ec4899;
+            --deep-rose: #be185d;
+            --pink-glow: #f472b6;
+            --cyan-glow: #38bdf8;
+            --accent-gold: #fbbf24;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f0a36 0%, var(--bg-dark) 68%);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            padding: 8px;
+            touch-action: manipulation;
+        }
+
+        #flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #ffffff 0%, #ffe4f3 70%, #f472b6 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 150;
+            transition: opacity 0.08s ease-out;
+        }
+
+        header {
+            width: 100%;
+            max-width: min(94vw, 390px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: rgba(20, 13, 36, 0.88);
+            border: 1px solid rgba(236, 72, 153, 0.45);
+            border-radius: 10px;
+            margin-bottom: 5px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .hud-item {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: var(--pink-glow);
+            text-transform: uppercase;
+        }
+
+        .hud-val {
+            color: var(--accent-gold);
+            font-size: 12px;
+            margin-left: 3px;
+        }
+
+        /* Central Studio Camera Stage */
+        #studio-frame {
+            width: 100%;
+            max-width: min(94vw, 390px);
+            flex: 1;
+            min-height: 220px;
+            position: relative;
+            background: #0d0718;
+            border: 2px solid rgba(244, 114, 182, 0.45);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 28px rgba(236, 72, 153, 0.2), inset 0 0 40px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Stacked High-Fashion Portrait Stage */
+        #portrait-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .dany-portrait {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 18%;
+            opacity: 0;
+            transform: scale(1.04);
+            transition: opacity 0.42s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+            will-change: opacity, transform;
+        }
+
+        .dany-portrait.active {
+            opacity: 1;
+        }
+
+        /* Soft studio color rim & vignette */
+        #studio-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 42%, transparent 45%, rgba(9, 6, 18, 0.72) 100%),
+                linear-gradient(to top, rgba(9, 6, 18, 0.85) 0%, transparent 32%, rgba(9, 6, 18, 0.35) 100%);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        #rim-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.32;
+            mix-blend-mode: screen;
+            background: radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.55), transparent 55%),
+                        radial-gradient(circle at 18% 75%, rgba(56, 189, 248, 0.45), transparent 55%);
+            transition: background 0.5s ease;
+        }
+
+        /* Camera Viewfinder Corners & Focus Reticle */
+        .viewfinder-corner {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .v-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .v-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .v-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .v-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        #af-reticle {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 6px;
+            z-index: 10;
+            pointer-events: none;
+            transition: border-color 0.1s ease, box-shadow 0.1s ease, transform 0.12s ease;
+        }
+
+        #af-reticle::before,
+        #af-reticle::after {
+            content: "";
+            position: absolute;
+            background: currentColor;
+            opacity: 0.7;
+        }
+        #af-reticle::before {
+            width: 10px;
+            height: 1.5px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        #af-reticle::after {
+            width: 1.5px;
+            height: 10px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #af-reticle.locked {
+            border-color: #34d399;
+            color: #34d399;
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.7);
+            transform: scale(0.92);
+        }
+
+        #rec-indicator {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: #fecdd3;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(9, 6, 18, 0.68);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            padding: 3px 8px;
+            border-radius: 999px;
+            z-index: 12;
+        }
+
+        #rec-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ef4444;
+            animation: blink 1s infinite alternate;
+        }
+
+        #camera-specs {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 9px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 700;
+            color: rgba(248, 250, 252, 0.82);
+            background: rgba(9, 6, 18, 0.62);
+            padding: 3px 7px;
+            border-radius: 6px;
+            z-index: 12;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.25; }
+            to { opacity: 1; }
+        }
+
+        #model-pose-name {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 8, 28, 0.86);
+            backdrop-filter: blur(6px);
+            border: 1.5px solid var(--hot-pink);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #fdf2f8;
+            white-space: nowrap;
+            box-shadow: 0 4px 16px rgba(236, 72, 153, 0.35);
+            z-index: 12;
+        }
+
+        /* Focus Sliding bar mechanic */
+        #focus-area {
+            width: 100%;
+            max-width: min(94vw, 390px);
+            background: rgba(20, 13, 36, 0.92);
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            margin-top: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        #focus-bar-label {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #cbd5e1;
+        }
+
+        #track-outer {
+            width: 100%;
+            height: 14px;
+            background: #090612;
+            border-radius: 999px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+
+        #green-zone {
+            position: absolute;
+            left: 38%;
+            width: 24%;
+            height: 100%;
+            background: linear-gradient(to right, #059669, #34d399, #059669);
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
+        }
+
+        #slider-pointer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 7px;
+            height: 100%;
+            border-radius: 3px;
+            background: #ffffff;
+            box-shadow: 0 0 10px #ffffff, 0 0 4px #ec4899;
+        }
+
+        /* Shoot Button Trigger */
+        #shoot-action-btn {
+            width: 100%;
+            max-width: min(94vw, 390px);
+            min-height: 46px;
+            background: linear-gradient(135deg, #f43f5e 0%, #db2777 52%, #9333ea 100%);
+            border: 1.5px solid rgba(251, 207, 232, 0.75);
+            color: white;
+            font-weight: 900;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #831843, 0 8px 20px rgba(236, 72, 153, 0.38);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            margin-top: 6px;
+            transition: transform 0.05s, box-shadow 0.05s;
+            touch-action: manipulation;
+        }
+
+        #shoot-action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #831843, 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Snap roll thumbnail grid */
+        #snap-roll-outer {
+            width: 100%;
+            max-width: min(94vw, 390px);
+            margin-top: 5px;
+            background: rgba(20, 13, 36, 0.78);
+            padding: 6px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        #snap-roll-label {
+            font-size: 8.5px;
+            color: #cbd5e1;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        #snap-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            height: 54px;
+        }
+
+        .snap-thumb {
+            width: 100%;
+            height: 100%;
+            background: #090612;
+            border: 1.5px dashed rgba(148, 163, 184, 0.35);
+            border-radius: 6px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #64748b;
+            overflow: hidden;
+        }
+
+        .snap-thumb.filled {
+            border-style: solid;
+            border-color: var(--hot-pink);
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.4);
+        }
+
+        .snap-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 18%;
+        }
+
+        .thumb-stars {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.88), transparent);
+            text-align: center;
+            font-size: 7px;
+            padding: 2px 0 1px;
+            color: var(--accent-gold);
+            letter-spacing: -0.5px;
+        }
+
+        .shot-toast {
+            position: absolute;
+            z-index: 25;
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+            background: rgba(9, 6, 18, 0.9);
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #ec4899;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+            animation: floatToast 1.15s ease-out forwards;
+        }
+
+        @keyframes floatToast {
+            0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+            18% { opacity: 1; transform: translateY(0) scale(1); }
+            80% { opacity: 1; transform: translateY(-10px) scale(1); }
+            100% { opacity: 0; transform: translateY(-20px) scale(0.96); }
+        }
+
+        /* Congratulations Modal */
+        #modal-congrats {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 6, 18, 0.93);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .congrats-card {
+            background: linear-gradient(155deg, #3b0764 0%, #170a2b 60%, #4c0519 100%);
+            border: 2px solid var(--accent-gold);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.4);
+            max-width: 310px;
+            width: 100%;
+        }
+
+        .congrats-preview {
+            width: 84px;
+            height: 108px;
+            border-radius: 10px;
+            object-fit: cover;
+            object-position: center 15%;
+            border: 2px solid #f472b6;
+            margin: 0 auto 10px;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .congrats-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+            letter-spacing: 0.6px;
+        }
+
+        .congrats-desc {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #f1f5f9;
+            margin-bottom: 16px;
+        }
+
+        #finish-btn {
+            width: 100%;
+            min-height: 44px;
+            background: linear-gradient(to bottom, #fbbf24, #d97706);
+            border: 2px solid #fef08a;
+            color: #451a03;
+            font-weight: 900;
+            padding: 10px 18px;
+            font-size: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #78350f;
+        }
+        #finish-btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="flash-overlay"></div>
+
+    <header>
+        <div class="hud-item">FOTOS: <span class="hud-val" id="val-photos">0/5</span></div>
+        <div class="hud-item">REPUTACIÓN VIP: <span class="hud-val" id="val-score">0 / 200</span></div>
+    </header>
+
+    <div id="studio-frame">
+        <div id="portrait-stage">
+            <img id="img-diosa" class="dany-portrait active" src="/assets/dany/pose_diosa.jpg" alt="Dany pose diosa" />
+            <img id="img-neon" class="dany-portrait" src="/assets/dany/pose_neon.jpg" alt="Dany pose neón VIP" />
+            <img id="img-beso" class="dany-portrait" src="/assets/dany/pose_beso.jpg" alt="Dany tirando beso" />
+            <img id="img-estrella" class="dany-portrait" src="/assets/dany/pose_estrella.jpg" alt="Dany pose estelar" />
+        </div>
+
+        <div id="rim-glow"></div>
+        <div id="studio-vignette"></div>
+
+        <div class="viewfinder-corner v-tl"></div>
+        <div class="viewfinder-corner v-tr"></div>
+        <div class="viewfinder-corner v-bl"></div>
+        <div class="viewfinder-corner v-br"></div>
+
+        <div id="af-reticle"></div>
+
+        <div id="rec-indicator">
+            <div id="rec-dot"></div>
+            <span>VIP STUDIO</span>
+        </div>
+        <div id="camera-specs">f/1.4 · 1/250s · ISO 400</div>
+
+        <div id="model-pose-name">La Gran Diosa 💃</div>
+    </div>
+
+    <div id="focus-area">
+        <span id="focus-bar-label">ENFOQUE PRO — Dispará cuando el visor brille en VERDE</span>
+        <div id="track-outer">
+            <div id="green-zone"></div>
+            <div id="slider-pointer"></div>
+        </div>
+    </div>
+
+    <button id="shoot-action-btn">📸 DISPARAR FLASH VIP</button>
+
+    <div id="snap-roll-outer">
+        <div id="snap-roll-label">BOOK EXCLUSIVO DE DANY (5 TOMAS)</div>
+        <div id="snap-grid">
+            <div class="snap-thumb" id="thumb-0">1</div>
+            <div class="snap-thumb" id="thumb-1">2</div>
+            <div class="snap-thumb" id="thumb-2">3</div>
+            <div class="snap-thumb" id="thumb-3">4</div>
+            <div class="snap-thumb" id="thumb-4">5</div>
+        </div>
+    </div>
+
+    <div id="modal-congrats">
+        <div class="congrats-card">
+            <img id="congrats-img" class="congrats-preview" src="/assets/dany/pose_diosa.jpg" alt="Mejor toma de Dany" />
+            <div class="congrats-title">🔥 BOOK VIP COMPLETADO 🔥</div>
+            <div class="congrats-desc" id="congrats-text"></div>
+            <button id="finish-btn" onclick="finishGame()">ENTREGAR BOOK DE FOTOS</button>
+        </div>
+    </div>
+
+    <script>
+        let photosCaptured = 0;
+        let totalScore = 0;
+        const targetPhotos = 5;
+        const requiredScore = 200;
+
+        let sliderVal = 0;
+        let sliderDir = 2.35;
+        const pointerEl = document.getElementById("slider-pointer");
+        const reticleEl = document.getElementById("af-reticle");
+        const poseLabelEl = document.getElementById("model-pose-name");
+        const rimGlowEl = document.getElementById("rim-glow");
+        const specsEl = document.getElementById("camera-specs");
+
+        let activePoseIdx = 0;
+        let poseTimerId = null;
+        let bestShotSrc = "/assets/dany/pose_diosa.jpg";
+        let bestShotScore = -1;
+
+        const poses = [
+            {
+                name: "La Gran Diosa 💃",
+                imgId: "img-diosa",
+                src: "/assets/dany/pose_diosa.jpg",
+                transform: "scale(1.03) translateY(0px)",
+                pos: "center 16%",
+                specs: "f/1.4 · 1/250s · ISO 400",
+                glow: "radial-gradient(circle at 80% 20%, rgba(236,72,153,0.58), transparent 56%), radial-gradient(circle at 18% 78%, rgba(56,189,248,0.45), transparent 56%)"
+            },
+            {
+                name: "Noche VIP Neón ✨",
+                imgId: "img-neon",
+                src: "/assets/dany/pose_neon.jpg",
+                transform: "scale(1.06) translateX(-4px)",
+                pos: "center 14%",
+                specs: "f/1.2 · 1/320s · ISO 640",
+                glow: "radial-gradient(circle at 20% 22%, rgba(56,189,248,0.58), transparent 55%), radial-gradient(circle at 85% 75%, rgba(217,70,239,0.55), transparent 55%)"
+            },
+            {
+                name: "Besito de Estudio 💋",
+                imgId: "img-beso",
+                src: "/assets/dany/pose_beso.jpg",
+                transform: "scale(1.05) translateY(-3px)",
+                pos: "center 18%",
+                specs: "f/1.8 · 1/200s · ISO 320",
+                glow: "radial-gradient(circle at 78% 25%, rgba(244,63,94,0.6), transparent 55%), radial-gradient(circle at 25% 80%, rgba(251,191,36,0.38), transparent 55%)"
+            },
+            {
+                name: "Mirada Sobre el Hombro 🔥",
+                imgId: "img-estrella",
+                src: "/assets/dany/pose_estrella.jpg",
+                transform: "scale(1.04) translateX(4px)",
+                pos: "center 16%",
+                specs: "f/1.4 · 1/400s · ISO 500",
+                glow: "radial-gradient(circle at 82% 20%, rgba(251,191,36,0.48), transparent 54%), radial-gradient(circle at 15% 75%, rgba(168,85,247,0.55), transparent 58%)"
+            },
+            {
+                name: "Primer Plano VIP 👑",
+                imgId: "img-diosa",
+                src: "/assets/dany/pose_diosa.jpg",
+                transform: "scale(1.16) translateY(8px)",
+                pos: "center 12%",
+                specs: "85mm · f/1.2 · ISO 200",
+                glow: "radial-gradient(circle at 50% 15%, rgba(244,114,182,0.6), transparent 55%)"
+            },
+            {
+                name: "Portada de Revista 💎",
+                imgId: "img-estrella",
+                src: "/assets/dany/pose_estrella.jpg",
+                transform: "scale(1.14) translate(-4px, 6px)",
+                pos: "center 14%",
+                specs: "50mm · f/1.4 · ISO 250",
+                glow: "radial-gradient(circle at 20% 25%, rgba(236,72,153,0.55), transparent 55%), radial-gradient(circle at 80% 70%, rgba(56,189,248,0.5), transparent 55%)"
+            }
+        ];
+
+        const portraitEls = Array.from(document.querySelectorAll(".dany-portrait"));
+
+        function applyPose(idx) {
+            activePoseIdx = idx;
+            const pose = poses[idx];
+            poseLabelEl.textContent = pose.name;
+            specsEl.textContent = pose.specs;
+            rimGlowEl.style.background = pose.glow;
+
+            portraitEls.forEach((img) => {
+                if (img.id === pose.imgId) {
+                    img.style.objectPosition = pose.pos;
+                    img.classList.add("active");
+                    requestAnimationFrame(() => {
+                        img.style.transform = pose.transform;
+                    });
+                } else {
+                    img.classList.remove("active");
+                    img.style.transform = "scale(1.01)";
+                }
+            });
+        }
+
+        function scheduleNextPose() {
+            const duration = 1800 + Math.random() * 1400;
+            poseTimerId = setTimeout(() => {
+                let nextIdx = Math.floor(Math.random() * poses.length);
+                if (nextIdx === activePoseIdx) {
+                    nextIdx = (nextIdx + 1) % poses.length;
+                }
+                applyPose(nextIdx);
+                scheduleNextPose();
+            }, duration);
+        }
+
+        let lastFrameTime = performance.now();
+        function animateSlider(now = performance.now()) {
+            const dtFrames = Math.min(3, Math.max(0.25, (now - lastFrameTime) / 16.6667));
+            lastFrameTime = now;
+            sliderVal += sliderDir * dtFrames;
+            if (sliderVal >= 97) {
+                sliderVal = 97;
+                sliderDir = -Math.abs(sliderDir);
+            } else if (sliderVal <= 0) {
+                sliderVal = 0;
+                sliderDir = Math.abs(sliderDir);
+            }
+            pointerEl.style.left = sliderVal + "%";
+
+            if (sliderVal >= 38 && sliderVal <= 62) {
+                reticleEl.classList.add("locked");
+            } else {
+                reticleEl.classList.remove("locked");
+            }
+
+            requestAnimationFrame(animateSlider);
+        }
+
+        function triggerShot() {
+            if (photosCaptured >= targetPhotos) return;
+
+            const currentPose = poses[activePoseIdx];
+
+            // Camera flash effect
+            const flash = document.getElementById("flash-overlay");
+            flash.style.opacity = "0.95";
+            setTimeout(() => { flash.style.opacity = "0"; }, 85);
+
+            const pointerPos = sliderVal;
+            let focusQuality = 0;
+            let ratingStars = 2;
+            let shotScore = 25;
+            let ratingLabel = "MOVIDA 🫠";
+
+            if (pointerPos >= 38 && pointerPos <= 62) {
+                focusQuality = 2;
+                shotScore = 52;
+                ratingStars = 5;
+                ratingLabel = "¡FOTÓN DE PORTADA! 🔥📸";
+            } else if (pointerPos >= 26 && pointerPos <= 74) {
+                focusQuality = 1;
+                shotScore = 36;
+                ratingStars = 4;
+                ratingLabel = "BUEN ENFOQUE 😉";
+            } else {
+                focusQuality = 0;
+                shotScore = 18;
+                ratingStars = 2;
+                ratingLabel = "DESENFOCADA 🥴";
+            }
+
+            if (focusQuality >= 1 && Math.random() > 0.48) {
+                shotScore += 18;
+                ratingStars = 5;
+                ratingLabel += " · ¡VIRAL! 🚀";
+            }
+
+            totalScore += shotScore;
+            if (shotScore >= bestShotScore) {
+                bestShotScore = shotScore;
+                bestShotSrc = currentPose.src;
+            }
+
+            // Floating feedback toast inside viewfinder
+            const toast = document.createElement("div");
+            toast.className = "shot-toast";
+            toast.style.color = focusQuality === 2 ? "#fbbf24" : (focusQuality === 1 ? "#f9a8d4" : "#fda4af");
+            toast.innerHTML = `${ratingLabel}<br><span style="color:#fff">+${shotScore} Ptos</span>`;
+            document.getElementById("studio-frame").appendChild(toast);
+            setTimeout(() => toast.remove(), 1150);
+
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(45);
+            }
+
+            // Fill Polaroid Thumbnail with the exact captured photo!
+            const thumb = document.getElementById(`thumb-${photosCaptured}`);
+            if (thumb) {
+                thumb.innerHTML = "";
+                thumb.classList.add("filled");
+                const miniImg = document.createElement("img");
+                miniImg.src = currentPose.src;
+                miniImg.alt = currentPose.name;
+                thumb.appendChild(miniImg);
+
+                const starsDiv = document.createElement("div");
+                starsDiv.className = "thumb-stars";
+                starsDiv.textContent = "⭐".repeat(Math.round(ratingStars));
+                thumb.appendChild(starsDiv);
+            }
+
+            photosCaptured++;
+            document.getElementById("val-photos").textContent = `${photosCaptured}/${targetPhotos}`;
+            document.getElementById("val-score").textContent = `${totalScore} / ${requiredScore}`;
+
+            sliderDir = Math.sign(sliderDir) * Math.min(4.2, Math.abs(sliderDir) * 1.08);
+
+            if (photosCaptured >= targetPhotos) {
+                setTimeout(showResult, 1100);
+            } else {
+                // Immediately invite next pose after a brief beat so each shot feels dynamic
+                clearTimeout(poseTimerId);
+                poseTimerId = setTimeout(() => {
+                    applyPose((activePoseIdx + 1) % poses.length);
+                    scheduleNextPose();
+                }, 480);
+            }
+        }
+
+        document.getElementById("shoot-action-btn").addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            triggerShot();
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.code === "Space" || e.code === "Enter") {
+                if (photosCaptured < targetPhotos) {
+                    e.preventDefault();
+                    triggerShot();
+                }
+            }
+        });
+
+        function showResult() {
+            clearTimeout(poseTimerId);
+            const modal = document.getElementById("modal-congrats");
+            const finishBtn = document.getElementById("finish-btn");
+            const descEl = document.getElementById("congrats-text");
+            const previewEl = document.getElementById("congrats-img");
+            if (previewEl) previewEl.src = bestShotSrc;
+
+            modal.style.display = "flex";
+
+            if (totalScore >= requiredScore) {
+                descEl.innerHTML = `🏆 <strong>¡SESIÓN DE REVISTA COMPLETADA!</strong><br><br>Sumaste <strong>${totalScore} puntos</strong> de reputación VIP.<br><br>Dany se miró en el visor fascinada: "¡Rami, sos un fotógrafo top culiau! Con estas fotos reviento las redes de toda Carlos Paz."`;
+                finishBtn.textContent = "ENTREGAR BOOK VIP 🔥📸";
+            } else {
+                descEl.innerHTML = `📸 <strong>SESIÓN A LAS APURADAS</strong><br><br>Sumaste <strong>${totalScore} puntos</strong> de reputación.<br><br>Dany se ríe divertida: "Ay Rami, un par salieron moviditas del julepe, ¡pero igual con mi facha las salvamos culiau!"`;
+                finishBtn.textContent = "ENTREGAR BOOK DE TODAS FORMAS";
+            }
+        }
+
+        function finishGame() {
+            if (window.parent) {
+                window.parent.postMessage({ type: 'dany_photos_complete' }, '*');
+            }
+        }
+
+        applyPose(0);
+        scheduleNextPose();
+        animateSlider();
+    </script>
+</body>
+</html>

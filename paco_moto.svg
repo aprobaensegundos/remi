@@ -1,0 +1,46 @@
+<svg viewBox="0 0 16 16" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="image-rendering: pixelated;">
+  <!-- Rueda Trasera (Tire) con rim plateado de alto contraste -->
+  <rect x="1" y="12" width="3" height="3" fill="#111111" />
+  <rect x="2" y="13" width="1" height="1" fill="#e2e8f0" />
+  
+  <!-- Rueda Delantera con rim plateado -->
+  <rect x="12" y="12" width="3" height="3" fill="#111111" />
+  <rect x="13" y="13" width="1" height="1" fill="#e2e8f0" />
+
+  <!-- Escape Libre Cott (Silver high performance exhaust pipe) -->
+  <rect x="1" y="11" width="4" height="1" fill="#cbd5e1" />
+  <rect x="0" y="10" width="1" height="1" fill="#94a3b8" />
+
+  <!-- Chasis Rojo Brillante (110 Red Chassis) -->
+  <rect x="4" y="9" width="8" height="3" fill="#ef233c" />
+  <rect x="8" y="8" width="4" height="1" fill="#d90429" />
+  <rect x="11" y="7" width="1" height="4" fill="#ef233c" />
+  <rect x="12" y="7" width="1" height="1" fill="#ffea00" /> <!-- Headlight foco amarillo -->
+
+  <!-- Asiento de la Moto (Black Seat) -->
+  <rect x="4" y="8" width="4" height="1" fill="#111827" />
+
+  <!-- Horquilla de dirección (Silver Forks & Handlebar) -->
+  <rect x="11" y="6" width="1" height="5" fill="#94a3b8" />
+  <rect x="10" y="5" width="2" height="1" fill="#1e293b" />
+
+  <!-- Paco's Legs (Jeans Azul Eléctrico para que resalte sobre el asfalto oscuro) -->
+  <rect x="5" y="8" width="2" height="2" fill="#0077b6" />
+  <rect x="7" y="9" width="1" height="2" fill="#0096c7" />
+
+  <!-- Paco's Torso (Musculosa blanca impecable de barrio) -->
+  <rect x="4" y="5" width="3" height="3" fill="#ffffff" />
+  
+  <!-- Paco's Arms (Brazos musculosos bronceados) -->
+  <rect x="7" y="6" width="4" height="1" fill="#ffd3a3" />
+
+  <!-- Paco's Face (Cara de perfil) -->
+  <rect x="5" y="3" width="3" height="2" fill="#ffd3a3" />
+  
+  <!-- Gafas de sol negras (Cool sunglasses) -->
+  <rect x="7" y="3" width="2" height="1" fill="#111827" />
+
+  <!-- Gorra Visera Roja bien cordobesa para atrás (Backwards red trucker hat) -->
+  <rect x="4" y="1" width="4" height="2" fill="#d90429" />
+  <rect x="2" y="2" width="2" height="1" fill="#d90429" /> <!-- Visera larga apuntando atrás -->
+</svg>

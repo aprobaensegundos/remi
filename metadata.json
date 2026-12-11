@@ -1,0 +1,6 @@
+{
+  "name": "Carlos Paz RPG",
+  "description": "Un juego retro RPG ambientado en Villa Carlos Paz. Explora las calles de la costanera, conversa con personajes locales y resolve la misteriosa Leyenda del Cucú.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

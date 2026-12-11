@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Paco Fight</title>
+    <style>
+        body { margin: 0; background-color: #111827; color: white; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font-family: system-ui, sans-serif; align-items: center; justify-content: center; touch-action: manipulation; }
+        #game-container { position: relative; width: 100%; max-width: min(96vw, 420px); height: 100%; max-height: min(96dvh, 620px); background: #1f2937; overflow: hidden; border: 2px solid #f59e0b; box-sizing: border-box; border-radius: 10px; }
+        .bar-container { width: 100%; background: #374151; height: 20px; position: absolute; z-index: 10; border: 2px solid #000; box-sizing: border-box;}
+        #paco-hp { width: 100%; background: #ef4444; height: 100%; transition: width 0.2s;}
+        #rami-hp { width: 100%; background: #10b981; height: 100%; transition: width 0.2s;}
+        
+        #paco-box { position: absolute; top: 0; left: 0; width: 100%; }
+        #rami-box { position: absolute; bottom: 0; left: 0; width: 100%; }
+
+        .fighter { width: 136px; height: 140px; position: absolute; transform: translateX(-50%); transition: all 0.18s; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; }
+        
+        #paco { top: 86px; left: 50%; background-color: #f59e0b; border-radius: 12px; border: 4px solid #b45309; text-align: center; font-weight: 900; color: #0f172a; font-size: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+        #rami { bottom: 130px; left: 50%; background-color: #3b82f6; border-radius: 12px; border: 4px solid #1d4ed8; text-align: center; font-weight: 900; color: white; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+
+        .attack-indicator { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 900; color: #ef4444; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 8px; opacity: 0; transition: opacity 0.12s; white-space: nowrap; z-index: 15; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+
+        #controls { position: absolute; bottom: 10px; left: 0; width: 100%; padding: 0 10px; box-sizing: border-box; display: flex; justify-content: center; gap: 8px; }
+        .btn { flex: 1; min-height: 52px; padding: 12px 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; user-select: none; touch-action: manipulation; box-shadow: 0 4px #000; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 0px #000; }
+        #dodge-left { background: #6b7280; color: white; }
+        #dodge-right { background: #6b7280; color: white; }
+        #punch { background: #ef4444; color: white; }
+
+        .windup { border-color: #ef4444 !important; background-color: #fca5a5 !important; }
+        .attacking { transform: translate(-50%, 50px) scale(1.1) !important; border-color: #dc2626 !important; background-color: #ef4444 !important; z-index: 5;}
+        #paco.enraged { background-color: #dc2626; border-color: #fde047; color: #fff; box-shadow: 0 0 24px rgba(239, 68, 68, 0.85); transform: translateX(-50%) scale(1.2); }
+        #paco.enraged.attacking { transform: translate(-50%, 50px) scale(1.32) !important; }
+
+        .spark-proj { position: absolute; width: 26px; height: 26px; font-size: 22px; line-height: 26px; text-align: center; transform: translateX(-50%); z-index: 8; pointer-events: none; filter: drop-shadow(0 0 6px #f97316); }
+        
+        .dodging-left { left: 20% !important; background-color: #60a5fa !important; }
+        .dodging-right { left: 80% !important; background-color: #60a5fa !important; }
+
+        .hit { filter: blur(4px) brightness(200%); }
+
+        #win-screen, #lose-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; flex-direction: column; font-size: 30px; font-weight: bold; display: none; z-index: 20; text-align: center; padding: 20px; box-sizing: border-box;}
+        #win-screen { color: #10b981; }
+        #lose-screen { color: #ef4444; }
+
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="paco-box">
+            <div class="bar-container" style="top: 0;"><div id="paco-hp"></div><div style="position: absolute; top: 0px; left: 5px; font-size: 14px; font-weight: bold; color:white;">PACO BICHORDO</div></div>
+        </div>
+        
+        <div class="attack-indicator" id="warning">¡CUIDADO!</div>
+
+        <div id="paco" class="fighter">PACO</div>
+        <div id="rami" class="fighter">RAMI</div>
+
+        <div id="rami-box">
+            <div class="bar-container" style="bottom: 90px;"><div id="rami-hp"></div><div style="position: absolute; top: 0px; left: 5px; font-size: 14px; font-weight: bold; color:white;">RAMIRO</div></div>
+        </div>
+
+        <div id="controls">
+            <button class="btn" id="dodge-left">⬅️ ESQUIVE</button>
+            <button class="btn" id="punch">👊 PIÑA</button>
+            <button class="btn" id="dodge-right">ESQUIVE ➡️</button>
+        </div>
+
+        <div id="win-screen">
+            ¡LE GANASTE A PACO!
+            <div style="font-size: 16px; color: white; margin-top: 10px;">¡Lo dejaste domato!</div>
+        </div>
+        <div id="lose-screen">
+            ¡TE REVENTÓ LA VISERA!
+            <div style="font-size: 16px; color: white; margin-top: 10px;">Ramiro quedó KO...</div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const isRematch = Number(urlParams.get("round") || "1") >= 2;
+        const maxPacoHp = isRematch ? 185 : 100;
+        let pacoHp = maxPacoHp;
+        let ramiHp = 100;
+
+        const pacoEl = document.getElementById('paco');
+        const ramiEl = document.getElementById('rami');
+        const warning = document.getElementById('warning');
+
+        let pacoState = "idle";
+        let ramiState = "idle";
+        let targetSide = "center";
+        let gameEnded = false;
+        let isEnraged = false;
+        let turboMode = false;
+        let armorMode = false;
+        let routineTimers = [];
+        let rageInterval = null;
+        let modeInterval = null;
+
+        if (isRematch) {
+            pacoEl.innerText = "⚡ PACO II";
+            document.querySelector("#paco-box .bar-container div:last-child").textContent = "PACO TURBO REVANCHA";
+            warning.innerText = "⚡ ¡REVANCHA TURBO! VELOCIDAD CAMBIANTE Y PODERES";
+            warning.style.color = "#38bdf8";
+            warning.style.opacity = 1;
+            setTimeout(() => { if (!gameEnded) warning.style.opacity = 0; }, 1400);
+            modeInterval = setInterval(() => {
+                if (gameEnded) return;
+                const r = Math.random();
+                if (r < 0.45) {
+                    turboMode = true; armorMode = false;
+                    pacoEl.style.borderColor = "#38bdf8";
+                    pacoEl.innerText = "⚡ TURBO";
+                } else if (r < 0.78) {
+                    turboMode = false; armorMode = true;
+                    pacoEl.style.borderColor = "#facc15";
+                    pacoEl.innerText = "🛡️ CORAZA";
+                } else {
+                    turboMode = false; armorMode = false;
+                    pacoEl.style.borderColor = "#f97316";
+                    pacoEl.innerText = isEnraged ? "💢 PACO" : "🔥 PACO II";
+                }
+            }, 3200);
+        }
+
+        function trackTimeout(fn, ms) {
+            const id = setTimeout(fn, ms);
+            routineTimers.push(id);
+            return id;
+        }
+
+        function updateBars() {
+            document.getElementById('paco-hp').style.width = Math.max(0, (pacoHp / maxPacoHp) * 100) + "%";
+            document.getElementById('rami-hp').style.width = Math.max(0, ramiHp) + "%";
+        }
+
+        function spawnRandomProjectile() {
+            if (gameEnded || pacoHp <= 0 || ramiHp <= 0) return;
+            const lanes = ["left", "center", "right"];
+            const count = isRematch && (isEnraged || turboMode) ? 2 : 1;
+            const chosen = [];
+            for (let i = 0; i < count; i++) {
+                const avail = lanes.filter(l => !chosen.includes(l));
+                chosen.push(avail[Math.floor(Math.random() * avail.length)]);
+            }
+
+            chosen.forEach((lane) => {
+                const leftPct = lane === "left" ? 20 : lane === "right" ? 80 : 50;
+                const el = document.createElement("div");
+                el.className = "spark-proj";
+                el.textContent = turboMode ? "⚡" : (Math.random() > 0.5 ? "🔩" : "🔥");
+                el.style.left = leftPct + "%";
+                el.style.top = "180px";
+                document.getElementById("game-container").appendChild(el);
+
+                let y = 180;
+                const stepSpeed = turboMode ? 15 : (isRematch ? 13 : 11);
+                const step = setInterval(() => {
+                    if (gameEnded) {
+                        clearInterval(step);
+                        el.remove();
+                        return;
+                    }
+                    y += stepSpeed;
+                    el.style.top = y + "px";
+                    if (y >= 340) {
+                        clearInterval(step);
+                        el.remove();
+                        const ramiLane = ramiState === "dodging_left" ? "left" : ramiState === "dodging_right" ? "right" : "center";
+                        if (ramiLane === lane) {
+                            ramiHp -= isRematch ? 15 : 12;
+                            updateBars();
+                            ramiEl.classList.add("hit");
+                            setTimeout(() => ramiEl.classList.remove("hit"), 250);
+                            flashScreen("#f97316");
+                            if (ramiHp <= 0) endGame(false);
+                        }
+                    }
+                }, 30);
+            });
+        }
+
+        function enterEnrageMode() {
+            if (isEnraged) return;
+            isEnraged = true;
+            pacoEl.classList.add("enraged");
+            pacoEl.innerText = isRematch ? "⚡ OVERDRIVE" : "💢 PACO";
+            warning.innerText = isRematch ? "⚡ ¡OVERDRIVE! ¡AMAGUES Y RAYOS DOBLES!" : "¡PACO ENFURECIÓ! ¡CRECIÓ Y TIRA AL AZAR!";
+            warning.style.color = "#fb923c";
+            warning.style.opacity = 1;
+            flashScreen("#f97316");
+            rageInterval = setInterval(spawnRandomProjectile, isRematch ? 780 : 950);
+        }
+
+        // Logic loop for Paco's attacks
+        function startPacoRoutine() {
+            if (gameEnded || pacoHp <= 0 || ramiHp <= 0) return;
+
+            const baseWait = turboMode ? 340 : (armorMode ? 950 : (isEnraged ? 450 : (isRematch ? 700 : 1000)));
+            const timeToWait = baseWait + Math.random() * (turboMode ? 300 : 600);
+            const reactMs = turboMode ? 430 : (isEnraged ? 540 : (isRematch ? 640 : 800));
+            
+            trackTimeout(() => {
+                if (gameEnded || pacoHp <= 0 || ramiHp <= 0) return;
+                
+                // Windup
+                pacoState = "windup";
+                pacoEl.classList.add("windup");
+                warning.style.opacity = 1;
+                
+                // Decide side to attack (Rematch can do a last-moment feint!)
+                const r = Math.random();
+                if (r < 0.33) { targetSide = "left"; warning.innerText = "¡VIENE POR IZQ!"; warning.style.color = "#fbbf24"; }
+                else if (r < 0.66) { targetSide = "right"; warning.innerText = "¡VIENE POR DER!"; warning.style.color = "#fbbf24"; }
+                else { targetSide = "center"; warning.innerText = "¡GANCHO AL MEDIO!"; warning.style.color = "#ef4444"; }
+
+                if (isRematch && Math.random() < 0.28) {
+                    trackTimeout(() => {
+                        if (gameEnded || pacoState !== "windup") return;
+                        targetSide = targetSide === "left" ? "right" : (targetSide === "right" ? "left" : "center");
+                        warning.innerText = targetSide === "left" ? "⚡ ¡AMAGUE → IZQ!" : (targetSide === "right" ? "⚡ ¡AMAGUE → DER!" : "⚡ ¡AMAGUE → MEDIO!");
+                        warning.style.color = "#38bdf8";
+                    }, Math.floor(reactMs * 0.45));
+                }
+
+                trackTimeout(() => {
+                    if (gameEnded || pacoHp <= 0 || ramiHp <= 0) return;
+
+                    // Attack
+                    pacoState = "attacking";
+                    pacoEl.classList.remove("windup");
+                    pacoEl.classList.add("attacking");
+                    warning.style.opacity = 0;
+
+                    // Check hit
+                    checkHit();
+
+                    trackTimeout(() => {
+                        if (gameEnded) return;
+                        pacoState = "idle";
+                        pacoEl.classList.remove("attacking");
+                        
+                        startPacoRoutine(); // Loop
+                    }, turboMode ? 300 : 420);
+
+                }, reactMs);
+
+            }, timeToWait);
+        }
+
+        function checkHit() {
+            if (gameEnded) return;
+            let hit = false;
+            if (targetSide === "left" && ramiState !== "dodging_right") hit = true;
+            if (targetSide === "right" && ramiState !== "dodging_left") hit = true;
+            if (targetSide === "center" && ramiState === "idle") hit = true;
+
+            if (hit) {
+                ramiHp -= isRematch ? 24 : 20;
+                updateBars();
+                ramiEl.classList.add("hit");
+                setTimeout(() => ramiEl.classList.remove("hit"), 300);
+                flashScreen("#ef4444");
+
+                if (ramiHp <= 0) endGame(false);
+            }
+        }
+
+        function flashScreen(color) {
+            const f = document.createElement("div");
+            f.style.position = "absolute"; f.style.top = 0; f.style.left = 0; f.style.width = "100%"; f.style.height = "100%";
+            f.style.backgroundColor = color; f.style.opacity = 0.5; f.style.zIndex = 100; f.style.pointerEvents = "none";
+            f.style.transition = "opacity 0.2s";
+            document.getElementById('game-container').appendChild(f);
+            setTimeout(() => { f.style.opacity = 0; setTimeout(() => f.remove(), 200); }, 50);
+        }
+
+        document.getElementById('dodge-left').addEventListener('pointerdown', (e) => { e.preventDefault(); dodge('left'); });
+        document.getElementById('dodge-right').addEventListener('pointerdown', (e) => { e.preventDefault(); dodge('right'); });
+        document.getElementById('punch').addEventListener('pointerdown', (e) => { e.preventDefault(); punch(); });
+
+        function dodge(side) {
+            if (gameEnded || ramiState !== "idle") return;
+            ramiState = (side === 'left') ? "dodging_left" : "dodging_right";
+            ramiEl.classList.add(ramiState);
+
+            setTimeout(() => {
+                ramiEl.classList.remove(ramiState);
+                ramiState = "idle";
+            }, 600);
+        }
+
+        function punch() {
+            if (gameEnded || ramiState !== "idle") return;
+            const dmg = armorMode ? 7 : 15;
+            pacoHp -= dmg;
+            updateBars();
+            pacoEl.classList.add("hit");
+            setTimeout(() => pacoEl.classList.remove("hit"), 150);
+
+            if (pacoHp > 0 && pacoHp <= maxPacoHp * 0.45 && !isEnraged) {
+                enterEnrageMode();
+            }
+            
+            if (pacoHp <= 0) {
+                if (modeInterval) clearInterval(modeInterval);
+                pacoEl.classList.remove("attacking", "windup");
+                pacoState = "idle";
+                endGame(true);
+            }
+        }
+
+        function endGame(win) {
+            if (gameEnded) return;
+            gameEnded = true;
+            if (rageInterval) clearInterval(rageInterval);
+            routineTimers.forEach(t => clearTimeout(t));
+            routineTimers = [];
+            pacoHp = win ? 0 : pacoHp;
+            ramiHp = win ? ramiHp : 0;
+            updateBars();
+
+            if (win) {
+                document.getElementById('win-screen').style.display = "flex";
+                setTimeout(() => {
+                    window.parent.postMessage({ type: "paco_win" }, "*");
+                }, 2000);
+            } else {
+                document.getElementById('lose-screen').style.display = "flex";
+                setTimeout(() => {
+                    window.parent.postMessage({ type: "paco_loss" }, "*");
+                }, 2000);
+            }
+        }
+
+        trackTimeout(startPacoRoutine, 1000);
+
+    </script>
+</body>
+</html>

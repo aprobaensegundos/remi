@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PID Flight Stabilizer</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-panel: #131a26;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --neon-cyan: #06b6d4;
+            --neon-green: #10b981;
+            --neon-amber: #f59e0b;
+            --neon-red: #ef4444;
+            --border-panel: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: Consolas, Monaco, "Courier New", monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100dvh;
+            padding: 10px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        header {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.4);
+            margin-bottom: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Pantalla de juego (Canvas) */
+        canvas {
+            background-color: #070a12;
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 500 / 230;
+            display: block;
+        }
+
+        /* Información del Nivel */
+        .level-info {
+            background-color: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--neon-cyan);
+            padding: 8px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .level-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        /* Progreso de estabilidad */
+        .stability-bar-container {
+            background: #1e293b;
+            border-radius: 4px;
+            height: 14px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stability-bar {
+            background-color: var(--neon-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .stability-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 0;
+            left: 0;
+            font-size: 0.7rem;
+            font-weight: bold;
+            line-height: 14px;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        /* Panel de Controles PID */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-group {
+            display: grid;
+            grid-template-columns: 35px 1fr 50px;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.01);
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .slider-group.locked {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .slider-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .label-p { color: var(--neon-cyan); }
+        .label-i { color: var(--neon-amber); }
+        .label-d { color: var(--neon-red); }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            background: #1e293b;
+            outline: none;
+            touch-action: pan-x;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(0,0,0,0.6);
+            border: 2px solid #06b6d4;
+        }
+
+        .value-display {
+            font-size: 0.8rem;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        /* Botones */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button {
+            background-color: #1e293b;
+            border: 1px solid var(--border-panel);
+            color: var(--text-main);
+            min-height: 44px;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--neon-cyan);
+            color: #000;
+            border: none;
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        /* Pantallas de Fin de Nivel / Victoria */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: rgba(11, 15, 25, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .overlay.hidden {
+            display: none !important;
+        }
+
+        .modal {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .modal h2 {
+            color: var(--neon-green);
+            margin-bottom: 10px;
+            font-size: 1.25rem;
+        }
+
+        .modal p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PID FLIGHT STABILIZER</h1>
+        <div class="subtitle">Sintoniza el bucle de control de actitud</div>
+    </header>
+
+    <div class="game-container">
+        <!-- Nivel e instrucciones -->
+        <div class="level-info">
+            <div class="level-header">
+                <span id="level-title" style="color: var(--neon-cyan);">NIVEL 1: Control Proporcional</span>
+                <span id="level-status" style="color: var(--neon-amber);">PROCESANDO</span>
+            </div>
+            <div id="level-desc" class="level-desc">
+                Carga de gravedad baja. Solo dispones de ganancia Proporcional (Kp). Reduce el error del dron respecto a la consigna.
+            </div>
+        </div>
+
+        <!-- Barra de Estabilidad -->
+        <div class="stability-bar-container">
+            <div id="stability-bar" class="stability-bar"></div>
+            <div id="stability-text" class="stability-text">ESTABILIDAD DEL SISTEMA: 0%</div>
+        </div>
+
+        <!-- Canvas del Simulador -->
+        <canvas id="simCanvas" width="500" height="230"></canvas>
+
+        <!-- Controles PID (Sliders) -->
+        <div class="controls-panel">
+            <div class="slider-group" id="group-kp">
+                <span class="slider-label label-p">Kp</span>
+                <input type="range" id="slider-kp" min="0" max="15" step="0.1" value="0">
+                <span class="value-display" id="val-kp">0.0</span>
+            </div>
+            <div class="slider-group locked" id="group-ki">
+                <span class="slider-label label-i">Ki [🔒]</span>
+                <input type="range" id="slider-ki" min="0" max="6" step="0.05" value="0" disabled>
+                <span class="value-display" id="val-ki">0.00</span>
+            </div>
+            <div class="slider-group locked" id="group-kd">
+                <span class="slider-label label-d">Kd [🔒]</span>
+                <input type="range" id="slider-kd" min="0" max="4" step="0.05" value="0" disabled>
+                <span class="value-display" id="val-kd">0.00</span>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="btn-group">
+            <button id="btn-reset">Resetear</button>
+            <button id="btn-disturb" class="btn-danger">Perturbar Fuerza</button>
+        </div>
+    </div>
+
+    <!-- Modales para transiciones de nivel -->
+    <div id="modal-overlay" class="overlay hidden">
+        <div class="modal">
+            <h2 id="modal-title">NIVEL COMPLETADO</h2>
+            <p id="modal-text">Felicidades, lograste estabilizar el sistema.</p>
+            <button id="modal-btn" class="btn-primary" style="width: 100%;">CONTINUAR</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de niveles
+        const LEVELS = [
+            {
+                title: "Nivel 1: Control Proporcional",
+                desc: "Objetivo: Mantén el dron cerca de la referencia (tolerancia amplia). El control P reacciona proporcionalmente al error, pero produce oscilaciones o error de estado estacionario.",
+                mass: 1.0,
+                gravity: 60,
+                wind: 0,
+                tolerance: 15,
+                stableTimeRequired: 3.0,
+                unlockedSliders: ['kp']
+            },
+            {
+                title: "Nivel 2: Error de Estado Estacionario",
+                desc: "Se ha incrementado la gravedad. El control puramente Proporcional no puede eliminar el offset residual debido a la carga constante. ¡Se desbloquea el control Integral (Ki)!",
+                mass: 1.0,
+                gravity: 150,
+                wind: 0,
+                tolerance: 4,
+                stableTimeRequired: 3.0,
+                unlockedSliders: ['kp', 'ki']
+            },
+            {
+                title: "Nivel 3: Alta Inercia (Dampening)",
+                desc: "La masa del dron se duplica. El sistema es altamente reactivo y oscilará salvajemente a menos que uses el control Derivativo (Kd) para anticipar y amortiguar los cambios.",
+                mass: 2.3,
+                gravity: 100,
+                wind: 0,
+                tolerance: 4,
+                stableTimeRequired: 3.0,
+                unlockedSliders: ['kp', 'ki', 'kd']
+            },
+            {
+                title: "Nivel 4: Perturbación Dinámica",
+                desc: "Examen final. Vientos cruzados aleatorios simulan turbulencia continua de alta frecuencia. Diseña un lazo PID robusto para resistir las ráfagas.",
+                mass: 1.2,
+                gravity: 100,
+                wind: 'dynamic',
+                tolerance: 5,
+                stableTimeRequired: 4.0,
+                unlockedSliders: ['kp', 'ki', 'kd']
+            }
+        ];
+
+        let currentLevelIndex = 0;
+
+        // Elementos del DOM
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const sliderKp = document.getElementById('slider-kp');
+        const sliderKi = document.getElementById('slider-ki');
+        const sliderKd = document.getElementById('slider-kd');
+        const valKp = document.getElementById('val-kp');
+        const valKi = document.getElementById('val-ki');
+        const valKd = document.getElementById('val-kd');
+        const btnReset = document.getElementById('btn-reset');
+        const btnDisturb = document.getElementById('btn-disturb');
+        const stabilityBar = document.getElementById('stability-bar');
+        const stabilityText = document.getElementById('stability-text');
+        const levelTitleText = document.getElementById('level-title');
+        const levelDescText = document.getElementById('level-desc');
+        const levelStatusText = document.getElementById('level-status');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+        const modalBtn = document.getElementById('modal-btn');
+
+        // Estado físico y del PID (Coordenadas cartesianas: y=0 abajo, y=height arriba)
+        let y = 30;              // Altura inicial
+        let vy = 0;             // Velocidad vertical
+        let targetY = 140;      // Consigna / Setpoint
+        let errorIntegral = 0;
+        let prevError = 0;
+
+        // Parámetros de Simulación actualizables por nivel
+        let mass = 1.0;
+        let gravity = 100;
+        let disturbanceForce = 0;
+        let disturbanceTimer = 0;
+        let timeInStableZone = 0;
+        let trackingHistory = []; // Para el osciloscopio
+        const maxHistoryLength = 160;
+
+        // Temporizador global para simular vientos dinámicos
+        let simTime = 0;
+
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            const level = LEVELS[currentLevelIndex];
+            
+            // UI de textos
+            levelTitleText.textContent = level.title;
+            levelDescText.textContent = level.desc;
+            levelStatusText.textContent = "PROCESANDO";
+            levelStatusText.style.color = "var(--neon-amber)";
+
+            // Física del nivel
+            mass = level.mass;
+            gravity = level.gravity;
+            y = 30;
+            vy = 0;
+            errorIntegral = 0;
+            prevError = targetY - y;
+            timeInStableZone = 0;
+            trackingHistory = [];
+
+            // Resetear sliders a cero
+            sliderKp.value = 0;
+            sliderKi.value = 0;
+            sliderKd.value = 0;
+            updateSliderLabels();
+
+            // Bloquear / Desbloquear según nivel
+            configureSliders(level.unlockedSliders);
+        }
+
+        function configureSliders(unlockedList) {
+            const groups = {
+                kp: { el: document.getElementById('group-kp'), slider: sliderKp, label: 'Kp' },
+                ki: { el: document.getElementById('group-ki'), slider: sliderKi, label: 'Ki' },
+                kd: { el: document.getElementById('group-kd'), slider: sliderKd, label: 'Kd' }
+            };
+
+            for (const key in groups) {
+                if (unlockedList.includes(key)) {
+                    groups[key].el.classList.remove('locked');
+                    groups[key].slider.removeAttribute('disabled');
+                    groups[key].el.querySelector('.slider-label').textContent = key.toUpperCase();
+                } else {
+                    groups[key].el.classList.add('locked');
+                    groups[key].slider.setAttribute('disabled', 'true');
+                    groups[key].el.querySelector('.slider-label').textContent = key.toUpperCase() + " [🔒]";
+                }
+            }
+        }
+
+        function updateSliderLabels() {
+            valKp.textContent = parseFloat(sliderKp.value).toFixed(1);
+            valKi.textContent = parseFloat(sliderKi.value).toFixed(2);
+            valKd.textContent = parseFloat(sliderKd.value).toFixed(2);
+        }
+
+        // Event Listeners de Sliders
+        [sliderKp, sliderKi, sliderKd].forEach(slider => {
+            slider.addEventListener('input', updateSliderLabels);
+        });
+
+        // Trigger de perturbación externa (viento repentino hacia abajo)
+        btnDisturb.addEventListener('click', () => {
+            disturbanceForce = -400;
+            disturbanceTimer = 15; // Duración en ciclos de simulación
+        });
+
+        btnReset.addEventListener('click', () => {
+            loadLevel(currentLevelIndex);
+        });
+
+        // Loop de Física y Renderizado (60 FPS aproximados)
+        const dt = 1/60; 
+
+        function update() {
+            const level = LEVELS[currentLevelIndex];
+            const kp = parseFloat(sliderKp.value);
+            const ki = parseFloat(sliderKi.value);
+            const kd = parseFloat(sliderKd.value);
+
+            simTime += dt;
+
+            // 1. Calcular error actual (Setpoint - Proceso)
+            const error = targetY - y;
+
+            // 2. Término Integral (con clamping anti-windup para evitar saturación desmedida)
+            errorIntegral += error * dt;
+            const maxIntegralClamp = 120;
+            if (errorIntegral > maxIntegralClamp) errorIntegral = maxIntegralClamp;
+            if (errorIntegral < -maxIntegralClamp) errorIntegral = -maxIntegralClamp;
+
+            // 3. Término Derivativo
+            const errorDerivative = (error - prevError) / dt;
+            prevError = error;
+
+            // 4. Algoritmo de control PID -> Señal de Salida (Empuje / Thrust)
+            let thrust = (kp * error) + (ki * errorIntegral) + (kd * errorDerivative);
+            
+            // El motor del dron solo puede empujar hacia arriba, limitación física de saturación
+            const maxThrust = 450;
+            if (thrust < 0) thrust = 0;
+            if (thrust > maxThrust) thrust = maxThrust;
+
+            // 5. Aplicar fuerzas externas
+            let currentExternalDisturbance = 0;
+            if (disturbanceTimer > 0) {
+                currentExternalDisturbance = disturbanceForce;
+                disturbanceTimer--;
+            } else if (level.wind === 'dynamic') {
+                // Generar ráfagas senoidales aleatorias
+                currentExternalDisturbance = Math.sin(simTime * 3.0) * 45 + Math.cos(simTime * 8.0) * 15;
+            }
+
+            // Segunda Ley de Newton: F = m*a -> a = F/m
+            // Fuerzas que actúan: Thrust (positivo, arriba) - Gravedad (negativo, abajo) + Perturbaciones
+            const netForce = thrust - (gravity * mass) + currentExternalDisturbance;
+            const acceleration = netForce / mass;
+
+            // Actualizar Velocidad y Posición (Integración de Euler)
+            vy += acceleration * dt;
+            
+            // Fricción del aire / amortiguamiento natural leve
+            vy *= 0.985;
+            y += vy * dt;
+
+            // Límites físicos (suelo y techo del Canvas)
+            if (y < 15) {
+                y = 15;
+                vy = 0;
+            }
+            if (y > canvas.height - 15) {
+                y = canvas.height - 15;
+                vy = 0;
+            }
+
+            // Historial para osciloscopio
+            trackingHistory.push({ y: y, target: targetY });
+            if (trackingHistory.length > maxHistoryLength) {
+                trackingHistory.shift();
+            }
+
+            // 6. Evaluación de Estabilidad para pasar el nivel
+            const errorAbs = Math.abs(error);
+            const isStableNow = errorAbs <= level.tolerance;
+
+            if (isStableNow && kp > 0) {
+                timeInStableZone += dt;
+            } else {
+                timeInStableZone = Math.max(0, timeInStableZone - dt * 1.5); // decae rápido si se desestabiliza
+            }
+
+            const stabilityPercentage = Math.min(100, (timeInStableZone / level.stableTimeRequired) * 100);
+            stabilityBar.style.width = `${stabilityPercentage}%`;
+            stabilityText.textContent = `ESTABILIDAD EN RANGO: ${Math.floor(stabilityPercentage)}%`;
+
+            if (stabilityPercentage >= 100) {
+                handleLevelComplete();
+                return; // Pausar ciclo hasta cambio de nivel
+            }
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // División de zonas del Canvas: Vuelo a la izquierda, Osciloscopio a la derecha
+            const splitX = 140;
+
+            // --- ZONA OSCILOSCOPIO ---
+            // Rejilla de fondo
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1;
+            for (let i = splitX; i < canvas.width; i += 25) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 25) {
+                ctx.beginPath();
+                ctx.moveTo(splitX, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+
+            // Línea divisoria de zonas
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(splitX, 0);
+            ctx.lineTo(splitX, canvas.height);
+            ctx.stroke();
+
+            // Dibujar trazados en el osciloscopio
+            if (trackingHistory.length > 1) {
+                const stepX = (canvas.width - splitX) / maxHistoryLength;
+
+                // Trazar Consigna / Setpoint (Línea punteada Cyan)
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                for (let i = 0; i < trackingHistory.length; i++) {
+                    const plotX = splitX + i * stepX;
+                    const plotY = canvas.height - trackingHistory[i].target;
+                    if (i === 0) ctx.moveTo(plotX, plotY);
+                    else ctx.lineTo(plotX, plotY);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Trazar Altura del Dron (Línea sólida Verde/Ambar según estabilidad)
+                const level = LEVELS[currentLevelIndex];
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < trackingHistory.length; i++) {
+                    const plotX = splitX + i * stepX;
+                    const plotY = canvas.height - trackingHistory[i].y;
+                    if (i === 0) ctx.moveTo(plotX, plotY);
+                    else ctx.lineTo(plotX, plotY);
+                }
+                ctx.stroke();
+            }
+
+            // --- ZONA DE VUELO ---
+            // Línea de Consigna (Setpoint)
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(10, canvas.height - targetY);
+            ctx.lineTo(splitX - 10, canvas.height - targetY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Etiqueta de consigna
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = '9px monospace';
+            ctx.fillText("SP", 10, canvas.height - targetY - 4);
+
+            // Representación del Dron
+            const droneX = 70;
+            const droneY = canvas.height - y;
+
+            // Indicador de empuje (llamas o chorro de gas)
+            const kp = parseFloat(sliderKp.value);
+            const ki = parseFloat(sliderKi.value);
+            const kd = parseFloat(sliderKd.value);
+            const currentError = targetY - y;
+            let currentThrustSig = (kp * currentError) + (ki * errorIntegral) + (kd * (currentError - prevError)/dt);
+            
+            if (currentThrustSig > 10) {
+                let flameSize = Math.min(30, currentThrustSig * 0.08);
+                let grad = ctx.createLinearGradient(droneX, droneY + 5, droneX, droneY + 5 + flameSize);
+                grad.addColorStop(0, 'rgba(245, 158, 11, 0.8)');
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(droneX - 12, droneY + 4);
+                ctx.lineTo(droneX + 12, droneY + 4);
+                ctx.lineTo(droneX, droneY + 4 + flameSize);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Cuerpo del dron (Chasis y rotores)
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(droneX - 20, droneY); // Barra horizontal principal
+            ctx.lineTo(droneX + 20, droneY);
+            ctx.stroke();
+
+            // Soportes de rotores verticales
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(droneX - 18, droneY);
+            ctx.lineTo(droneX - 18, droneY - 6);
+            ctx.moveTo(droneX + 18, droneY);
+            ctx.lineTo(droneX + 18, droneY - 6);
+            ctx.stroke();
+
+            // Hélices / Rotores
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            let bladeOsc = Math.sin(simTime * 50) * 10; // Efecto de rotación rápida
+            ctx.beginPath();
+            ctx.moveTo(droneX - 28 - bladeOsc/2, droneY - 6);
+            ctx.lineTo(droneX - 8 + bladeOsc/2, droneY - 6);
+            ctx.moveTo(droneX + 8 - bladeOsc/2, droneY - 6);
+            ctx.lineTo(droneX + 28 + bladeOsc/2, droneY - 6);
+            ctx.stroke();
+
+            // Núcleo central del dron (LED de estado en cabina)
+            const level = LEVELS[currentLevelIndex];
+            if (Math.abs(currentError) <= level.tolerance) {
+                ctx.fillStyle = '#10b981';
+            } else {
+                ctx.fillStyle = '#f59e0b';
+            }
+            ctx.beginPath();
+            ctx.arc(droneX, droneY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Alerta de perturbación visual activa
+            if (disturbanceTimer > 0) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+                ctx.fillRect(0, 0, splitX, canvas.height);
+                ctx.fillStyle = '#ef4444';
+                ctx.font = '10px monospace';
+                ctx.fillText("⚠️ RAFAGA DE VIENTO", 15, 20);
+            }
+        }
+
+        function handleLevelComplete() {
+            // Detener bucle temporalmente
+            levelStatusText.textContent = "ESTABLECIDO";
+            levelStatusText.style.color = "var(--neon-green)";
+
+            if (currentLevelIndex < LEVELS.length - 1) {
+                modalTitle.textContent = "¡NIVEL COMPLETADO!";
+                modalText.textContent = `Has sintonizado el lazo de control exitosamente para este escenario. Los parámetros físicos se volverán más desafiantes en la siguiente etapa.`;
+                modalBtn.textContent = "SIGUIENTE NIVEL";
+                modalBtn.onclick = () => {
+                    modalOverlay.classList.add('hidden');
+                    loadLevel(currentLevelIndex + 1);
+                    requestAnimationFrame(update);
+                };
+            } else {
+                modalTitle.textContent = "SISTEMA HOMOLOGADO";
+                modalText.textContent = "¡Felicitaciones! Has completado el entrenamiento de lazo cerrado. Has demostrado dominio en el ajuste manual de parámetros P, I y D para el rechazo de perturbaciones mecánicas.";
+                
+                if (window.parent && window.parent !== window) {
+                    modalBtn.textContent = "OBTENER PREMIO 🎁";
+                    modalBtn.onclick = () => {
+                        try {
+                            if (window.parent.BossSystem && typeof window.parent.BossSystem.win === "function") {
+                                window.parent.BossSystem.win();
+                            } else {
+                                window.parent.postMessage({ type: 'pid_win' }, '*');
+                            }
+                        } catch (e) {
+                            window.parent.postMessage({ type: 'pid_win' }, '*');
+                        }
+                    };
+                } else {
+                    modalBtn.textContent = "REINICIAR ENTRENAMIENTO";
+                    modalBtn.onclick = () => {
+                        modalOverlay.classList.add('hidden');
+                        loadLevel(0);
+                        requestAnimationFrame(update);
+                    };
+                }
+            }
+            modalOverlay.classList.remove('hidden');
+        }
+
+        // Inicializar el sistema
+        loadLevel(0);
+        requestAnimationFrame(update);
+    </script>
+</body>
+</html>

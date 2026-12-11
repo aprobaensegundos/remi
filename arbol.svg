@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+  <!-- Trunk -->
+  <rect x="7" y="11" width="2" height="5" fill="#5c4033" />
+  <rect x="8" y="13" width="1" height="2" fill="#3d2b1f" /> <!-- Shadow inside trunk -->
+  
+  <!-- Foliage Tier 5 (Bottom) -->
+  <rect x="2" y="10" width="12" height="1" fill="#1b4d3e" />
+  <rect x="3" y="9" width="10" height="1" fill="#2d6a4f" />
+  
+  <!-- Foliage Tier 4 -->
+  <rect x="3" y="8" width="10" height="1" fill="#1b4d3e" />
+  <rect x="4" y="7" width="8" height="1" fill="#2d6a4f" />
+  
+  <!-- Foliage Tier 3 -->
+  <rect x="4" y="6" width="8" height="1" fill="#2d6a4f" />
+  <rect x="5" y="5" width="6" height="1" fill="#40916c" />
+  
+  <!-- Foliage Tier 2 -->
+  <rect x="5" y="4" width="6" height="1" fill="#40916c" />
+  <rect x="6" y="3" width="4" height="1" fill="#52b788" />
+  
+  <!-- Foliage Tier 1 (Top) -->
+  <rect x="6" y="2" width="4" height="1" fill="#52b788" />
+  <rect x="7" y="0" width="2" height="2" fill="#74c69d" />
+  
+  <!-- Highlights and Shadows for 3D depth -->
+  <rect x="4" y="9" width="2" height="1" fill="#52b788" />
+  <rect x="6" y="7" width="2" height="1" fill="#52b788" />
+  <rect x="7" y="5" width="2" height="1" fill="#74c69d" />
+  <rect x="11" y="9" width="2" height="1" fill="#1b4d3e" />
+  <rect x="9" y="7" width="2" height="1" fill="#1b4d3e" />
+  <rect x="8" y="5" width="2" height="1" fill="#2d6a4f" />
+</svg>
