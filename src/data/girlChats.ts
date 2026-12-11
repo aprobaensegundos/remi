@@ -615,9 +615,9 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       climax_win: {
         incoming: [
           "Ufff qué calor me diste Ramiro 🔥💦 No te hagas esperar la próxima noche en Firenze.",
-          "Tomá 20 Ortizas de adelanto VIP por hacerme sentir tan deseada 😘💸"
+          "Tomá 16 Ortizas de adelanto VIP por hacerme sentir tan deseada 😘💸"
         ],
-        rewardOrtizas: 20,
+        rewardOrtizas: 16,
         statusAfter: "🔥 Esperándote tras el cierre"
       }
     }
@@ -779,17 +779,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       stage3_lukewarm: {
         incoming: [
           "Jaja bajá un cambio, Rami. Me caíste bien pero prefiero ir a mi ritmo.",
-          "Te dejo 12 Ortizas porque igual me sacaste una sonrisa hoy. Otro día coordinamos mejor."
+          "Te dejo 7 Ortizas porque igual me sacaste una sonrisa hoy. Otro día coordinamos mejor."
         ],
-        rewardOrtizas: 12,
+        rewardOrtizas: 7,
         statusAfter: "🍷 En pausa, sin apuro"
       },
       climax_win: {
         incoming: [
           "Me encantó esa respuesta. No sé por qué, pero siento que esta noche se va a hacer larga de la buena manera 😉🍷",
-          "Te transfiero 35 Ortizas para el remis y algo para picar — no quiero excusas de que llegaste tarde."
+          "Te transfiero 18 Ortizas para el remis y algo para picar — no quiero excusas de que llegaste tarde."
         ],
-        rewardOrtizas: 35,
+        rewardOrtizas: 18,
         statusAfter: "🍷 Noche de vino confirmada"
       }
     }
@@ -870,17 +870,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       stage3_cold: {
         incoming: [
           "Mmm me bajó un toque la adrenalina con eso, parecés rindiendo un examen jaja.",
-          "Igual te paso 12 Ortizas por el buen rato en la Peatonal. Nos vemos otro día."
+          "Igual te paso 7 Ortizas por el buen rato en la Peatonal. Nos vemos otro día."
         ],
-        rewardOrtizas: 12,
+        rewardOrtizas: 7,
         statusAfter: "🥂 En modo evaluación"
       },
       climax_win: {
         incoming: [
           "Listo, me convenciste del todo 🥂🔥 Hacía rato nadie me seguía el juego así.",
-          "Te pasé 38 Ortizas por transferencia para la previa — llegá puntual a las 23 que odio esperar."
+          "Te pasé 20 Ortizas por transferencia para la previa — llegá puntual a las 23 que odio esperar."
         ],
-        rewardOrtizas: 38,
+        rewardOrtizas: 20,
         statusAfter: "🥂 Revancha a las 23hs"
       }
     }
@@ -961,17 +961,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       stage3_cool: {
         incoming: [
           "Tranqui, el momento ya pasó. Igual buena onda haber charlado.",
-          "Te dejo 14 Ortizas por la vuelta que te diste hoy. Que descanses."
+          "Te dejo 8 Ortizas por la vuelta que te diste hoy. Que descanses."
         ],
-        rewardOrtizas: 14,
+        rewardOrtizas: 8,
         statusAfter: "🖤 Sin apuros"
       },
       climax_win: {
         incoming: [
           "Me gusta tu seguridad tranquila, Ramiro. Veinte minutos en la esquina 🖤🔥",
-          "Te mandé 40 Ortizas por transferencia para que vengas directo sin dar vueltas."
+          "Te mandé 22 Ortizas por transferencia para que vengas directo sin dar vueltas."
         ],
-        rewardOrtizas: 40,
+        rewardOrtizas: 22,
         statusAfter: "🖤 Esperándote en la esquina"
       }
     }
@@ -1041,17 +1041,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_lukewarm: {
         incoming: [
-          "Jaja sos terrible, Rami. Te dejo 12 Ortizas por el buen cruce de hoy y vemos otro día."
+          "Jaja sos terrible, Rami. Te dejo 6 Ortizas por el buen cruce de hoy y vemos otro día."
         ],
-        rewardOrtizas: 12,
+        rewardOrtizas: 6,
         statusAfter: "🏃‍♀️ Esperando que te despiertes"
       },
       climax_win: {
         incoming: [
           "Listo, agendadísimo ☀️🔥 Qué lindo arrancar la semana con un plan así.",
-          "Te transferí 32 Ortizas del voucher del parador para esos cafés helados. No me falles."
+          "Te transferí 16 Ortizas del voucher del parador para esos cafés helados. No me falles."
         ],
-        rewardOrtizas: 32,
+        rewardOrtizas: 16,
         statusAfter: "☀️ Café helado confirmado"
       }
     }
@@ -1114,17 +1114,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cool: {
         incoming: [
-          "Dale tranqui, descansá. Te pasé 14 Ortizas de consumición que me sobraron de la barra."
+          "Dale tranqui, descansá. Te pasé 7 Ortizas de consumición que me sobraron de la barra."
         ],
-        rewardOrtizas: 14,
+        rewardOrtizas: 7,
         statusAfter: "🎧 En modo after tranquilo"
       },
       climax_win: {
         incoming: [
           "Me encanta cómo leés el clima, Ramiro 🎧🔥 Te espero en la puerta lateral.",
-          "Te mandé 38 Ortizas de la caja VIP de la productora para ese brindis."
+          "Te mandé 20 Ortizas de la caja VIP de la productora para ese brindis."
         ],
-        rewardOrtizas: 38,
+        rewardOrtizas: 20,
         statusAfter: "🎧 After privado en la orilla"
       }
     }
@@ -1188,17 +1188,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_calm: {
         incoming: [
-          "Tranqui Rami, otro día coordinamos. Te pasé 12 Ortizas de unos vouchers del café."
+          "Tranqui Rami, otro día coordinamos. Te pasé 6 Ortizas de unos vouchers del café."
         ],
-        rewardOrtizas: 12,
+        rewardOrtizas: 6,
         statusAfter: "☕ Sin apuro"
       },
       climax_win: {
         incoming: [
           "Qué lindo plan real, Ramiro ☕💛 Nos vemos a las 17.",
-          "Te transferí 34 Ortizas del fondo de degustación para que sumes algo rico a la tarde."
+          "Te transferí 17 Ortizas del fondo de degustación para que sumes algo rico a la tarde."
         ],
-        rewardOrtizas: 34,
+        rewardOrtizas: 17,
         statusAfter: "☕ Tarde junto al río"
       }
     }
@@ -1262,17 +1262,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cool: {
         incoming: [
-          "Otro día lo vemos tranqui, Rami. Te dejé 14 Ortizas del voucher del sponsor."
+          "Otro día lo vemos tranqui, Rami. Te dejé 7 Ortizas del voucher del sponsor."
         ],
-        rewardOrtizas: 14,
+        rewardOrtizas: 7,
         statusAfter: "✨ Agenda ocupada"
       },
       climax_win: {
         incoming: [
           "Aprobado con distinción, Ramiro ✨🔥 Mañana a las 22.",
-          "Te mandé 38 Ortizas de la producción para el brindis inicial — no llegues tarde."
+          "Te mandé 20 Ortizas de la producción para el brindis inicial — no llegues tarde."
         ],
-        rewardOrtizas: 38,
+        rewardOrtizas: 20,
         statusAfter: "✨ Gin y apuesta a las 22hs"
       }
     }
@@ -1319,9 +1319,9 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       climax_win: {
         incoming: [
           "Qué ganas de verte de nuevo, Ramiro 🎨🔥",
-          "Te transferí 34 Ortizas de los pases de la galería para que elijas un vino rico para el taller."
+          "Te transferí 17 Ortizas de los pases de la galería para que elijas un vino rico para el taller."
         ],
-        rewardOrtizas: 34,
+        rewardOrtizas: 17,
         statusAfter: "🎨 Tarde de taller y vino"
       }
     }
@@ -1368,9 +1368,9 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       climax_win: {
         incoming: [
           "Me encanta tu ritmo, Ramiro 🍷🔥 Te espero en la cava.",
-          "Te mandé 36 Ortizas del fondo de degustaciones privadas para el viaje — venite tranquilo."
+          "Te mandé 18 Ortizas del fondo de degustaciones privadas para el viaje — venite tranquilo."
         ],
-        rewardOrtizas: 36,
+        rewardOrtizas: 18,
         statusAfter: "🍷 Cava privada a las 22:30"
       }
     }
@@ -1498,17 +1498,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cold: {
         incoming: [
-          "Bueno dale, igual gracias por las clases! Te transferí 10 Ortizas que te debía de la última hora."
+          "Bueno dale, igual gracias por las clases! Te transferí 6 Ortizas que te debía de la última hora."
         ],
-        rewardOrtizas: 10,
+        rewardOrtizas: 6,
         statusAfter: "📚 Quedó en charla tranqui"
       },
       climax_win: {
         incoming: [
           "Listo, agendadísimo entonces 💛 Qué lindo plan para festejar el 8.",
-          "Te mandé 24 Ortizas de la última clase + propina por no haberme dejado libre 😂 Nos vemos!"
+          "Te mandé 15 Ortizas de la última clase + propina por no haberme dejado libre 😂 Nos vemos!"
         ],
-        rewardOrtizas: 24,
+        rewardOrtizas: 15,
         statusAfter: "📚 Merienda frente al lago"
       }
     }
@@ -1600,17 +1600,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cold: {
         incoming: [
-          "Jaja tranqui Rami, otro día será. Te dejo 8 Ortizas por el susto de hoy en la bicisenda!"
+          "Jaja tranqui Rami, otro día será. Te dejo 6 Ortizas por el susto de hoy en la bicisenda!"
         ],
-        rewardOrtizas: 8,
+        rewardOrtizas: 6,
         statusAfter: "🚲 Sigue pedaleando sola"
       },
       climax_win: {
         incoming: [
           "Me encanta la gente decidida sin ser pesada 🙌☀️ Nos vemos 17:30 en el puente!",
-          "Te mandé 22 Ortizas de la apuesta que le gané a mi amiga de que me ibas a contestar bien 😂"
+          "Te mandé 14 Ortizas de la apuesta que le gané a mi amiga de que me ibas a contestar bien 😂"
         ],
-        rewardOrtizas: 22,
+        rewardOrtizas: 14,
         statusAfter: "🚲 Caminata al atardecer confirmada"
       }
     }
@@ -1702,17 +1702,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cold: {
         incoming: [
-          "Mmm bueno tranqui, quedará para cuando estés con menos vueltas. Te dejo 10 Ortizas de un voucher de café de Nueva Córdoba!"
+          "Mmm bueno tranqui, quedará para cuando estés con menos vueltas. Te dejo 6 Ortizas de un voucher de café de Nueva Córdoba!"
         ],
-        rewardOrtizas: 10,
+        rewardOrtizas: 6,
         statusAfter: "🎨 En otra sintonía"
       },
       climax_win: {
         incoming: [
           "Hecho 🍸✨ Qué buena sorpresa cruzarte por acá, carlospacense.",
-          "Te pasé 28 Ortizas de un laburo de diseño que me pagaron recién así arrancamos bien la noche en Güemes!"
+          "Te pasé 16 Ortizas de un laburo de diseño que me pagaron recién así arrancamos bien la noche en Güemes!"
         ],
-        rewardOrtizas: 28,
+        rewardOrtizas: 16,
         statusAfter: "🎨 Vermut en Güemes a las 21:15"
       }
     }
@@ -1804,17 +1804,17 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
       },
       stage3_cold: {
         incoming: [
-          "Bueno tranqui, después te los alcanzo por el centro! Te pasé 9 Ortizas del vaquita que sobró de la previa."
+          "Bueno tranqui, después te los alcanzo por el centro! Te pasé 6 Ortizas del vaquita que sobró de la previa."
         ],
-        rewardOrtizas: 9,
+        rewardOrtizas: 6,
         statusAfter: "🥃 Te devuelve los lentes otro día"
       },
       climax_win: {
         incoming: [
           "Así sí, sin tibiezas 🥃✨ Te espero 20:30 con los lentes de rehén.",
-          "De paso te transferí 26 Ortizas del fondo que sobró de la previa del finde para comprar el hielo y la coca!"
+          "De paso te transferí 15 Ortizas del fondo que sobró de la previa del finde para comprar el hielo y la coca!"
         ],
-        rewardOrtizas: 26,
+        rewardOrtizas: 15,
         statusAfter: "🥃 Previa privada a las 20:30"
       }
     }
@@ -1887,16 +1887,16 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
         ]
       },
       stage3_cold: {
-        incoming: ["Mmm medio tibio che, mejor la dejamos para otro finde! Te paso 8 Ortizas del vuelto del kiosco."],
-        rewardOrtizas: 8,
+        incoming: ["Mmm medio tibio che, mejor la dejamos para otro finde! Te paso 6 Ortizas del vuelto del kiosco."],
+        rewardOrtizas: 6,
         statusAfter: "📐 Quedó para otro finde"
       },
       climax_win: {
         incoming: [
           "🔥 ¡Jajaja qué personaje sos, Ramiro! Abrí bien los ojos cuando entres que ya estoy lista.",
-          "Te transferí 28 Ortizas que gané vendiendo apuntes para que pagues la coca y el hielo 😘💸"
+          "Te transferí 16 Ortizas que gané vendiendo apuntes para que pagues la coca y el hielo 😘💸"
         ],
-        rewardOrtizas: 28,
+        rewardOrtizas: 16,
         statusAfter: "🥃 Piso 4B · Nueva Córdoba"
       }
     }
@@ -1966,16 +1966,16 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
         ]
       },
       stage3_cold: {
-        incoming: ["Jaja mucho humo che! Igual te dejo 8 Ortizas del pozo del skatepark."],
-        rewardOrtizas: 8,
+        incoming: ["Jaja mucho humo che! Igual te dejo 6 Ortizas del pozo del skatepark."],
+        rewardOrtizas: 6,
         statusAfter: "🛹 Patinando sola"
       },
       climax_win: {
         incoming: [
           "🔥 ¡Jajaja qué atrevido! Me gusta cómo retrucás sin miedo.",
-          "Te pasé 28 Ortizas de una apuesta que gané hoy así cerramos la noche con medialunas y fernet 🛹💋"
+          "Te pasé 16 Ortizas de una apuesta que gané hoy así cerramos la noche con medialunas y fernet 🛹💋"
         ],
-        rewardOrtizas: 28,
+        rewardOrtizas: 16,
         statusAfter: "🛹 Cita nocturna en La Cañada"
       }
     }
@@ -2045,16 +2045,16 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
         ]
       },
       stage3_cold: {
-        incoming: ["Uff me dormí leyendo eso, otro día será! Te paso 9 Ortizas del vale del bar."],
-        rewardOrtizas: 9,
+        incoming: ["Uff me dormí leyendo eso, otro día será! Te paso 6 Ortizas del vale del bar."],
+        rewardOrtizas: 6,
         statusAfter: "🍸 Otra noche en Güemes"
       },
       climax_win: {
         incoming: [
           "🔥 ¡Aprobado con diez, carlospacense! Me dejaste contando los minutos.",
-          "Te pasé 30 Ortizas del fondo VIP del showroom para que arranquemos la noche en grande 🍸💋"
+          "Te pasé 18 Ortizas del fondo VIP del showroom para que arranquemos la noche en grande 🍸💋"
         ],
-        rewardOrtizas: 30,
+        rewardOrtizas: 18,
         statusAfter: "🍸 Brindis privado en Güemes"
       }
     }
@@ -2124,16 +2124,16 @@ export const GIRL_CHATS: GirlChatDefinition[] = [
         ]
       },
       stage3_cold: {
-        incoming: ["Jajaja qué verde sos para Capital! Te dejo 10 Ortizas para cargar la SUBE."],
-        rewardOrtizas: 10,
+        incoming: ["Jajaja qué verde sos para Capital! Te dejo 6 Ortizas para cargar la SUBE."],
+        rewardOrtizas: 6,
         statusAfter: "🗼 Te cargó la SUBE"
       },
       climax_win: {
         incoming: [
           "🔥 ¡Jajaja me morí con esa respuesta! A las 21 puntual en Plaza Serrano.",
-          "Te pasé 34 Ortizas de un bono de mi agencia así festejamos como reyes en Palermo 🗼💋"
+          "Te pasé 20 Ortizas de un bono de mi agencia así festejamos como reyes en Palermo 🗼💋"
         ],
-        rewardOrtizas: 34,
+        rewardOrtizas: 20,
         statusAfter: "🗼 Noche en Palermo Soho"
       }
     }

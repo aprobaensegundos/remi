@@ -17,12 +17,12 @@ test("calibrated sincere + playful escalation reaches jackpot tier", () => {
   st = applyVipChoice(st, { rapportDelta: 2, tensionDelta: 2 });
   st = applyVipChoice(st, { rapportDelta: 1, tensionDelta: 1 });
 
-  const res = evaluateVipOutcome(st, { jackpot: 60, good: 22, loss: -20 });
+  const res = evaluateVipOutcome(st, { jackpot: 26, good: 12, loss: -12 });
   assert.equal(res.tier, "jackpot");
-  assert.equal(res.ortizasDelta, 60);
+  assert.equal(res.ortizasDelta, 26);
 
-  const fachaRes = evaluateVipOutcome(st, { jackpot: 60, good: 22, loss: -20 }, 2);
-  assert.equal(fachaRes.ortizasDelta, 78);
+  const fachaRes = evaluateVipOutcome(st, { jackpot: 26, good: 12, loss: -12 }, 2);
+  assert.equal(fachaRes.ortizasDelta, 30);
 });
 
 test("over-polite validation without tension lands in neutral friendzone", () => {

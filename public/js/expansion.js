@@ -192,7 +192,7 @@
         },
         {
           id: "vip_cba_agus",
-          sprite: "chica_sexy",
+          sprite: "vip_juli_art",
           x: 3,
           y: 10,
           dialogue: "vip_cba_agus",
@@ -242,7 +242,7 @@
         },
         {
           id: "vip_cba_cami",
-          sprite: "vip_lola_dj",
+          sprite: "vip_cami_cafe",
           x: 11,
           y: 10,
           dialogue: "vip_cba_cami",
@@ -302,7 +302,7 @@
         },
         {
           id: "vip_cba_rochi",
-          sprite: "chica_sexy",
+          sprite: "vip_clara_wine",
           x: 3,
           y: 10,
           dialogue: "vip_cba_rochi",
@@ -518,14 +518,26 @@
         },
         {
           id: "taxista_porteno",
-          sprite: "don_hector",
+          sprite: "taxista_ba",
           x: 4,
           y: 8,
           dialogue: "taxista_porteno_talk",
           name: "Tachero de Corrientes",
-          badgeText: "🚕 Tachero BA",
+          badgeText: "🚕 Cruce 9 de Julio",
           badgeBorder: "#facc15",
           badgeColor: "#fef9c3"
+        },
+        {
+          id: "trapito_obelisco",
+          sprite: "trapito_boss",
+          x: 9,
+          y: 11,
+          dialogue: "trapito_obelisco_talk",
+          name: "Jefe Trapito del Obelisco",
+          badgeText: "🦺 Pelea Obelisco",
+          badgeBg: "rgba(154, 52, 18, 0.94)",
+          badgeBorder: "#fb923c",
+          badgeColor: "#ffedd5"
         },
         {
           id: "mozo_frasco",
@@ -566,13 +578,14 @@
       npcs: [
         {
           id: "barista_palermo",
-          sprite: "becario_unc",
+          sprite: "barista_palermo",
           x: 11,
           y: 4,
           dialogue: "barista_palermo_talk",
           name: "Barista de Empanada en Frasco",
-          badgeText: "☕ Flat White $18k",
-          badgeBorder: "#a855f7",
+          badgeText: "🥊 Pelea Palermo",
+          badgeBg: "rgba(88, 28, 135, 0.92)",
+          badgeBorder: "#c084fc",
           badgeColor: "#f3e8ff"
         },
         {
@@ -624,15 +637,28 @@
           badgeColor: "#dcfce7"
         },
         {
-          id: "hincha_boca",
-          sprite: "hincha_kempes",
-          x: 4,
+          id: "guapo_caminito",
+          sprite: "guapo_caminito",
+          x: 3,
           y: 8,
-          dialogue: "hincha_boca_talk",
-          name: "Hincha de Caminito",
-          badgeText: "💙💛 La Boca",
+          dialogue: "guapo_caminito_talk",
+          name: "El Guapo de Caminito",
+          badgeText: "🥊 Pelea Caminito",
+          badgeBg: "rgba(127, 29, 29, 0.94)",
+          badgeBorder: "#f87171",
+          badgeColor: "#fee2e2"
+        },
+        {
+          id: "pibe_bombonera",
+          sprite: "pibe_bombonera",
+          x: 11,
+          y: 4,
+          dialogue: "pibe_bombonera_talk",
+          name: "Pibe de La Bombonera",
+          badgeText: "⚽ Penales Boca",
+          badgeBg: "rgba(30, 58, 138, 0.94)",
           badgeBorder: "#facc15",
-          badgeColor: "#fef9c3"
+          badgeColor: "#fef08a"
         },
         {
           id: "tanguera_caminito",
@@ -755,10 +781,10 @@
         return false;
       }
       window.lastMayorTaxDay = day;
-      if (window.QuestSystem) window.QuestSystem.addOrtizas(45, false);
+      if (window.QuestSystem) window.QuestSystem.addOrtizas(30, false);
       if (window.AudioEngine) window.AudioEngine.play("register");
       if (window.triggerHaptic) window.triggerHaptic([20, 30, 40]);
-      if (window.showNotification) window.showNotification("🏛️ ¡Caja Municipal cobrada! +45 Ortizas (sin factura, obvio) 💰");
+      if (window.showNotification) window.showNotification("🏛️ ¡Caja Municipal cobrada! +30 Ortizas (sin factura, obvio) 💰");
       if (window.syncGameHUD) window.syncGameHUD();
       return true;
     },
@@ -1085,7 +1111,29 @@
         }
       }
 
-      // 9. Salón Blanco Presidencial (map33) — Populate ALL friends + top charmed girls cheering!
+      // 9. Buenos Aires Street Fights (Maps 30, 31, 32) — Restore challenger NPCs if player left mid-fight!
+      if (mapId === 30 || mapId === 31 || mapId === 32) {
+        const baZone = mapId === 30 ? "obelisco" : mapId === 31 ? "palermo" : "caminito";
+        const isBaFighting = !!(
+          window.CombatSystem &&
+          Array.isArray(window.CombatSystem.zombies) &&
+          window.CombatSystem.zombies.some(
+            (z) =>
+              (z.type === "motochorro_ba" ||
+                z.type === "trapito_boss" ||
+                z.type === "hipster_palermo" ||
+                z.type === "barista_boss" ||
+                z.type === "compadrito_ba" ||
+                z.type === "guapo_boss") &&
+              z.hp > 0
+          )
+        );
+        if (!isBaFighting) {
+          this.restoreBaFightNpcs(baZone);
+        }
+      }
+
+      // 10. Salón Blanco Presidencial (map33) — Populate ALL friends + top charmed girls cheering!
       if (mapId === 33) {
         this.populateSalonBlancoCrowd(mapObj);
       }
@@ -1107,15 +1155,37 @@
       ];
 
       // Add the girls Rami charmed best cheering in the crowd!
-      const charmed = Array.isArray(window.charmedGirls) ? window.charmedGirls : [];
+      const charmed =
+        window.QuestSystem && Array.isArray(window.QuestSystem.charmedGirls)
+          ? window.QuestSystem.charmedGirls
+          : Array.isArray(window.charmedGirls)
+          ? window.charmedGirls
+          : [];
       const girlSpots = [
-        { x: 13, y: 6 }, { x: 13, y: 9 }, { x: 2, y: 11 }, { x: 14, y: 11 }, { x: 6, y: 12 }, { x: 10, y: 12 }
+        { x: 14, y: 6 }, { x: 14, y: 9 }, { x: 2, y: 11 }, { x: 14, y: 12 }, { x: 6, y: 12 }, { x: 10, y: 12 }
       ];
       const girlNames = {
-        vip_sol: "Sol", vip_mila: "Mila", vip_valen: "Valen", vip_lola: "Lola", vip_martu: "Martu",
-        vip_cba_agus: "Agus", vip_cba_cami: "Cami", vip_cba_rochi: "Rochi", vip_ba_sofi: "Sofi"
+        vip_sol: "Sol",
+        vip_mila: "Mila",
+        vip_valen: "Valen",
+        vip_cata: "Cata",
+        vip_agustina: "Agus",
+        vip_sofi_fit: "Sofi Fit",
+        vip_lola_dj: "Lola DJ",
+        vip_lola: "Lola",
+        vip_cami_cafe: "Cami",
+        vip_martu_vip: "Martu",
+        vip_martu: "Martu",
+        vip_juli_art: "Juli",
+        vip_clara_wine: "Clara",
+        chica_sofia: "Sofía",
+        chica_camila: "Camila",
+        vip_cba_agus: "Agus (Cba)",
+        vip_cba_cami: "Cami (Cba)",
+        vip_cba_rochi: "Rochi (Cba)",
+        vip_ba_sofi: "Sofi (BA)"
       };
-      const topGirls = charmed.length > 0 ? charmed.slice(0, girlSpots.length) : ["vip_sol", "vip_cba_agus"];
+      const topGirls = charmed.length > 0 ? charmed.slice(0, girlSpots.length) : ["vip_valen", "vip_cba_agus"];
       topGirls.forEach((gid, idx) => {
         const spot = girlSpots[idx];
         if (!spot) return;
@@ -1234,10 +1304,66 @@
         if (window.showNotification) window.showNotification("🚀 ¡Primero terminá y despegá el Cohete con Elon en Córdoba!");
         return false;
       }
+      if (window.DialogueEngine && window.DialogueEngine.active) {
+        if (window.showNotification) window.showNotification("💬 Terminá la charla antes de llamar al Cohete.");
+        return false;
+      }
+      if (
+        window.finalBossActive ||
+        (window.MapSystem && (window.MapSystem.currentMapId === 33 || window.MapSystem.currentMapId === 34))
+      ) {
+        if (window.showNotification) window.showNotification("⚔️ ¡No podés despegar en medio de la Ceremonia o la Batalla Final!");
+        return false;
+      }
+      if (
+        targetMapId === 16 &&
+        window.QuestSystem &&
+        (window.QuestSystem.ortizasCollected || 0) < 500 &&
+        !window.QuestSystem.completed
+      ) {
+        if (window.showNotification) window.showNotification("🎧 ¡Necesitás 500 Ortizas o haber entrado a Zebra para aterrizar en la Fiesta Electro!");
+        return false;
+      }
+
+      // Clamp and verify landing coordinates against target map bounds, solid tiles, and NPCs
+      let safeX = Number.isFinite(tx) ? Math.floor(tx) : 7;
+      let safeY = Number.isFinite(ty) ? Math.floor(ty) : 7;
+      const targetMap = window.MapSystem ? window.MapSystem["map" + targetMapId] : null;
+      if (targetMap && targetMap.grid && targetMap.width && targetMap.height) {
+        safeX = Math.max(1, Math.min(targetMap.width - 2, safeX));
+        safeY = Math.max(1, Math.min(targetMap.height - 2, safeY));
+        const isInterior = targetMapId === 1 || targetMapId === 6 || targetMapId === 7 || targetMapId === 16 || targetMapId === 17;
+        const isTileFree = (x, y) => {
+          if (x < 0 || x >= targetMap.width || y < 0 || y >= targetMap.height || !targetMap.grid[y]) return false;
+          const tile = targetMap.grid[y][x];
+          if (isInterior) {
+            if (tile === 1 || tile === 3 || tile === 4 || tile === 6 || tile === 7 || tile === 8) return false;
+          } else {
+            if (tile === 3 || tile === 4 || tile === 5) return false;
+          }
+          if (Array.isArray(targetMap.npcs) && targetMap.npcs.some((n) => n.x === x && n.y === y)) return false;
+          return true;
+        };
+        if (!isTileFree(safeX, safeY)) {
+          let found = false;
+          for (let r = 1; r <= 4 && !found; r++) {
+            for (let dy = -r; dy <= r && !found; dy++) {
+              for (let dx = -r; dx <= r && !found; dx++) {
+                if (isTileFree(safeX + dx, safeY + dy)) {
+                  safeX += dx;
+                  safeY += dy;
+                  found = true;
+                }
+              }
+            }
+          }
+        }
+      }
+
       if (window.AudioEngine) window.AudioEngine.play("crash");
       if (window.triggerHaptic) window.triggerHaptic([30, 40, 60]);
       if (window.TransitionSystem) {
-        window.TransitionSystem.trigger(targetMapId, tx, ty, () => {
+        window.TransitionSystem.trigger(targetMapId, safeX, safeY, () => {
           if (window.showNotification) {
             window.showNotification(`🚀 ¡Aterrizaje GRATIS en ${zoneLabel}!`);
           }
@@ -1350,7 +1476,7 @@
       if (window.CombatSystem) {
         window.CombatSystem.zombies = [];
         window.CombatSystem.hazardZones = [];
-        window.CombatSystem.enemyProjectiles = [];
+        window.CombatSystem.projectiles = [];
         window.CombatSystem.triggerScreenShake(18, 26);
       }
       if (window.AudioEngine) window.AudioEngine.play("ambush");
@@ -1367,7 +1493,7 @@
         window.CombatSystem.isCombatEnabled = true;
         window.CombatSystem.zombies = [];
         window.CombatSystem.hazardZones = [];
-        window.CombatSystem.enemyProjectiles = [];
+        window.CombatSystem.projectiles = [];
         // Restore a bit of Rami's HP entering Phase 2 giant arena
         if (window.CombatSystem.hp < (window.CombatSystem.maxHp || 100) * 0.75) {
           window.CombatSystem.hp = Math.min(window.CombatSystem.maxHp || 100, window.CombatSystem.hp + 45);
@@ -1397,7 +1523,7 @@
       if (window.CombatSystem) {
         window.CombatSystem.zombies = [];
         window.CombatSystem.hazardZones = [];
-        window.CombatSystem.enemyProjectiles = [];
+        window.CombatSystem.projectiles = [];
       }
       this.addRocketPart("gyro_esteban", "🔮 Giroscopio Cuántico de Cuarteto");
       if (window.QuestSystem) window.QuestSystem.addOrtizas(95, false);
@@ -1537,6 +1663,146 @@
       }
     },
 
+    restoreBaFightNpcs: function (zone) {
+      if (!window.MapSystem) return;
+      if ((!zone || zone === "obelisco") && window.MapSystem.map30) {
+        const m30 = window.MapSystem.map30;
+        if (!m30.npcs.some((n) => n.id === "trapito_obelisco")) {
+          m30.npcs.push({
+            id: "trapito_obelisco",
+            sprite: "trapito_boss",
+            x: 9,
+            y: 11,
+            dialogue: "trapito_obelisco_talk",
+            name: "Jefe Trapito del Obelisco",
+            badgeText: window.baObeliscoFightWon ? "✅ Trapito Domado" : "🦺 Pelea Obelisco",
+            badgeBg: "rgba(154, 52, 18, 0.94)",
+            badgeBorder: "#fb923c",
+            badgeColor: "#ffedd5"
+          });
+        }
+      }
+      if ((!zone || zone === "palermo") && window.MapSystem.map31) {
+        const m31 = window.MapSystem.map31;
+        if (!m31.npcs.some((n) => n.id === "barista_palermo")) {
+          m31.npcs.push({
+            id: "barista_palermo",
+            sprite: "barista_palermo",
+            x: 11,
+            y: 4,
+            dialogue: "barista_palermo_talk",
+            name: "Barista de Empanada en Frasco",
+            badgeText: window.baPalermoFightWon ? "✅ Barista Domado" : "🥊 Pelea Palermo",
+            badgeBg: "rgba(88, 28, 135, 0.92)",
+            badgeBorder: "#c084fc",
+            badgeColor: "#f3e8ff"
+          });
+        }
+      }
+      if ((!zone || zone === "caminito") && window.MapSystem.map32) {
+        const m32 = window.MapSystem.map32;
+        if (!m32.npcs.some((n) => n.id === "guapo_caminito")) {
+          m32.npcs.push({
+            id: "guapo_caminito",
+            sprite: "guapo_caminito",
+            x: 3,
+            y: 8,
+            dialogue: "guapo_caminito_talk",
+            name: "El Guapo de Caminito",
+            badgeText: window.baCaminitoFightWon ? "✅ Guapo Domado" : "🥊 Pelea Caminito",
+            badgeBg: "rgba(127, 29, 29, 0.94)",
+            badgeBorder: "#f87171",
+            badgeColor: "#fee2e2"
+          });
+        }
+      }
+    },
+
+    startBaStreetFight: function (zone) {
+      if (!window.CombatSystem || !window.MapSystem) return;
+      window.activeBaFightZone = zone;
+      window.CombatSystem.unlockCombat();
+      window.CombatSystem.isCombatEnabled = true;
+      window.CombatSystem.hazardZones = [];
+      window.CombatSystem.zombies = [];
+
+      if (zone === "obelisco") {
+        if (window.MapSystem.map30) {
+          window.MapSystem.map30.npcs = window.MapSystem.map30.npcs.filter((n) => n.id !== "trapito_obelisco");
+        }
+        window.CombatSystem.spawnZombie(11, 10, "trapito_boss");
+        window.CombatSystem.spawnZombie(4, 5, "motochorro_ba");
+        window.CombatSystem.spawnZombie(11, 7, "motochorro_ba");
+        window.CombatSystem.spawnZombie(7, 4, "enfermera_pick");
+        if (window.showNotification) window.showNotification("🦺 ¡PELEA EN EL OBELISCO! ¡Bajá al Jefe Trapito y su banda de motos!");
+      } else if (zone === "palermo") {
+        if (window.MapSystem.map31) {
+          window.MapSystem.map31.npcs = window.MapSystem.map31.npcs.filter((n) => n.id !== "barista_palermo");
+        }
+        window.CombatSystem.spawnZombie(11, 4, "barista_boss");
+        window.CombatSystem.spawnZombie(5, 4, "hipster_palermo");
+        window.CombatSystem.spawnZombie(9, 8, "hipster_palermo");
+        window.CombatSystem.spawnZombie(3, 7, "hipster_palermo");
+        window.CombatSystem.spawnZombie(7, 10, "enfermera_pick");
+        if (window.showNotification) window.showNotification("☕ ¡PELEA EN PALERMO SOHO! ¡Reventá al Barista de Frascos y sus Hipsters!");
+      } else if (zone === "caminito") {
+        if (window.MapSystem.map32) {
+          window.MapSystem.map32.npcs = window.MapSystem.map32.npcs.filter((n) => n.id !== "guapo_caminito");
+        }
+        window.CombatSystem.spawnZombie(3, 8, "guapo_boss");
+        window.CombatSystem.spawnZombie(10, 6, "compadrito_ba");
+        window.CombatSystem.spawnZombie(7, 9, "compadrito_ba");
+        window.CombatSystem.spawnZombie(7, 3, "enfermera_pick");
+        if (window.showNotification) window.showNotification("🎩 ¡DUELO EN CAMINITO! ¡Bancate al Guapo de La Boca y sus Compadritos!");
+      }
+      window.CombatSystem.triggerScreenShake(12, 16);
+      if (window.AudioEngine) window.AudioEngine.play("ambush");
+      if (window.syncGameHUD) window.syncGameHUD();
+    },
+
+    onBaStreetEnemyKilled: function () {
+      if (!window.CombatSystem) return;
+      const baTypes = ["motochorro_ba", "trapito_boss", "hipster_palermo", "barista_boss", "compadrito_ba", "guapo_boss"];
+      const remaining = window.CombatSystem.zombies.filter((z) => baTypes.includes(z.type) && z.hp > 0).length;
+      if (remaining > 0) return;
+
+      const zone = window.activeBaFightZone || "obelisco";
+      window.activeBaFightZone = null;
+      window.CombatSystem.hazardZones = [];
+
+      let reward = 0;
+      let label = "";
+      if (zone === "obelisco") {
+        if (!window.baObeliscoFightWon) {
+          window.baObeliscoFightWon = true;
+          reward = 35;
+        }
+        label = "🦺 ¡Domaste al Jefe Trapito del Obelisco!";
+      } else if (zone === "palermo") {
+        if (!window.baPalermoFightWon) {
+          window.baPalermoFightWon = true;
+          reward = 35;
+        }
+        label = "☕ ¡Desarmaste la mafia del Café en Frasco en Palermo Soho!";
+      } else {
+        if (!window.baCaminitoFightWon) {
+          window.baCaminitoFightWon = true;
+          reward = 40;
+        }
+        label = "🎩 ¡Ganaste el Duelo de Caminito en La Boca!";
+      }
+
+      if (reward > 0 && window.QuestSystem) {
+        window.QuestSystem.addOrtizas(reward, false);
+      }
+      this.restoreBaFightNpcs(zone);
+      if (window.AudioEngine) window.AudioEngine.play("register");
+      if (window.showNotification) {
+        window.showNotification(reward > 0 ? `${label} (+${reward} Ortizas 🏆)` : `${label} (Revancha ganada 🏆)`);
+      }
+      if (window.syncGameHUD) window.syncGameHUD();
+    },
+
     // --- GRAND FINALE: SALÓN BLANCO -> FLYING CUCÚ -> ARMORED RAMI 3-STAGE FINAL BOSS -> DUAL ENDING ---
     enterSalonBlancoCeremony: function () {
       if (!window.TransitionSystem) return;
@@ -1562,7 +1828,7 @@
         window.CombatSystem.isCombatEnabled = true;
         window.CombatSystem.zombies = [];
         window.CombatSystem.hazardZones = [];
-        window.CombatSystem.enemyProjectiles = [];
+        window.CombatSystem.projectiles = [];
         window.CombatSystem.hp = window.CombatSystem.maxHp || 100;
         if (window.CombatSystem.updateHpBar) window.CombatSystem.updateHpBar();
 
@@ -1589,7 +1855,7 @@
       if (window.CombatSystem) {
         window.CombatSystem.zombies = [];
         window.CombatSystem.hazardZones = [];
-        window.CombatSystem.enemyProjectiles = [];
+        window.CombatSystem.projectiles = [];
         window.CombatSystem.triggerScreenShake(20, 28);
       }
       if (window.DialogueEngine) {
@@ -2327,28 +2593,106 @@
       { speaker: "Elon Musk", text: "🚀 ¡Llegamos a Casa Rosada! Si caminás al Oeste salís directo al Obelisco, Palermo y Caminito. ¡Y cuando estés listo, entrá con Milei!" }
     ];
 
-    // --- 14. BUENOS AIRES EXPANDED ZONE NPCs ---
+    // --- 14. BUENOS AIRES EXPANDED ZONE NPCs (MINIGAMES & STREET FIGHTS) ---
     DE.dialogues["taxista_porteno_talk"] = [
-      { speaker: "Tachero de Corrientes", text: "🚕 ¿De Carlos Paz sos, pibe? Mirá que lindo el Obelisco, pero tené cuidado que si vas al Norte a Palermo te cobran una empanada en frasco a precio de terreno. Al Sur tenés Caminito." }
+      {
+        speaker: "Tachero de Corrientes",
+        text: "🚕 ¿De Carlos Paz sos, pibe? Mirá la 9 de Julio: 16 carriles de pura locura porteña. ¿Te animás a cruzarla esquivando taxis, el 60 y piquetes por 30 Ortizas?",
+        choices: [
+          { label: "🚕 ¡De una! Jugar Cruce de la 9 de Julio (+30 Ortizas)", next: "ba_start_crossing_game" },
+          { label: "🗺️ Solo paseando, maestro", next: "ba_pass_chat" }
+        ]
+      }
     ];
+    DE.dialogues["ba_start_crossing_game"] = [
+      { speaker: "Tachero de Corrientes", text: "🚕 ¡Agarrate las zapatillas, cordobés! ¡Ahí se corta el semáforo!" }
+    ];
+    DE.dialogues["ba_pass_chat"] = [
+      { speaker: "Tachero de Corrientes", text: "🚕 Cuando quieras probar reflejos porteños, chiflame nomás. Al Norte tenés Palermo y al Sur Caminito." }
+    ];
+
+    DE.dialogues["trapito_obelisco_talk"] = [
+      {
+        speaker: "Jefe Trapito del Obelisco",
+        text: "🦺 ¡EH AMIGO! ¿Me estacionaste el cohete en doble fila frente al Obelisco? Son 40 lucas por adelantado o llamo a los pibes de las motos.",
+        choices: [
+          { label: "🥊 ¡No te pago un peso, vení de a uno! (Pelea Obelisco · +35 Ortizas)", next: "ba_fight_obelisco_start" },
+          { label: "🙄 Paso de largo, ni me gasto", next: "ba_trapito_pass" }
+        ]
+      }
+    ];
+    DE.dialogues["ba_fight_obelisco_start"] = [
+      { speaker: "Rami", text: "😂 ¿40 lucas por cuidar un cohete de Elon Musk? ¡Preparate que hoy cobrás bifes en el medio de la 9 de Julio!" }
+    ];
+    DE.dialogues["ba_trapito_pass"] = [
+      { speaker: "Jefe Trapito del Obelisco", text: "🦺 Más te vale que el cohete no toque el cordón amarillo, pibe..." }
+    ];
+
     DE.dialogues["mozo_frasco_talk"] = [
       { speaker: "Mozo de Av. Corrientes", text: "🍕 ¡Dos de muzza de parado y fainá, campeón! Acá la pizza se come mirando el Obelisco, nada de tenedor y cuchillo como los chetos del norte." }
     ];
+
     DE.dialogues["barista_palermo_talk"] = [
-      { speaker: "Barista de Palermo", text: "☕ Hola rey, hoy tenemos Flat White de leche de almendra activada con cuarzo y una empanada de carne cortada a láser servida adentro de una pala de jardín. Son 18.500 pesos." },
-      { speaker: "Rami", text: "Por esa plata en Carlos Paz compro dos docenas de empanadas, un fernet de litro y me sobra para el bondi. Cerrame la puerta que entra humo." }
+      {
+        speaker: "Barista de Palermo",
+        text: "☕ Hola rey, hoy tenemos Flat White de leche de almendra activada con cuarzo y empanada en frasco a $18.500. Si te reís de mi bigote te caen mis hipsters.",
+        choices: [
+          { label: "🥊 ¡Basta de empanadas en frasco! (Pelea Palermo · +35 Ortizas)", next: "ba_fight_palermo_start" },
+          { label: "😂 Cerrame la puerta que entra humo", next: "ba_barista_pass" }
+        ]
+      }
     ];
+    DE.dialogues["ba_fight_palermo_start"] = [
+      { speaker: "Rami", text: "🔥 ¡En Carlos Paz servimos las empanadas en plato, fantasma! ¡A ver si tus hipsters aguantan un sifonazo!" }
+    ];
+    DE.dialogues["ba_barista_pass"] = [
+      { speaker: "Rami", text: "Por esa plata en Carlos Paz compro dos docenas de empanadas, un fernet de litro y me sobra para el bondi." }
+    ];
+
     DE.dialogues["influencer_palermo_talk"] = [
       { speaker: "Crypto-Bro de Palermo", text: "📱 Bro, escuchame: tengo un curso masivo de mindset cuántico para facturar en dólares desde una cafetería de Palermo..." },
       { speaker: "Rami", text: "Maestro, yo literalmente diseñé un cohete con Elon Musk y soy Intendente de facto. Vos tenés 12 cuotas sin pagar en el monotributo. Andá a laburar." },
-      { speaker: "Crypto-Bro de Palermo", text: "😳 ¡E-eh pará bro, no me quemes en el vivo! Tomá 40 Ortizas por la consultoría aeronáutica y seguimos amigos!" }
+      { speaker: "Crypto-Bro de Palermo", text: "😳 ¡E-eh pará bro, no me quemes en el vivo! Tomá 25 Ortizas por la consultoría aeronáutica y seguimos amigos!" }
     ];
+
     DE.dialogues["parrillero_caminito_talk"] = [
       { speaker: "Parrillero de La Boca", text: "🥩 ¡Pasá cordobés! Acá en Caminito te tiro un vacío al pan con chimichurri que te deja la vida al 100% gratis. ¡Mandale mecha!" }
     ];
-    DE.dialogues["hincha_boca_talk"] = [
-      { speaker: "Hincha de Caminito", text: "💙💛 ¡Ehhh papaaa! Mirá los colores de La Boca. Me contaron que la rompiste toda en la final de futsal en el Kempes... ¡vos tenés sangre copera, hermano!" }
+
+    DE.dialogues["guapo_caminito_talk"] = [
+      {
+        speaker: "El Guapo de Caminito",
+        text: "🎩 Parate ahí, forastero de las sierras. Nadie camina por Caminito haciéndose el campeón sin aguantar un mano a mano contra la barra del tango.",
+        choices: [
+          { label: "🥊 ¡Acepto el duelo en Caminito! (Pelea · +40 Ortizas)", next: "ba_fight_caminito_start" },
+          { label: "💃 Tranqui maestro, solo vengo por el chori", next: "ba_guapo_pass" }
+        ]
+      }
     ];
+    DE.dialogues["ba_fight_caminito_start"] = [
+      { speaker: "Rami", text: "🔥 ¡Bailá todo el tango que quieras, pero agarrate que te dejo mirando el Riachuelo!" }
+    ];
+    DE.dialogues["ba_guapo_pass"] = [
+      { speaker: "El Guapo de Caminito", text: "🎩 Cuando tengas ganas de medir guantes en La Boca, acá te espero." }
+    ];
+
+    DE.dialogues["pibe_bombonera_talk"] = [
+      {
+        speaker: "Pibe de La Bombonera",
+        text: "💙💛 ¡Ehhh papaaa! Me contaron que la rompiste en el futsal en el Kempes. ¿Te animás a una tanda de 5 penales acá en Caminito? ¡Si metés 3 te ganás 30 Ortizas!",
+        choices: [
+          { label: "⚽ ¡Acomodá la pelota! Jugar Penales en Caminito (+30 Ortizas)", next: "ba_start_penalties_game" },
+          { label: "👋 Después pateamos, crack", next: "ba_pibe_pass" }
+        ]
+      }
+    ];
+    DE.dialogues["ba_start_penalties_game"] = [
+      { speaker: "Pibe de La Bombonera", text: "⚽ ¡DALE BOOO! ¡Ponela en el ángulo que este arquero vuela!" }
+    ];
+    DE.dialogues["ba_pibe_pass"] = [
+      { speaker: "Pibe de La Bombonera", text: "💙💛 ¡Cuando quieras patear unos penales en La Boca, avisame hermano!" }
+    ];
+
     DE.dialogues["tanguera_caminito_talk"] = [
       { speaker: "Doña Tango", text: "💃 Buenos Aires tiene mil luces, pibe, pero nunca te olvides de quién sos ni de la gente que te bancó desde el primer día en tu ciudad." }
     ];
@@ -2708,11 +3052,21 @@
       } else if (finishedId === "influencer_palermo_talk") {
         if (!window._palermoCryptoBroPaid) {
           window._palermoCryptoBroPaid = true;
-          if (window.QuestSystem) window.QuestSystem.addOrtizas(40, false);
+          if (window.QuestSystem) window.QuestSystem.addOrtizas(25, false);
           if (window.AudioEngine) window.AudioEngine.play("coin");
-          if (window.showNotification) window.showNotification("💸 ¡Domaste al Crypto-Bro de Palermo! +40 Ortizas.");
+          if (window.showNotification) window.showNotification("💸 ¡Domaste al Crypto-Bro de Palermo! +25 Ortizas.");
           if (window.syncGameHUD) window.syncGameHUD();
         }
+      } else if (finishedId === "ba_start_crossing_game") {
+        window.dispatchEvent(new CustomEvent("cp-open-ba-game", { detail: { mode: "obelisco_crossing" } }));
+      } else if (finishedId === "ba_start_penalties_game") {
+        window.dispatchEvent(new CustomEvent("cp-open-ba-game", { detail: { mode: "caminito_penalties" } }));
+      } else if (finishedId === "ba_fight_obelisco_start") {
+        ExpansionSystem.startBaStreetFight("obelisco");
+      } else if (finishedId === "ba_fight_palermo_start") {
+        ExpansionSystem.startBaStreetFight("palermo");
+      } else if (finishedId === "ba_fight_caminito_start") {
+        ExpansionSystem.startBaStreetFight("caminito");
       } else if (finishedId === "parrillero_caminito_talk") {
         if (window.CombatSystem) {
           window.CombatSystem.hp = window.CombatSystem.maxHp || 100;
@@ -2768,7 +3122,10 @@
           if (window.syncGameHUD) window.syncGameHUD();
         }
         const hasDany = !!(window.danyRomanceCompleted || (window.danyOutOfTownState || 0) >= 3);
-        const charmed = Array.isArray(window.charmedGirls) ? window.charmedGirls : [];
+        const charmed =
+          window.QuestSystem && Array.isArray(window.QuestSystem.charmedGirls)
+            ? [...window.QuestSystem.charmedGirls]
+            : [];
         window.dispatchEvent(
           new CustomEvent("cp-grand-finale", {
             detail: {

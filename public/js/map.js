@@ -577,7 +577,7 @@ const MapSystem = {
       [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
       [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
       [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 2, 1, 1, 1, 1]
     ],
     npcs: [
       { id: "paco_party", sprite: "paco_moto", x: 3, y: 3, dialogue: "paco_party_talk", name: "Paco Bichordo" },
@@ -809,6 +809,14 @@ const MapSystem = {
             const neonPulse = Math.sin(Date.now() / 150) > 0;
             ctx.fillStyle = neonPulse ? "#a855f7" : "#6366f1";
             ctx.fillRect(screenX, screenY, TILE_SIZE, 3);
+          } else if (tileType === 2) {
+            // Neon exit doormat back to Plaza del Cucú
+            ctx.fillStyle = "#dc2626";
+            ctx.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(screenX + 4, screenY + 6, TILE_SIZE - 8, TILE_SIZE - 12);
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(screenX + 12, screenY + 12, 8, 8);
           } else {
             // Flashing dance floor! Each grid tile gets a beautiful cyclic light pattern
             const freq = 0.003;
@@ -1353,6 +1361,162 @@ const MapSystem = {
         return;
       }
 
+      // --- CRISP CUSTOM BUENOS AIRES CHARACTER SPRITES ---
+      if (
+        npc.sprite === "taxista_ba" ||
+        npc.sprite === "trapito_boss" ||
+        npc.sprite === "guapo_caminito" ||
+        npc.sprite === "pibe_bombonera" ||
+        npc.sprite === "barista_palermo"
+      ) {
+        const rx = screenX;
+        const ry = screenY;
+        ctx.save();
+        // Ground contact shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(rx + 16, ry + 30, 10, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (npc.sprite === "taxista_ba") {
+          // Classic Porteño taxi driver: black jacket with yellow taxi stripe, cap & mustache
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(rx + 8, ry + 23, 6, 7);
+          ctx.fillRect(rx + 18, ry + 23, 6, 7);
+          ctx.fillStyle = "#18181b";
+          ctx.fillRect(rx + 6, ry + 12, 20, 12);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(rx + 6, ry + 16, 20, 3);
+          ctx.fillStyle = "#09090b";
+          ctx.fillRect(rx + 9, ry + 16, 3, 3);
+          ctx.fillRect(rx + 15, ry + 16, 3, 3);
+          ctx.fillRect(rx + 21, ry + 16, 3, 3);
+          ctx.fillStyle = "#f1c27d";
+          ctx.fillRect(rx + 10, ry + 4, 12, 8);
+          ctx.fillStyle = "#18181b";
+          ctx.fillRect(rx + 9, ry + 1, 14, 4);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(rx + 9, ry + 4, 15, 1.5);
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(rx + 12, ry + 7, 2, 2);
+          ctx.fillRect(rx + 18, ry + 7, 2, 2);
+          ctx.fillStyle = "#3f3f46";
+          ctx.fillRect(rx + 12, ry + 10, 8, 1.5);
+        } else if (npc.sprite === "trapito_boss") {
+          // Neon safety vest + baseball cap + waving red rag
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(rx + 8, ry + 23, 6, 7);
+          ctx.fillRect(rx + 18, ry + 23, 6, 7);
+          ctx.fillStyle = "#a3e635";
+          ctx.fillRect(rx + 6, ry + 12, 20, 12);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(rx + 6, ry + 15, 20, 2);
+          ctx.fillRect(rx + 6, ry + 20, 20, 2);
+          ctx.fillStyle = "#e0ac69";
+          ctx.fillRect(rx + 10, ry + 4, 12, 8);
+          ctx.fillStyle = "#dc2626";
+          ctx.fillRect(rx + 9, ry + 1, 15, 4);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(rx + 11, ry + 6, 10, 2.5);
+          // Waving red cloth
+          const wave = Math.sin(Date.now() / 160) * 2;
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(rx + 25, ry + 11 + wave, 5, 7);
+        } else if (npc.sprite === "guapo_caminito") {
+          // Tango brawler: dark suit, white silk scarf, fedora hat
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(rx + 8, ry + 23, 6, 7);
+          ctx.fillRect(rx + 18, ry + 23, 6, 7);
+          ctx.fillStyle = "#1e1b4b";
+          ctx.fillRect(rx + 6, ry + 12, 20, 12);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(rx + 12, ry + 12, 8, 5);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(rx + 15, ry + 15, 2, 7);
+          ctx.fillStyle = "#ffdbac";
+          ctx.fillRect(rx + 10, ry + 5, 12, 7);
+          ctx.fillStyle = "#09090b";
+          ctx.fillRect(rx + 7, ry + 3, 18, 2);
+          ctx.fillRect(rx + 10, ry + 0, 12, 3);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(rx + 10, ry + 2, 12, 1);
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(rx + 12, ry + 7, 2, 2);
+          ctx.fillRect(rx + 18, ry + 7, 2, 2);
+        } else if (npc.sprite === "pibe_bombonera") {
+          // Blue & Gold Boca jersey with soccer ball at feet
+          ctx.fillStyle = "#1d4ed8";
+          ctx.fillRect(rx + 8, ry + 23, 6, 6);
+          ctx.fillRect(rx + 18, ry + 23, 6, 6);
+          ctx.fillStyle = "#1e3a8a";
+          ctx.fillRect(rx + 6, ry + 12, 20, 12);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(rx + 6, ry + 16, 20, 4);
+          ctx.fillStyle = "#f1c27d";
+          ctx.fillRect(rx + 10, ry + 4, 12, 8);
+          ctx.fillStyle = "#27272a";
+          ctx.fillRect(rx + 9, ry + 1, 14, 4);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(rx + 12, ry + 7, 2, 2);
+          ctx.fillRect(rx + 18, ry + 7, 2, 2);
+          // Mini soccer ball
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(rx + 27, ry + 27, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        } else if (npc.sprite === "barista_palermo") {
+          // Palermo Soho hipster: beanie, beard, brown barista apron & matcha cup
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(rx + 8, ry + 23, 6, 7);
+          ctx.fillRect(rx + 18, ry + 23, 6, 7);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(rx + 6, ry + 12, 20, 12);
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(rx + 9, ry + 13, 14, 11);
+          ctx.fillStyle = "#ffdbac";
+          ctx.fillRect(rx + 10, ry + 4, 12, 8);
+          ctx.fillStyle = "#451a03";
+          ctx.fillRect(rx + 10, ry + 9, 12, 3);
+          ctx.fillStyle = "#d97706";
+          ctx.fillRect(rx + 9, ry + 0, 14, 5);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(rx + 11, ry + 6, 4, 2);
+          ctx.fillRect(rx + 17, ry + 6, 4, 2);
+          // Matcha jar
+          ctx.fillStyle = "#84cc16";
+          ctx.fillRect(rx + 25, ry + 15, 5, 6);
+        }
+        ctx.restore();
+
+        // Still render floating badgeText cleanly above custom BA sprites!
+        if (npc.badgeText) {
+          const bob = Math.sin(Date.now() / 230) * 1.8;
+          ctx.save();
+          ctx.font = "700 7.5px 'Plus Jakarta Sans', system-ui, sans-serif";
+          const tw = ctx.measureText(npc.badgeText).width;
+          const bw = tw + 9;
+          const bx = Math.round(screenX + 16 - bw / 2);
+          const by = Math.round(screenY - 16 + bob);
+          ctx.fillStyle = npc.badgeBg || "rgba(15, 23, 42, 0.94)";
+          ctx.strokeStyle = npc.badgeBorder || "#38bdf8";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, bw, 12, 4);
+          else ctx.rect(bx, by, bw, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = npc.badgeColor || "#f8fafc";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(npc.badgeText, screenX + 16, by + 6.3);
+          ctx.restore();
+        }
+        return;
+      }
+
       const isVipSprite = npc.sprite === "chica_sexy" || (typeof npc.sprite === "string" && npc.sprite.startsWith("vip_"));
       const VIP_PALETTES = {
         vip_cata: { aura: "16, 185, 129", bg: "rgba(6, 95, 70, 0.94)", border: "#fbbf24", text: "#fef08a" },
@@ -1389,46 +1553,53 @@ const MapSystem = {
         ctx.fillText(npc.name ? npc.name[0] : "?", screenX + 11, screenY + 22);
       }
 
-      if (isVipSprite) {
-        const resolvedMap = window.QuestSystem && window.QuestSystem.vipResolvedGirls;
-        const alreadyDone = resolvedMap && resolvedMap[npc.id];
-        if (!alreadyDone) {
-          const bob = Math.sin(Date.now() / 220) * 2.5;
+      // Only draw default "💋 VIP" pill when the NPC does NOT already have a custom badgeText (prevents double-stacked badges!)
+      const resolvedMap = window.QuestSystem && window.QuestSystem.vipResolvedGirls;
+      const alreadyDoneVip = isVipSprite && resolvedMap && resolvedMap[npc.id];
+      if (isVipSprite && !npc.badgeText) {
+        if (!alreadyDoneVip) {
+          const bob = Math.sin(Date.now() / 220) * 2;
           ctx.save();
           ctx.fillStyle = vipPalette.bg;
           ctx.strokeStyle = vipPalette.border;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1;
+          const by = Math.round(screenY - 15 + bob);
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(screenX - 5, screenY - 15 + bob, 42, 11, 3);
-          else ctx.rect(screenX - 5, screenY - 15 + bob, 42, 11);
+          if (ctx.roundRect) ctx.roundRect(screenX - 4, by, 40, 11, 4);
+          else ctx.rect(screenX - 4, by, 40, 11);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = vipPalette.text;
-          ctx.font = "bold 5px 'Press Start 2P', monospace";
+          ctx.font = "700 7px 'Plus Jakarta Sans', system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("💋 VIP", screenX + 16, screenY - 7.5 + bob);
+          ctx.textBaseline = "middle";
+          ctx.fillText("💋 VIP", screenX + 16, by + 5.8);
           ctx.restore();
         }
       }
 
-      // Draw crisp floating label badges for key expansion NPCs & landmarks
+      // Draw crisp HiDPI floating label badges for key expansion NPCs & landmarks
       if (npc.badgeText) {
-        const bob = Math.sin(Date.now() / 230) * 2.2;
+        const bob = Math.sin(Date.now() / 230) * 1.8;
+        const label = alreadyDoneVip && !npc.badgeText.startsWith("✅") ? `✅ ${npc.badgeText}` : npc.badgeText;
         ctx.save();
-        ctx.font = "bold 8px 'Plus Jakarta Sans', sans-serif";
-        const tw = ctx.measureText(npc.badgeText).width;
-        const bw = tw + 10;
-        ctx.fillStyle = npc.badgeBg || "rgba(15, 23, 42, 0.92)";
-        ctx.strokeStyle = npc.badgeBorder || "#38bdf8";
-        ctx.lineWidth = 1.2;
+        ctx.font = "700 7.5px 'Plus Jakarta Sans', system-ui, sans-serif";
+        const tw = ctx.measureText(label).width;
+        const bw = tw + 9;
+        const bx = Math.round(screenX + 16 - bw / 2);
+        const by = Math.round(screenY - 16 + bob);
+        ctx.fillStyle = npc.badgeBg || "rgba(15, 23, 42, 0.94)";
+        ctx.strokeStyle = alreadyDoneVip ? "#34d399" : (npc.badgeBorder || "#38bdf8");
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(screenX + 16 - bw / 2, screenY - 17 + bob, bw, 13, 4);
-        else ctx.rect(screenX + 16 - bw / 2, screenY - 17 + bob, bw, 13);
+        if (ctx.roundRect) ctx.roundRect(bx, by, bw, 12, 4);
+        else ctx.rect(bx, by, bw, 12);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = npc.badgeColor || "#f8fafc";
         ctx.textAlign = "center";
-        ctx.fillText(npc.badgeText, screenX + 16, screenY - 7.5 + bob);
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, screenX + 16, by + 6.3);
         ctx.restore();
       }
 

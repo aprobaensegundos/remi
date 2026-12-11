@@ -2035,20 +2035,31 @@ const DialogueEngine = {
     const s = String(speakerName || "").toLowerCase();
     const id = String(currentNpcId || "").toLowerCase();
 
+    const vipPortraitAssets = {
+      vip_valen: "/assets/vip_valen.svg",
+      vip_cata: "/assets/vip_cata.svg",
+      vip_agustina: "/assets/vip_agustina.svg",
+      vip_sofi_fit: "/assets/vip_sofi_fit.svg",
+      vip_lola_dj: "/assets/vip_lola_dj.svg",
+      vip_cami_cafe: "/assets/vip_cami_cafe.svg",
+      vip_martu_vip: "/assets/vip_martu_vip.svg",
+      vip_juli_art: "/assets/vip_juli_art.svg",
+      vip_clara_wine: "/assets/vip_clara_wine.svg",
+      vip_cba_agus: "/assets/vip_juli_art.svg",
+      vip_cba_cami: "/assets/vip_cami_cafe.svg",
+      vip_cba_rochi: "/assets/vip_clara_wine.svg",
+      vip_ba_sofi: "/assets/chica_sexy.svg"
+    };
+
     if (window.VipDialogueManager && window.VipDialogueManager.activeSession) {
       const vid = window.VipDialogueManager.activeSession.vipId;
       if (vid && !s.includes("rami")) {
-        return { img: `/assets/${vid}.svg`, emoji: "💋", accent: "#f43f5e", isVip: true };
+        return { img: vipPortraitAssets[vid] || "/assets/chica_sexy.svg", emoji: "💋", accent: "#f43f5e", isVip: true };
       }
     }
-    const vipKeys = [
-      "vip_valen", "vip_cata", "vip_agustina",
-      "vip_sofi_fit", "vip_lola_dj", "vip_cami_cafe",
-      "vip_martu_vip", "vip_juli_art", "vip_clara_wine"
-    ];
-    for (const vk of vipKeys) {
+    for (const vk of Object.keys(vipPortraitAssets)) {
       if (id.includes(vk) && !s.includes("rami")) {
-        return { img: `/assets/${vk}.svg`, emoji: "💋", accent: "#f43f5e", isVip: true };
+        return { img: vipPortraitAssets[vk], emoji: "💋", accent: "#f43f5e", isVip: true };
       }
     }
 
@@ -2094,6 +2105,20 @@ const DialogueEngine = {
     if (s.includes("fili") || s.includes("capi")) return { img: null, emoji: "🧉", accent: "#38bdf8" };
     if (s.includes("ian")) return { img: null, emoji: "🏁", accent: "#ec4899" };
     if (s.includes("duende") || s.includes("miguel")) return { img: "/assets/duende_miguel.svg", emoji: "🧝", accent: "#4ade80" };
+    if (s.includes("caballero") || s.includes("armadura")) return { img: null, emoji: "🛡️", accent: "#facc15" };
+    if (s.includes("cucú") || s.includes("cucu")) return { img: null, emoji: "🐦", accent: "#f59e0b" };
+    if (s.includes("hermano") || s.includes("hermana") || s.includes("abad")) return { img: "/assets/mago_esteban.svg", emoji: "🎵", accent: "#a855f7" };
+    if (s.includes("parrillero") || s.includes("asador")) return { img: null, emoji: "🥩", accent: "#ef4444" };
+    if (s.includes("tanguer")) return { img: null, emoji: "💃", accent: "#f43f5e" };
+    if (s.includes("barista") || s.includes("mozo")) return { img: null, emoji: "☕", accent: "#d97706" };
+    if (s.includes("taxista") || s.includes("tachero") || s.includes("kiosquero")) return { img: null, emoji: "🚕", accent: "#facc15" };
+    if (s.includes("trapito")) return { img: null, emoji: "🦺", accent: "#a3e635" };
+    if (s.includes("guapo") || s.includes("compadrito")) return { img: null, emoji: "🎩", accent: "#ef4444" };
+    if (s.includes("pibe") || s.includes("bombonera") || s.includes("arquero") || s.includes("boca")) return { img: null, emoji: "⚽", accent: "#facc15" };
+    if (s.includes("influencer") || s.includes("crypto")) return { img: null, emoji: "📱", accent: "#ec4899" };
+    if (s.includes("agus") || s.includes("rochi") || s.includes("porteña") || s.includes("sofi")) {
+      return { img: "/assets/chica_sexy.svg", emoji: "💋", accent: "#f472b6", isVip: true };
+    }
     if (s.includes("productor")) return { img: null, emoji: "🕶️", accent: "#eab308" };
     return { img: null, emoji: "💬", accent: "#ffb703" };
   },
@@ -2125,10 +2150,16 @@ const DialogueEngine = {
       const pInfo = this.resolveSpeakerPortrait(currentLine.speaker, this.currentNpcId);
       portraitWrap.style.borderColor = pInfo.accent || "#ffb703";
       if (pInfo.img) {
+        portraitImg.onerror = () => {
+          portraitImg.style.display = "none";
+          portraitEmoji.textContent = pInfo.emoji || "💬";
+          portraitEmoji.style.display = "flex";
+        };
         portraitImg.src = pInfo.img;
         portraitImg.style.display = "block";
         portraitEmoji.style.display = "none";
       } else {
+        portraitImg.onerror = null;
         portraitImg.style.display = "none";
         portraitEmoji.textContent = pInfo.emoji || "💬";
         portraitEmoji.style.display = "flex";
@@ -2513,25 +2544,25 @@ const DialogueEngine = {
       if (window.hasSpeedForGian && window.npcFavors && window.npcFavors.favor_gian_speed === "accepted") {
         window.hasSpeedForGian = false;
         window.npcFavors.favor_gian_speed = "completed";
-        if (window.QuestSystem) window.QuestSystem.addOrtizas(45, false);
+        if (window.QuestSystem) window.QuestSystem.addOrtizas(30, false);
         if (window.AudioEngine) window.AudioEngine.play("coin");
-        if (window.showNotification) window.showNotification("⚡ ¡Favor de Gian completado! +45 Ortizas 💸");
+        if (window.showNotification) window.showNotification("⚡ ¡Favor de Gian completado! +30 Ortizas 💸");
       }
     } else if (finishedId === "favor_nico_deliver") {
       const kills = Math.max((window.CombatSystem && window.CombatSystem.tutorialZombiesKilled) || 0, window.nicoPlazaKillsProgress || 0);
       if (kills >= 3 && window.npcFavors && window.npcFavors.favor_nico_plaza === "accepted") {
         window.npcFavors.favor_nico_plaza = "completed";
-        if (window.QuestSystem) window.QuestSystem.addOrtizas(50, false);
+        if (window.QuestSystem) window.QuestSystem.addOrtizas(35, false);
         if (window.AudioEngine) window.AudioEngine.play("coin");
-        if (window.showNotification) window.showNotification("💻 ¡Favor de Nico completado! +50 Ortizas 💸");
+        if (window.showNotification) window.showNotification("💻 ¡Favor de Nico completado! +35 Ortizas 💸");
       }
     } else if (finishedId === "favor_paco_deliver") {
       if (window.hasMilanesaForPaco && window.npcFavors && window.npcFavors.favor_paco_milanese === "accepted") {
         window.hasMilanesaForPaco = false;
         window.npcFavors.favor_paco_milanese = "completed";
-        if (window.QuestSystem) window.QuestSystem.addOrtizas(45, false);
+        if (window.QuestSystem) window.QuestSystem.addOrtizas(30, false);
         if (window.AudioEngine) window.AudioEngine.play("coin");
-        if (window.showNotification) window.showNotification("🥪 ¡Favor de Paco completado! +45 Ortizas 💸");
+        if (window.showNotification) window.showNotification("🥪 ¡Favor de Paco completado! +30 Ortizas 💸");
       }
     } else if (finishedId === "nico_pid_challenge_start") {
       if (window.BossSystem) {

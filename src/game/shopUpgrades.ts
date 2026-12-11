@@ -108,9 +108,9 @@ export interface PassiveTierSpec {
 
 export const FACHA_TIERS: PassiveTierSpec[] = [
   { level: 0, title: "Look de Barrio", cost: 0, benefit: "Sin bonus VIP extra" },
-  { level: 1, title: "Remera Fachera", cost: 45, benefit: "+15% Ortizas en conquistas VIP" },
-  { level: 2, title: "Lentes de Costanera", cost: 90, benefit: "+30% Ortizas VIP y mejor primera impresión" },
-  { level: 3, title: "Perfume & Reloj VIP", cost: 150, benefit: "+45% Ortizas VIP y +1 margen ante tropiezos" }
+  { level: 1, title: "Remera Fachera", cost: 45, benefit: "+8% Ortizas en conquistas VIP" },
+  { level: 2, title: "Lentes de Costanera", cost: 90, benefit: "+16% Ortizas VIP y mejor primera impresión" },
+  { level: 3, title: "Perfume & Reloj VIP", cost: 150, benefit: "+24% Ortizas VIP y +1 margen ante tropiezos" }
 ];
 
 export const BOTINES_TIERS: PassiveTierSpec[] = [
@@ -225,7 +225,7 @@ export function purchasePassiveUpgrade(
 
 export function getFachaMultiplier(fachaLevel: number): number {
   const lv = Math.max(0, Math.min(3, Math.floor(fachaLevel || 0)));
-  return 1 + lv * 0.15;
+  return 1 + lv * 0.08;
 }
 
 export function getBotinesBonuses(botinesLevel: number): { dribbleMult: number; powerMult: number } {

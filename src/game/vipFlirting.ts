@@ -72,15 +72,15 @@ export function applyVipChoice(
 export function evaluateVipOutcome(
   state: VipConversationState,
   rewardScale: { jackpot: number; good: number; loss: number } = {
-    jackpot: 55,
-    good: 22,
-    loss: -18
+    jackpot: 26,
+    good: 12,
+    loss: -12
   },
   fachaLevel = 0
 ): VipOutcomeResult {
   const { rapport, tension, missteps } = state;
   const effectiveMissteps = fachaLevel >= 3 ? Math.max(0, missteps - 1) : missteps;
-  const fachaMult = 1 + Math.max(0, Math.min(3, fachaLevel)) * 0.15;
+  const fachaMult = 1 + Math.max(0, Math.min(3, fachaLevel)) * 0.08;
   const totalScore = rapport * 1.15 + tension * 1.25 - effectiveMissteps * 2.35;
 
   // Reactance / awkward social failure

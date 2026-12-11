@@ -23,7 +23,7 @@ export const NPC_FAVORS: Record<FavorId, FavorDefinition> = {
     senderName: "Gian 🎬",
     senderAvatar: "🎬",
     chatId: "favor_gian_speed",
-    rewardOrtizas: 45,
+    rewardOrtizas: 30,
     summary: "Llevarle un Speed helado (o rescatarlo despierto) a la Casa de Gian"
   },
   favor_nico_plaza: {
@@ -31,7 +31,7 @@ export const NPC_FAVORS: Record<FavorId, FavorDefinition> = {
     senderName: "Nico 💻",
     senderAvatar: "💻",
     chatId: "favor_nico_plaza",
-    rewardOrtizas: 50,
+    rewardOrtizas: 35,
     summary: "Bajar 3 zombies en la Plaza del Cucú y pasarle el reporte a Nico"
   },
   favor_paco_milanese: {
@@ -39,7 +39,7 @@ export const NPC_FAVORS: Record<FavorId, FavorDefinition> = {
     senderName: "Paco Bichordo 🏍️",
     senderAvatar: "🏍️",
     chatId: "favor_paco_milanese",
-    rewardOrtizas: 45,
+    rewardOrtizas: 30,
     summary: "Conseguirle un Sánguche de Milanesa de Firenze a Paco en la cuadra"
   }
 };

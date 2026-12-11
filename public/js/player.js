@@ -137,6 +137,11 @@ const Player = {
       window.TransitionSystem.trigger(8, 12, 5, () => {
         console.log("Left the Clinic!");
       });
+    } else if (MapSystem.currentMapId === 16 && tileType === 2) {
+      // Step on exit mat of Zebra Electro Party (Map 16) -> Return cleanly to Plaza del Cucú (Map 5)
+      window.TransitionSystem.trigger(5, 7, 6, () => {
+        console.log("Left Zebra Electro Party!");
+      });
     }
   },
 
@@ -663,6 +668,10 @@ const Player = {
         case "2":
         case "3":
         case "4":
+        case "5":
+        case "6":
+        case "7":
+        case "8":
           if (window.CombatSystem && window.CombatSystem.selectWeapon) {
             window.CombatSystem.selectWeapon(parseInt(key, 10) - 1);
           }
@@ -715,12 +724,14 @@ const Player = {
       }, { passive: true });
 
       container.addEventListener("touchend", (e) => {
-        if (window.isShopping) return;
+        if (window.isShopping || window.isMenuOpen || window.isPhoneActive) return;
         // If it was just a tap and not a swipe, handle interaction/advance
         if (!this.isSwipeTriggered) {
-          // Check if we tapped on the dialogue choices box to avoid double tap registering
-          const tappedChoice = e.target.closest(".dialogue-choice-btn");
-          if (tappedChoice) return;
+          // Ignore taps on dialogue choices, HUD buttons, or phone overlays
+          const tappedUi = e.target && e.target.closest
+            ? e.target.closest(".dialogue-choice-btn, button, #hud-top, #retro-phone-container, #weapon-hud")
+            : null;
+          if (tappedUi) return;
 
           if (DialogueEngine.active) {
             DialogueEngine.advance();
@@ -730,12 +741,14 @@ const Player = {
 
       // Support mouse clicks as fallback taps for mixed desktop/tablet touch environments
       container.addEventListener("click", (e) => {
-        if (window.isShopping) return;
+        if (window.isShopping || window.isMenuOpen || window.isPhoneActive) return;
         // Only run for mouse clicks, touch registers on touchend
         if (e.pointerType === "touch" || (e.clientX === 0 && e.clientY === 0)) return;
         
-        const tappedChoice = e.target.closest(".dialogue-choice-btn");
-        if (tappedChoice) return;
+        const tappedUi = e.target && e.target.closest
+          ? e.target.closest(".dialogue-choice-btn, button, #hud-top, #retro-phone-container, #weapon-hud")
+          : null;
+        if (tappedUi) return;
 
         if (DialogueEngine.active) {
           DialogueEngine.advance();

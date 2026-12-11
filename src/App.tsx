@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GIRL_CHATS, GirlChatChoice, GirlChatDefinition, GirlChatProgress } from "./data/girlChats";
 import { CucuBounceGame } from "./components/CucuBounceGame";
 import { MiguelHeistOverlay } from "./components/MiguelHeistOverlay";
+import { BuenosAiresMinigame } from "./components/BuenosAiresMinigame";
+import { BaMinigameMode } from "./game/buenosAiresGames";
 import {
   BOTINES_TIERS,
   CONSUMABLES,
@@ -147,7 +149,7 @@ const FAVOR_PITCHES: Record<
 > = {
   favor_gian_speed: {
     opening:
-      "RAMI SOCORRO 💀 Llevo 28 horas editando un TikTok y me estoy desmayando sobre la placa de video. Comprame un Speed helado en Firenze y traémelo a casa que te tiro 45 Ortizas cash.",
+      "RAMI SOCORRO 💀 Llevo 28 horas editando un TikTok y me estoy desmayando sobre la placa de video. Comprame un Speed helado en Firenze y traémelo a casa que te tiro 30 Ortizas cash.",
     acceptRami: "Aguantá vivo, zombie de Premiere. Paso por Firenze y te llevo combustible.",
     acceptNpc: "¡SOS MI HÉROE AEROESPACIAL! Traelo bien frío o te dedico un Reel bardeándote la frente.",
     roastRami: "Tomate un mate cocido y dormí como un ser humano normal, fantasma.",
@@ -155,7 +157,7 @@ const FAVOR_PITCHES: Record<
   },
   favor_nico_plaza: {
     opening:
-      "Che Rami, los zombies de la Plaza del Cucú me están colgando el Wi-Fi del laboratorio y no puedo compilar. Bajate 3 en la plaza y pasate por casa que te pago 50 Ortizas limpias.",
+      "Che Rami, los zombies de la Plaza del Cucú me están colgando el Wi-Fi del laboratorio y no puedo compilar. Bajate 3 en la plaza y pasate por casa que te pago 35 Ortizas limpias.",
     acceptRami: "Dale maestro, voy al Cucú a repartir bifes y paso a cobrar.",
     acceptNpc: "Crack absoluto. El conteo ya arrancó, cuando bajes 3 caé por el Puente Oeste y cobrás.",
     roastRami: "¿Por qué no les tirás un cable Ethernet vos, gordo compu?",
@@ -163,11 +165,11 @@ const FAVOR_PITCHES: Record<
   },
   favor_paco_milanese: {
     opening:
-      "Eu Rami... no me descanses pero me morí de hambre haciendo guardia en la cuadra. Comprame un Sánguche de Milanesa en Firenze y te pago 45 Ortizas (sin patada voladora incluida).",
+      "Eu Rami... no me descanses pero me morí de hambre haciendo guardia en la cuadra. Comprame un Sánguche de Milanesa en Firenze y te pago 30 Ortizas (sin patada voladora incluida).",
     acceptRami: "Mirá que sos pesado eh... te llevo el sánguche pero pagame sin chistar.",
     acceptNpc: "¡Esooo! Con mayonesa y sin verdura que me da alergia. Te espero en la cuadra, fenómeno.",
     roastRami: "Caminá media cuadra vos, vago de mierda, que Firenze está a 10 metros.",
-    roastNpc: "Jajaja pará un poco padreador, me duele la rodilla de la última pelea. Si te pinta la changa aceptá y ganás 45."
+    roastNpc: "Jajaja pará un poco padreador, me duele la rodilla de la última pelea. Si te pinta la changa aceptá y ganás 30."
   }
 };
 
@@ -182,23 +184,23 @@ interface MapNode {
 }
 
 const MAP_NODES: MapNode[] = [
-  { id: 1, short: "🏠 Casa", name: "Dormitorio de Rami", npc: "Cama para descansar", route: "Puerta ↔ Cuadra", tx: 7, ty: 7 },
+  { id: 1, short: "🏠 Casa", name: "Dormitorio de Rami", npc: "Cama para descansar", route: "Puerta ↔ Cuadra", tx: 5, ty: 7 },
   { id: 2, short: "🏘️ Cuadra", name: "Cuadra de Rami", npc: "Abuela / Paco / Sanguchería", route: "Oeste: Firenze · Sur: Costanera", tx: 7, ty: 8 },
-  { id: 6, short: "🥪 Firenze", name: "Sanguchería Firenze", npc: "Mamá de Gian (Curación & Crypto)", route: "Puerta Norte de la Cuadra", tx: 7, ty: 9 },
+  { id: 6, short: "🥪 Firenze", name: "Sanguchería Firenze", npc: "Mamá de Gian (Curación & Crypto)", route: "Puerta Norte de la Cuadra", tx: 3, ty: 6 },
   { id: 3, short: "🌊 Costanera", name: "La Costanera", npc: "Lago San Roque / Caminantes", route: "Este: Peatonal · Sur: Plaza · Oeste: Terminal", tx: 7, ty: 8 },
-  { id: 4, short: "🍻 Peatonal", name: "La Peatonal", npc: "Dany / Sol / Sofía", route: "Oeste ↔ Costanera", tx: 7, ty: 7 },
+  { id: 4, short: "🍻 Peatonal", name: "La Peatonal", npc: "Dany / Sol / Sofía", route: "Oeste ↔ Costanera", tx: 6, ty: 7 },
   { id: 9, short: "🚌 Terminal", name: "La Terminal (Ian)", npc: "Ian 110cc (Carrera)", route: "Solo conecta al Este con Costanera", tx: 7, ty: 7 },
   { id: 5, short: "⛲ Cucú", name: "Plaza del Cucú", npc: "Fili / Zombies / Fiesta Zebra", route: "Puerta: Ciber · Sur: Arístides", tx: 7, ty: 8 },
-  { id: 7, short: "💻 Ciber", name: "El Ciber", npc: "Capi / PC Tubolux (Minijuego)", route: "Salida ↔ Plaza del Cucú", tx: 7, ty: 9 },
+  { id: 7, short: "💻 Ciber", name: "El Ciber", npc: "Capi / PC Tubolux (Minijuego)", route: "Salida ↔ Plaza del Cucú", tx: 3, ty: 6 },
   { id: 8, short: "🎸 Arístides", name: "Calle Arístides", npc: "Nacho / Clínica / Puentes", route: "O: Puente O · E: Puente E · S: Puente S", tx: 7, ty: 7 },
-  { id: 17, short: "🏥 Clínica", name: "Clínica Médica", npc: "Guardia médica (Cura HP)", route: "Entrada en Arístides", tx: 7, ty: 9 },
+  { id: 17, short: "🏥 Clínica", name: "Clínica Médica", npc: "Guardia médica (Cura HP)", route: "Entrada en Arístides", tx: 3, ty: 6 },
   { id: 10, short: "🌉 Pte. O", name: "Puente Oeste", npc: "Horda / Emboscadas", route: "Arístides ↔ Casa de Nico", tx: 7, ty: 7 },
   { id: 13, short: "🛸 Nico", name: "Casa de Nico", npc: "Nico (PID) · Parada a Córdoba", route: "Este ↔ Puente Oeste", tx: 7, ty: 7 },
   { id: 12, short: "🌉 Pte. E", name: "Puente Este", npc: "Horda / Emboscadas", route: "Arístides ↔ Casa de Gian", tx: 7, ty: 7 },
   { id: 14, short: "🌀 Gian", name: "Casa de Gian", npc: "Gian (EigenFlow) · Parada a Córdoba", route: "Oeste ↔ Puente Este", tx: 7, ty: 7 },
   { id: 11, short: "🌉 Pte. S", name: "Puente Sur", npc: "Horda / Emboscadas", route: "Arístides ↔ Cancha de Emmy", tx: 7, ty: 7 },
   { id: 15, short: "⚽ Emmy", name: "Cancha de Emmy", npc: "Emi DT (Copa Carlos Paz Futsal)", route: "Norte ↔ Puente Sur", tx: 7, ty: 6 },
-  { id: 16, short: "🎧 Zebra", name: "Fiesta Electro", npc: "Kari y el cierre (500 Ortizas)", route: "Reloj del Cucú con 500 Ortizas", tx: 7, ty: 9 }
+  { id: 16, short: "🎧 Zebra", name: "Fiesta Electro", npc: "Kari y el cierre (500 Ortizas)", route: "Reloj del Cucú con 500 Ortizas", tx: 5, ty: 7 }
 ];
 
 const CORDOBA_NODES: MapNode[] = [
@@ -213,9 +215,9 @@ const CORDOBA_NODES: MapNode[] = [
 
 const BSAS_NODES: MapNode[] = [
   { id: 26, short: "🏛️ Rosada", name: "Casa Rosada (Buenos Aires)", npc: "🦁 Presidente Javier Milei · Ceremonia Nacional", route: "Oeste: Av. 9 de Julio & Obelisco", tx: 7, ty: 11 },
-  { id: 30, short: "🗼 Obelisco", name: "Av. 9 de Julio & Obelisco", npc: "💋 Sofi (Porteña VIP) · Kiosquero · Artistas", route: "Este: Rosada · Norte: Palermo · Sur: Caminito", tx: 7, ty: 8 },
-  { id: 31, short: "🌿 Palermo", name: "Palermo Soho & Bosques", npc: "☕ Cafés · DJs · Hipsters y emprendedores", route: "Sur: Av. 9 de Julio & Obelisco", tx: 7, ty: 11 },
-  { id: 32, short: "🎨 Caminito", name: "Caminito & La Boca", npc: "🥩 Parrillero (Cura gratis) · Tango & Bombonera", route: "Norte: Av. 9 de Julio & Obelisco", tx: 7, ty: 3 }
+  { id: 30, short: "🗼 Obelisco", name: "Av. 9 de Julio & Obelisco", npc: "🚕 Juego 9 de Julio · 🦺 Pelea Trapito · 💕 Sofi VIP", route: "Este: Rosada · Norte: Palermo · Sur: Caminito", tx: 7, ty: 8 },
+  { id: 31, short: "🌿 Palermo", name: "Palermo Soho & Bosques", npc: "🥊 Pelea Barista & Hipsters · 📱 Crypto-Bro", route: "Sur: Av. 9 de Julio & Obelisco", tx: 7, ty: 11 },
+  { id: 32, short: "🎨 Caminito", name: "Caminito & La Boca", npc: "⚽ Penales Boca · 🥊 Pelea Guapo · 🥩 Chori Gratis", route: "Norte: Av. 9 de Julio & Obelisco", tx: 7, ty: 3 }
 ];
 
 function isGirlChatUnlocked(girlId: string, f: ProgressFlags): boolean {
@@ -409,6 +411,7 @@ export default function App() {
   });
 
   const [mayorBackupRemSec, setMayorBackupRemSec] = useState(0);
+  const [baMinigameMode, setBaMinigameMode] = useState<BaMinigameMode | null>(null);
 
   // Tick Mayor Police Backup cooldown live only while active
   useEffect(() => {
@@ -476,7 +479,7 @@ export default function App() {
         lastMayorTaxDay: Number(w.lastMayorTaxDay || 0),
         danyOutOfTownState: Number(w.danyOutOfTownState || 0),
         danyCarQuestState: Number(w.danyCarQuestState || 0),
-        danyCordobaDone: !!w.danyCordobaDone,
+        danyCordobaDone: !!(w.danyRomanceCompleted || w.danyCordobaDone),
         elonIntroSeen: !!w.elonIntroSeen,
         npcFavors: w.npcFavors && typeof w.npcFavors === "object" ? { ...w.npcFavors } : {},
         cordobaUnlocked: !!w.cordobaUnlocked,
@@ -652,6 +655,43 @@ export default function App() {
       delete w.getVipReputationStats;
     };
   }, [vipRank]);
+
+  // Listen for Buenos Aires arcade minigame launch events from expansion.js
+  useEffect(() => {
+    const onOpenBaGame = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ mode?: BaMinigameMode }>).detail;
+      if (detail?.mode === "obelisco_crossing" || detail?.mode === "caminito_penalties") {
+        setBaMinigameMode(detail.mode);
+      }
+    };
+    window.addEventListener("cp-open-ba-game", onOpenBaGame);
+    return () => window.removeEventListener("cp-open-ba-game", onOpenBaGame);
+  }, []);
+
+  const handleBaMinigameComplete = useCallback(
+    (won: boolean, rewardOrtizas: number) => {
+      if (!won || !baMinigameMode) return;
+      const w = window as any;
+      if (baMinigameMode === "obelisco_crossing") {
+        w.baObeliscoGameWon = true;
+      } else {
+        w.baPenalesGameWon = true;
+      }
+      if (rewardOrtizas > 0 && w.QuestSystem) {
+        w.QuestSystem.addOrtizas(rewardOrtizas, false);
+        if (w.AudioEngine) w.AudioEngine.play("register");
+        if (w.showNotification) {
+          w.showNotification(
+            baMinigameMode === "obelisco_crossing"
+              ? `🚕 ¡Cruzaste la 9 de Julio como un campeón! +${rewardOrtizas} Ortizas 🏆`
+              : `⚽ ¡Ganaste la tanda de penales en Caminito! +${rewardOrtizas} Ortizas 🏆`
+          );
+        }
+      }
+      if (w.syncGameHUD) w.syncGameHUD();
+    },
+    [baMinigameMode]
+  );
 
   // Expose Duende Miguel pickpocket heist trigger to expansion.js
   useEffect(() => {
@@ -1838,9 +1878,11 @@ export default function App() {
               <button
                 id="fullscreen-btn"
                 onClick={triggerFullscreen}
+                aria-label="Pantalla completa"
+                title="Pantalla completa"
                 className="!m-0"
               >
-                ⛶ COMPLETA
+                ⛶<span className="hidden sm:inline"> COMPLETA</span>
               </button>
             </div>
             {hasCellphone && (
@@ -1848,7 +1890,7 @@ export default function App() {
                 id="phone-trigger-btn"
                 onClick={() => triggerPhone(true)}
               >
-                <span>📱 CELULAR</span>
+                <span>📱<span className="hidden sm:inline"> CELULAR</span></span>
                 {unreadCount > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold leading-none border border-black">
                     {unreadCount}
@@ -1859,19 +1901,19 @@ export default function App() {
           </div>
 
           {/* Top-Right Stats Cluster */}
-          <div className="flex flex-col items-end gap-1.5 pointer-events-auto shrink-0">
-            <div id="hud-top">
+          <div className="flex flex-col items-end gap-1.5 pointer-events-auto max-w-[65vw] sm:max-w-none">
+            <div id="hud-top" className="flex-wrap justify-end">
               {flags.isMayorOfCarlosPaz && (
                 <span
-                  className="font-sans text-[11px] font-black text-slate-950 px-2 py-0.5 border border-yellow-200 rounded-md bg-gradient-to-r from-amber-400 to-yellow-300 inline-flex items-center tracking-wide whitespace-nowrap shadow-sm"
+                  className="font-sans text-[11px] font-black text-slate-950 px-1.5 sm:px-2 py-0.5 border border-yellow-200 rounded-md bg-gradient-to-r from-amber-400 to-yellow-300 inline-flex items-center tracking-wide whitespace-nowrap shadow-sm"
                   title="Intendente de Facto de Villa Carlos Paz (+40 Max HP, +25% Daño, 40% OFF, +45 Ortizas/día, 🚓 Refuerzos Policiales)"
                 >
-                  👑 INTENDENTE
+                  👑 <span className="hidden sm:inline">INTENDENTE</span><span className="sm:hidden">INT.</span>
                 </span>
               )}
               <span
                 id="hud-time-of-day"
-                className="font-sans text-xs font-extrabold text-yellow-200 px-2 py-0.5 border border-[#ffa200] rounded-md bg-black/65 inline-flex items-center tracking-wide whitespace-nowrap"
+                className="font-sans text-[11px] sm:text-xs font-extrabold text-yellow-200 px-1.5 sm:px-2 py-0.5 border border-[#ffa200] rounded-md bg-black/65 inline-flex items-center tracking-wide whitespace-nowrap"
               >
                 🌞 DÍA 1
               </span>
@@ -1883,7 +1925,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
               {flags.isMayorOfCarlosPaz && flags.isCombatUnlocked && (
                 <>
                   <button
@@ -1893,21 +1935,21 @@ export default function App() {
                       setMayorBackupRemSec(rem);
                     }}
                     disabled={mayorBackupRemSec > 0}
-                    className={`min-h-[30px] px-2.5 py-1 font-sans text-[11px] font-extrabold border-2 outline outline-2 outline-black rounded-lg shadow-md transition whitespace-nowrap ${
+                    className={`min-h-[30px] px-2 sm:px-2.5 py-1 font-sans text-[11px] font-extrabold border-2 outline outline-2 outline-black rounded-lg shadow-md transition whitespace-nowrap ${
                       mayorBackupRemSec > 0
                         ? "text-slate-300 bg-slate-800 border-slate-500 cursor-not-allowed opacity-80"
                         : "text-sky-100 bg-gradient-to-b from-blue-700 to-indigo-900 border-sky-300 hover:brightness-110 active:scale-95 cursor-pointer"
                     }`}
                     title="Poder de Intendente: Llamar 2 Policías Aliados por 25s (Recarga 75s)"
                   >
-                    {mayorBackupRemSec > 0 ? `🚓 ${mayorBackupRemSec}s` : "🚓 REFUERZOS"}
+                    {mayorBackupRemSec > 0 ? `🚓 ${mayorBackupRemSec}s` : <>🚓<span className="hidden sm:inline"> REFUERZOS</span></>}
                   </button>
                   <button
                     onClick={() => (window as any).CombatSystem?.triggerMayorCurfew()}
-                    className="min-h-[30px] px-2.5 py-1 font-sans text-[11px] font-extrabold text-amber-100 bg-gradient-to-b from-amber-700 to-amber-900 border-2 border-amber-300 outline outline-2 outline-black rounded-lg shadow-md hover:brightness-110 active:scale-95 transition cursor-pointer whitespace-nowrap"
+                    className="min-h-[30px] px-2 sm:px-2.5 py-1 font-sans text-[11px] font-extrabold text-amber-100 bg-gradient-to-b from-amber-700 to-amber-900 border-2 border-amber-300 outline outline-2 outline-black rounded-lg shadow-md hover:brightness-110 active:scale-95 transition cursor-pointer whitespace-nowrap"
                     title="Poder de Intendente: Decreto de Toque de Queda (Aturde y daña a todos los enemigos cercanos)"
                   >
-                    🚨 DECRETO
+                    🚨<span className="hidden sm:inline"> DECRETO</span>
                   </button>
                 </>
               )}
@@ -3544,6 +3586,19 @@ export default function App() {
             playerOrtizas={miguelStartOrtizas}
             onStolen={handleMiguelStolen}
             onFinish={handleMiguelFinish}
+          />
+        )}
+
+        {baMinigameMode && (
+          <BuenosAiresMinigame
+            mode={baMinigameMode}
+            alreadyWon={
+              baMinigameMode === "obelisco_crossing"
+                ? Boolean((window as any).baObeliscoGameWon)
+                : Boolean((window as any).baPenalesGameWon)
+            }
+            onComplete={handleBaMinigameComplete}
+            onClose={() => setBaMinigameMode(null)}
           />
         )}
 

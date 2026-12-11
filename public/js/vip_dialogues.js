@@ -18,7 +18,7 @@
       speaker: "Valentina",
       preferredStyle: "sincere",
       whatsappId: "girl_vip_valen",
-      rewards: { jackpot: 55, good: 22, loss: -18 },
+      rewards: { jackpot: 26, good: 12, loss: -12 },
       reminders: {
         jackpot: [
           { speaker: "Valentina", text: "Me quedó dando vueltas la charla de recién. Cuando aflojes con tus vueltas por Carlos Paz, escribime que seguimos ese vino." }
@@ -386,7 +386,7 @@
       speaker: "Catalina",
       preferredStyle: "playful",
       whatsappId: "girl_vip_cata",
-      rewards: { jackpot: 60, good: 24, loss: -20 },
+      rewards: { jackpot: 28, good: 13, loss: -12 },
       reminders: {
         jackpot: [
           { speaker: "Catalina", text: "Sigo riéndome de nuestra apuesta, Rami. Revisá el WhatsApp cuando puedas que te dejé un mensaje." }
@@ -698,7 +698,7 @@
       speaker: "Agustina",
       preferredStyle: "physical",
       whatsappId: "girl_vip_agustina",
-      rewards: { jackpot: 65, good: 25, loss: -22 },
+      rewards: { jackpot: 30, good: 14, loss: -14 },
       reminders: {
         jackpot: [
           { speaker: "Agustina", text: "Te quedó pendiente ese brindis privado, Ramiro. Mirá tu WhatsApp cuando te liberes." }
@@ -1033,7 +1033,7 @@
       speaker: "Sofi",
       preferredStyle: "playful",
       whatsappId: "girl_vip_sofi_fit",
-      rewards: { jackpot: 52, good: 20, loss: -16 },
+      rewards: { jackpot: 24, good: 11, loss: -10 },
       reminders: {
         jackpot: [
           { speaker: "Sofi", text: "Me quedó alta energía después de cruzarte, Rami. Revisá el WhatsApp que te dejé la propuesta del trote." }
@@ -1349,7 +1349,7 @@
       speaker: "Lola",
       preferredStyle: "physical",
       whatsappId: "girl_vip_lola_dj",
-      rewards: { jackpot: 62, good: 24, loss: -20 },
+      rewards: { jackpot: 29, good: 13, loss: -13 },
       reminders: {
         jackpot: [
           { speaker: "Lola", text: "Te dejé pase de cabina en el WhatsApp, Rami. Cuando aflojes con la calle, vení a escuchar el cierre." }
@@ -1664,7 +1664,7 @@
       speaker: "Camila",
       preferredStyle: "sincere",
       whatsappId: "girl_vip_cami_cafe",
-      rewards: { jackpot: 54, good: 21, loss: -16 },
+      rewards: { jackpot: 25, good: 12, loss: -11 },
       reminders: {
         jackpot: [
           { speaker: "Camila", text: "Te guardé un grano especial de Colombia, Rami. Revisá tu WhatsApp cuando puedas." }
@@ -1979,7 +1979,7 @@
       speaker: "Martina",
       preferredStyle: "playful",
       whatsappId: "girl_vip_martu_vip",
-      rewards: { jackpot: 64, good: 25, loss: -20 },
+      rewards: { jackpot: 30, good: 14, loss: -13 },
       reminders: {
         jackpot: [
           { speaker: "Martina", text: "Me hiciste reír más que toda la mesa del desfile. Chequeá el WhatsApp cuando te liberes." }
@@ -2294,7 +2294,7 @@
       speaker: "Juli",
       preferredStyle: "sincere",
       whatsappId: "girl_vip_juli_art",
-      rewards: { jackpot: 56, good: 22, loss: -17 },
+      rewards: { jackpot: 26, good: 12, loss: -11 },
       reminders: {
         jackpot: [
           { speaker: "Juli", text: "Sigo pensando en ese boceto que me inspiraste, Rami. Mirá el WhatsApp cuando puedas." }
@@ -2609,7 +2609,7 @@
       speaker: "Clara",
       preferredStyle: "physical",
       whatsappId: "girl_vip_clara_wine",
-      rewards: { jackpot: 60, good: 24, loss: -19 },
+      rewards: { jackpot: 28, good: 13, loss: -12 },
       reminders: {
         jackpot: [
           { speaker: "Clara", text: "Te reservé esa copa en la cava privada, Ramiro. Mirá tu WhatsApp cuando puedas." }
@@ -2924,7 +2924,7 @@
       nodePrefix: "ca_",
       preferredStyle: "playful",
       whatsappId: "girl_vip_cba_agus",
-      rewards: { jackpot: 45, good: 20, loss: -12 },
+      rewards: { jackpot: 24, good: 11, loss: -10 },
       reminders: {
         jackpot: [{ speaker: "Agus", text: "Che ingeniero, quedé re manija con tu charla del Buen Pastor. Revisá el WhatsApp 😉🥃" }],
         good: [{ speaker: "Agus", text: "Buena onda cruzarte por Nueva Córdoba, Rami. Si volvés por la facu chiflame." }],
@@ -3018,7 +3018,7 @@
       nodePrefix: "cc_",
       preferredStyle: "direct",
       whatsappId: "girl_vip_cba_cami",
-      rewards: { jackpot: 45, good: 20, loss: -12 },
+      rewards: { jackpot: 24, good: 11, loss: -10 },
       reminders: {
         jackpot: [{ speaker: "Cami", text: "Che piloto, quedó pendiente esa vuelta en skate por La Cañada. Mirá el WhatsApp 🛹🔥" }],
         good: [{ speaker: "Cami", text: "Qué buena onda tenés, Rami. Cuando pases por el Centro chiflame." }],
@@ -3100,7 +3100,7 @@
       nodePrefix: "cr_",
       preferredStyle: "flirty",
       whatsappId: "girl_vip_cba_rochi",
-      rewards: { jackpot: 48, good: 22, loss: -14 },
+      rewards: { jackpot: 26, good: 12, loss: -11 },
       reminders: {
         jackpot: [{ speaker: "Rochi", text: "Te guardé mesa en la terraza de Güemes, ingeniero. Mirá el WhatsApp 🍸✨" }],
         good: [{ speaker: "Rochi", text: "Qué bien la pasamos charlando en Güemes, Rami." }],
@@ -3179,7 +3179,7 @@
       nodePrefix: "bs_",
       preferredStyle: "playful",
       whatsappId: "girl_vip_ba_sofi",
-      rewards: { jackpot: 55, good: 24, loss: -15 },
+      rewards: { jackpot: 28, good: 13, loss: -12 },
       reminders: {
         jackpot: [{ speaker: "Sofi", text: "Me enamoró esa tonada cordobesa, Rami. Mirá el WhatsApp que te escribí desde Palermo 😉🗼" }],
         good: [{ speaker: "Sofi", text: "Qué buena onda cruzar un cordobés con estilo en la 9 de Julio!" }],
@@ -3351,7 +3351,7 @@
   function evaluateOutcome(st, rewards) {
     const facha = getFachaLevel();
     const effectiveMissteps = Math.max(0, st.missteps - (facha >= 3 ? 1 : 0));
-    const bonusMult = facha === 1 ? 1.15 : facha === 2 ? 1.3 : facha >= 3 ? 1.45 : 1.0;
+    const bonusMult = facha === 1 ? 1.08 : facha === 2 ? 1.16 : facha >= 3 ? 1.24 : 1.0;
     const totalScore = st.rapport * 1.15 + st.tension * 1.25 - effectiveMissteps * 2.4;
 
     if (effectiveMissteps >= 3 || totalScore <= -1.5 || (st.tension <= -2 && st.rapport <= 0)) {

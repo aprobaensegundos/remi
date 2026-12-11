@@ -1014,6 +1014,41 @@ window.resetFullGameState = function() {
   window.danyNextNightDay = 0;
   window.danyPhotoshootDay = 0;
   window.danyOutOfTownState = 0;
+  window.danyCarQuestState = 0;
+  window.danyCarModel = "";
+  window.danyRoadTripStage = 0;
+  window.danyRomanceCompleted = false;
+  window.danyRomanceVipBonus = 0;
+  window.danyCordobaDone = false;
+  window.uritorcoUnlocked = false;
+  window.uritorcoQuestState = 0;
+  window.npcFavors = {};
+  window.hasSpeedForGian = false;
+  window.hasMilanesaForPaco = false;
+  window.nicoPlazaKillsProgress = 0;
+  window.asambleaBattleWave = 0;
+  window.estebanPhase = 0;
+  window.finalBossActive = false;
+  window.finalBossStage = 0;
+  window.finalBossWeaponDropped = false;
+  window._palermoCryptoBroPaid = false;
+  window.baObeliscoFightWon = false;
+  window.baPalermoFightWon = false;
+  window.baCaminitoFightWon = false;
+  window.baObeliscoGameWon = false;
+  window.baPenalesGameWon = false;
+  window.activeBaFightZone = null;
+  window._ciberEarnedToday = 0;
+  window._emmyTrainingWinsToday = 0;
+  window._pacoFirstWinPaid = false;
+  window._pacoRematchFirstPaid = false;
+  window._pacoRematchRewardDay = 0;
+  window._nicoPidRewardPaid = false;
+  window._gianEigenPaid = false;
+  window._nachoWinPaid = false;
+  window._danyPhotoFirstPaid = false;
+  window._danyPhotoLastPaidDay = 0;
+  window._miguelBountyLastDay = 0;
   window.pacoFightCount = 0;
   window.isMayorOfCarlosPaz = false;
   window.lastMayorTaxDay = 0;
@@ -1062,6 +1097,8 @@ window.resetFullGameState = function() {
     window.CombatSystem.hazardZones = [];
     window.CombatSystem.alliedCops = [];
     window.CombatSystem.miguelChaser = null;
+    window.CombatSystem.cucuFlyover = null;
+    window.CombatSystem.finalBlowFlash = 0;
     window.CombatSystem.lastMayorBackupTime = 0;
     window.CombatSystem.shakeTimer = 0;
     window.CombatSystem.weapons = [
@@ -1079,6 +1116,8 @@ window.resetFullGameState = function() {
     window.CryptoSystem.criptogianOwned = 0;
     window.CryptoSystem.criptonicoTrend = 1;
     window.CryptoSystem.criptogianTrend = 1;
+    window.CryptoSystem.pendingHackAlerts = [];
+    window.CryptoSystem.nextHackDay = 4;
   }
 
   if (window.UpgradeSystem) {
@@ -1109,6 +1148,9 @@ const GameEngine = {
   canvas: null,
   ctx: null,
   lastTime: 0,
+  virtualWidth: 480,
+  virtualHeight: 320,
+  renderScale: 2,
   
   camera: {
     x: 0,
@@ -1137,8 +1179,8 @@ const GameEngine = {
       const rect = this.canvas.getBoundingClientRect();
       const screenX = e.clientX - rect.left;
       const screenY = e.clientY - rect.top;
-      const clickX = (screenX / (rect.width || 1)) * this.canvas.width;
-      const clickY = (screenY / (rect.height || 1)) * this.canvas.height;
+      const clickX = (screenX / (rect.width || 1)) * (this.virtualWidth || this.canvas.width);
+      const clickY = (screenY / (rect.height || 1)) * (this.virtualHeight || this.canvas.height);
 
       if (window.BossSystem && window.BossSystem.active) {
         window.BossSystem.handlePointerDown(clickX, clickY);
@@ -1173,8 +1215,8 @@ const GameEngine = {
         const rect = this.canvas.getBoundingClientRect();
         const screenX = e.clientX - rect.left;
         const screenY = e.clientY - rect.top;
-        const clickX = (screenX / (rect.width || 1)) * this.canvas.width;
-        const clickY = (screenY / (rect.height || 1)) * this.canvas.height;
+        const clickX = (screenX / (rect.width || 1)) * (this.virtualWidth || this.canvas.width);
+        const clickY = (screenY / (rect.height || 1)) * (this.virtualHeight || this.canvas.height);
         window.BossSystem.handlePointerMove(clickX, clickY);
         e.stopPropagation();
         e.preventDefault();
@@ -1250,7 +1292,7 @@ const GameEngine = {
     this.lastParentW = w;
     this.lastParentH = h;
     
-    // Choose virtual resolution for crisp pixel art scaling based on orientation
+    // Choose logical virtual resolution for consistent world framing
     let virtualW, virtualH;
     if (w < h) {
       // Portrait: Base scale on screen width to guarantee a clear visual grid
@@ -1261,12 +1303,22 @@ const GameEngine = {
       virtualH = 320;
       virtualW = Math.round(320 * (w / h));
     }
-    
-    this.canvas.width = virtualW;
-    this.canvas.height = virtualH;
+
+    // Supersample backing canvas to native display resolution so text, badges, and SVG sprites are razor-sharp
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const desiredScale = Math.max(2, (w / virtualW) * dpr);
+    const maxScaleByDim = Math.min(1920 / virtualW, 1280 / virtualH);
+    const renderScale = Math.max(1.5, Math.min(3, desiredScale, maxScaleByDim));
+
+    this.virtualWidth = virtualW;
+    this.virtualHeight = virtualH;
+    this.renderScale = renderScale;
+    this.canvas.width = Math.round(virtualW * renderScale);
+    this.canvas.height = Math.round(virtualH * renderScale);
 
     // Reset pixel-art rendering flags upon re-allocation of buffers
     if (this.ctx) {
+      this.ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
       this.ctx.imageSmoothingEnabled = false;
       this.ctx.mozImageSmoothingEnabled = false;
       this.ctx.webkitImageSmoothingEnabled = false;
@@ -1324,36 +1376,44 @@ const GameEngine = {
     this.camera.x += (targetCamX - this.camera.x) * 0.1;
     this.camera.y += (targetCamY - this.camera.y) * 0.1;
 
-    // Clamp camera within map bounds
+    // Clamp camera within map bounds using logical viewport dimensions
+    const viewW = this.virtualWidth || this.canvas.width;
+    const viewH = this.virtualHeight || this.canvas.height;
     const map = MapSystem.getActiveMap();
     const mapWidthInPx = map.width * TILE_SIZE;
     const mapHeightInPx = map.height * TILE_SIZE;
 
     // If map width fits fully inside canvas width, just center camera coordinates
-    if (mapWidthInPx < this.canvas.width) {
+    if (mapWidthInPx < viewW) {
       this.camera.x = mapWidthInPx / 2;
     } else {
-      const minCamX = this.canvas.width / 2;
-      const maxCamX = mapWidthInPx - this.canvas.width / 2;
+      const minCamX = viewW / 2;
+      const maxCamX = mapWidthInPx - viewW / 2;
       if (this.camera.x < minCamX) this.camera.x = minCamX;
       if (this.camera.x > maxCamX) this.camera.x = maxCamX;
     }
 
     // Similarly clamp height
-    if (mapHeightInPx < this.canvas.height) {
+    if (mapHeightInPx < viewH) {
       this.camera.y = mapHeightInPx / 2;
     } else {
-      const minCamY = this.canvas.height / 2;
-      const maxCamY = mapHeightInPx - this.canvas.height / 2;
+      const minCamY = viewH / 2;
+      const maxCamY = mapHeightInPx - viewH / 2;
       if (this.camera.y < minCamY) this.camera.y = minCamY;
       if (this.camera.y > maxCamY) this.camera.y = maxCamY;
     }
   },
 
   draw: function() {
+    const viewW = this.virtualWidth || this.canvas.width;
+    const viewH = this.virtualHeight || this.canvas.height;
+    const scale = this.renderScale || 1;
+    this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    this.ctx.imageSmoothingEnabled = false;
+
     // Clear whole canvas with solid carbon-black borders as preferred!
     this.ctx.fillStyle = "#0c0d14";
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.fillRect(0, 0, viewW, viewH);
 
     // Bypass standard map rendering when Boss Duel is active directly inside canvas!
     if (window.BossSystem && window.BossSystem.active) {
@@ -1372,41 +1432,41 @@ const GameEngine = {
     }
 
     // Draw Map grid centered around camera
-    MapSystem.drawTerrain(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height);
+    MapSystem.drawTerrain(this.ctx, this.camera.x, this.camera.y, viewW, viewH);
 
     // Draw retro spinning golden coins
     if (window.QuestSystem) {
-      window.QuestSystem.drawPickups(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height);
+      window.QuestSystem.drawPickups(this.ctx, this.camera.x, this.camera.y, viewW, viewH);
     }
 
     // Draw non-player characters BEHIND player
-    MapSystem.drawNpcs(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height, false);
+    MapSystem.drawNpcs(this.ctx, this.camera.x, this.camera.y, viewW, viewH, false);
 
     // Draw player in the foreground
-    Player.draw(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height);
+    Player.draw(this.ctx, this.camera.x, this.camera.y, viewW, viewH);
 
     // Draw non-player characters IN FRONT of player
-    MapSystem.drawNpcs(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height, true);
+    MapSystem.drawNpcs(this.ctx, this.camera.x, this.camera.y, viewW, viewH, true);
 
     // Draw active zombies, bullets/pebbles and floating text numbers
     if (window.CombatSystem) {
-      window.CombatSystem.draw(this.ctx, this.camera.x, this.camera.y, this.canvas.width, this.canvas.height);
+      window.CombatSystem.draw(this.ctx, this.camera.x, this.camera.y, viewW, viewH);
     }
 
     this.ctx.restore();
 
     // Draw Time of Day warm/cool filter lighting overlay
     if (window.TimeAndSpawnSystem) {
-      window.TimeAndSpawnSystem.drawOverlay(this.ctx, this.canvas.width, this.canvas.height);
+      window.TimeAndSpawnSystem.drawOverlay(this.ctx, viewW, viewH);
     }
 
     // Draw Fade transition overlay at absolute top layer
-    TransitionSystem.draw(this.ctx, this.canvas.width, this.canvas.height);
+    TransitionSystem.draw(this.ctx, viewW, viewH);
 
     // Warm, ambient sleep overlay blocking action view and coordinates till Rami awakes
     if (window.isRamiSleeping) {
       this.ctx.fillStyle = "rgba(7, 8, 14, 0.95)"; // Cozy dark shroud over the pixel scene
-      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.fillRect(0, 0, viewW, viewH);
 
       const bounce = Math.sin(Date.now() / 240) * 3.5;
       
@@ -1414,13 +1474,13 @@ const GameEngine = {
       this.ctx.fillStyle = "#ffb703";
       this.ctx.font = "8px 'Press Start 2P', monospace, sans-serif";
       this.ctx.textAlign = "center";
-      this.ctx.fillText("💤 Zzz...", this.canvas.width / 2, this.canvas.height / 2 - 12 + bounce);
+      this.ctx.fillText("💤 Zzz...", viewW / 2, viewH / 2 - 12 + bounce);
 
       // Sincere story status overlay details
       this.ctx.fillStyle = "#94a3b8";
       this.ctx.font = "6.5px 'Press Start 2P', monospace, sans-serif";
-      this.ctx.fillText("Rami está disociando profundamente", this.canvas.width / 2, this.canvas.height / 2 + 10);
-      this.ctx.fillText("en su cuarto...", this.canvas.width / 2, this.canvas.height / 2 + 20);
+      this.ctx.fillText("Rami está disociando profundamente", viewW / 2, viewH / 2 + 10);
+      this.ctx.fillText("en su cuarto...", viewW / 2, viewH / 2 + 20);
     }
   },
 
@@ -1848,12 +1908,12 @@ window.PoliceBattleEngine = {
           if (window.CombatSystem.updateHpBar) window.CombatSystem.updateHpBar();
         }
         if (window.QuestSystem) {
-          window.QuestSystem.ortizasCollected += 160; // Balanced major payout
+          window.QuestSystem.ortizasCollected += 95; // Balanced major payout
           if (window.updateQuestHUD) window.updateQuestHUD();
         }
         if (window.syncGameHUD) window.syncGameHUD();
         if (window.showNotification) {
-          window.showNotification("🏛️ ¡VICTORIA TOTAL! ¡Derrotaste al Comisario y sos INTENDENTE DE FACTO (+160 Ortizas, 140 HP, Refuerzos y 40% OFF)!");
+          window.showNotification("🏛️ ¡VICTORIA TOTAL! ¡Derrotaste al Comisario y sos INTENDENTE DE FACTO (+95 Ortizas, 140 HP, Refuerzos y 40% OFF)!");
         }
         setTimeout(() => {
           TransitionSystem.trigger(2, 7, 8, () => {
@@ -2505,8 +2565,10 @@ const CombatSystem = {
     else if (dir === "left") dx = -1;
     else if (dir === "right") dx = 1;
 
-    const offsetX = Math.floor(canvas.width / 2 - GameEngine.camera.x);
-    const offsetY = Math.floor(canvas.height / 2 - GameEngine.camera.y);
+    const viewW = GameEngine.virtualWidth || canvas.width;
+    const viewH = GameEngine.virtualHeight || canvas.height;
+    const offsetX = Math.floor(viewW / 2 - GameEngine.camera.x);
+    const offsetY = Math.floor(viewH / 2 - GameEngine.camera.y);
     const worldX = window.Player.x + 16 + dx * TILE_SIZE * 2.5;
     const worldY = window.Player.y + 16 + dy * TILE_SIZE * 2.5;
 
@@ -2552,6 +2614,12 @@ const CombatSystem = {
     this.hazardZones = [];
     this.miguelChaser = null;
     this.shakeTimer = 0;
+    if (mapId !== 27 && mapId !== 29) window.estebanPhase = 0;
+    if (mapId !== 28) window.asambleaBattleWave = 0;
+    if (mapId !== 34) {
+      window.finalBossActive = false;
+      window.finalBossStage = 0;
+    }
     const now = Date.now();
     if (Array.isArray(this.alliedCops) && this.alliedCops.length > 0) {
       this.alliedCops = this.alliedCops
@@ -2695,6 +2763,12 @@ const CombatSystem = {
     const isCentinelaSillon = type === 'centinela_sillon';
     const isCuervoCucu = type === 'cuervo_cucu';
     const isEcoExcusa = type === 'eco_excusa';
+    const isMotoBa = type === 'motochorro_ba';
+    const isTrapitoBoss = type === 'trapito_boss';
+    const isHipsterPalermo = type === 'hipster_palermo';
+    const isBaristaBoss = type === 'barista_boss';
+    const isCompadritoBa = type === 'compadrito_ba';
+    const isGuapoBoss = type === 'guapo_boss';
     const isTank = type === 'tank';
     const isSuper = type === 'super';
 
@@ -2789,6 +2863,36 @@ const CombatSystem = {
       speed = 2.1;
       id = "asamblea_militante_" + Math.random();
       baseScale = 1.08;
+    } else if (isMotoBa) {
+      maxHp = 155;
+      speed = 2.85;
+      id = "motochorro_ba_" + Math.random();
+      baseScale = 1.05;
+    } else if (isTrapitoBoss) {
+      maxHp = 520;
+      speed = 2.4;
+      id = "trapito_boss";
+      baseScale = 1.32;
+    } else if (isHipsterPalermo) {
+      maxHp = 145;
+      speed = 2.35;
+      id = "hipster_palermo_" + Math.random();
+      baseScale = 1.0;
+    } else if (isBaristaBoss) {
+      maxHp = 540;
+      speed = 2.3;
+      id = "barista_boss";
+      baseScale = 1.32;
+    } else if (isCompadritoBa) {
+      maxHp = 175;
+      speed = 2.55;
+      id = "compadrito_ba_" + Math.random();
+      baseScale = 1.08;
+    } else if (isGuapoBoss) {
+      maxHp = 600;
+      speed = 2.6;
+      id = "guapo_boss";
+      baseScale = 1.36;
     } else if (isSuper) {
       maxHp = 250;
       speed = 2.4;
@@ -2852,14 +2956,20 @@ const CombatSystem = {
     const wasFightingAsamblea = this.zombies.some(
       z => z.type === "asamblea_militante" || z.type === "asamblea_boss"
     );
+    const baFightTypes = ["motochorro_ba", "trapito_boss", "hipster_palermo", "barista_boss", "compadrito_ba", "guapo_boss"];
+    const wasFightingBaStreet = this.zombies.some(z => baFightTypes.includes(z.type));
+    const prevBaZone = window.activeBaFightZone;
 
     // Clear active bosses, minions, projectiles & ground hazards cleanly on defeat
     this.zombies = [];
     this.projectiles = [];
     this.hazardZones = [];
     window.estebanPhase = 0;
+    window.asambleaBattleWave = 0;
+    window.activeBaFightZone = null;
     window.finalBossActive = false;
     window.finalBossStage = 0;
+    window.finalBossWeaponDropped = false;
 
     // Immediately restore Mago Esteban to his starting altar on the Uritorco summit (Map 27)
     if (wasFightingMago && !window.magoEstebanDefeated && window.MapSystem && window.MapSystem.map27) {
@@ -2890,6 +3000,40 @@ const CombatSystem = {
       TransitionSystem.trigger(26, 7, 9, () => {
         if (window.showNotification) {
           window.showNotification("⚔️ El Caballero te frenó... ¡Recuperá el aire y volvé a hablar con Milei para la revancha final!");
+        }
+      });
+      return;
+    }
+
+    // If defeated by Mago Esteban (Phase 1 or Phase 2), return cleanly to Uritorco entrance (Map 27)
+    if (wasFightingMago) {
+      TransitionSystem.trigger(27, 7, 12, () => {
+        if (window.showNotification) {
+          window.showNotification("🧙‍♂️ El Mago Esteban te bajó con su melódica. ¡Recuperaste HP y te espera arriba en la cima!");
+        }
+      });
+      return;
+    }
+
+    // Restore Buenos Aires street fight NPCs cleanly on defeat
+    if (wasFightingBaStreet && window.ExpansionSystem && window.ExpansionSystem.restoreBaFightNpcs) {
+      window.ExpansionSystem.restoreBaFightNpcs(prevBaZone);
+      const retryMap = prevBaZone === "palermo" ? 31 : prevBaZone === "caminito" ? 32 : 30;
+      const retryX = 7;
+      const retryY = prevBaZone === "caminito" ? 3 : 11;
+      TransitionSystem.trigger(retryMap, retryX, retryY, () => {
+        if (window.showNotification) {
+          window.showNotification("🥊 Te bajaron en Buenos Aires... ¡Recuperaste HP al 100%, volvé cuando quieras la revancha!");
+        }
+      });
+      return;
+    }
+
+    // If defeated in Patio Olmos Asamblea, return cleanly to La Cañada (Map 24) right next door
+    if (wasFightingAsamblea) {
+      TransitionSystem.trigger(24, 12, 7, () => {
+        if (window.showNotification) {
+          window.showNotification("📢 La Asamblea te tapó a fotocopias. ¡Volvé a cruzar al Este para liquidarlos!");
         }
       });
       return;
@@ -3041,9 +3185,10 @@ const CombatSystem = {
     const canvas = document.getElementById("gameCanvas");
     if (!canvas) return false;
 
-    const rect = canvas.getBoundingClientRect();
-    const offsetX = Math.floor(canvas.width / 2 - GameEngine.camera.x);
-    const offsetY = Math.floor(canvas.height / 2 - GameEngine.camera.y);
+    const viewW = (window.GameEngine && GameEngine.virtualWidth) || canvas.width;
+    const viewH = (window.GameEngine && GameEngine.virtualHeight) || canvas.height;
+    const offsetX = Math.floor(viewW / 2 - GameEngine.camera.x);
+    const offsetY = Math.floor(viewH / 2 - GameEngine.camera.y);
 
     const worldX = clickX - offsetX;
     const worldY = clickY - offsetY;
@@ -3266,7 +3411,7 @@ const CombatSystem = {
   },
 
   damageZombie: function(z, dmg) {
-    if (z.hp <= 0) return;
+    if (z.hp <= 0 || z.type === "enfermera_pick" || z.type === "lanza_protones_pick") return;
     let finalDmg = dmg;
     if (window.isMayorOfCarlosPaz) {
       finalDmg = Math.round(finalDmg * 1.25); // +25% Decreto de Fuerza del Intendente
@@ -3339,7 +3484,13 @@ const CombatSystem = {
         z.type === "sombra_rutina" ||
         z.type === "centinela_sillon" ||
         z.type === "cuervo_cucu" ||
-        z.type === "eco_excusa";
+        z.type === "eco_excusa" ||
+        z.type === "motochorro_ba" ||
+        z.type === "trapito_boss" ||
+        z.type === "hipster_palermo" ||
+        z.type === "barista_boss" ||
+        z.type === "compadrito_ba" ||
+        z.type === "guapo_boss";
 
       // Earn Ortizas on Zombie Defeat!
       if (window.QuestSystem && !z.type.includes("policia") && !isSpecialBoss) {
@@ -3403,6 +3554,21 @@ const CombatSystem = {
       if (killedType === "asamblea_militante" || killedType === "asamblea_boss") {
         if (window.ExpansionSystem && window.ExpansionSystem.onAsambleaEnemyKilled) {
           window.ExpansionSystem.onAsambleaEnemyKilled();
+        }
+        return;
+      }
+
+      // Handle Buenos Aires Street Fights (Obelisco, Palermo, Caminito)
+      if (
+        killedType === "motochorro_ba" ||
+        killedType === "trapito_boss" ||
+        killedType === "hipster_palermo" ||
+        killedType === "barista_boss" ||
+        killedType === "compadrito_ba" ||
+        killedType === "guapo_boss"
+      ) {
+        if (window.ExpansionSystem && window.ExpansionSystem.onBaStreetEnemyKilled) {
+          window.ExpansionSystem.onBaStreetEnemyKilled();
         }
         return;
       }
@@ -3551,7 +3717,7 @@ const CombatSystem = {
         let nearest = null;
         let bestDist = Infinity;
         this.zombies.forEach((z) => {
-          if (z.hp <= 0 || z.type === "enfermera_pick") return;
+          if (z.hp <= 0 || z.type === "enfermera_pick" || z.type === "lanza_protones_pick") return;
           const d = Math.hypot(z.x - ally.x, z.y - ally.y);
           if (d < bestDist) {
             bestDist = d;
@@ -4275,6 +4441,30 @@ const CombatSystem = {
         }
       }
 
+      // Buenos Aires Street Bosses AI (Trapito Boss / Barista Boss / Guapo Boss)
+      if ((z.type === "trapito_boss" || z.type === "barista_boss" || z.type === "guapo_boss") && z.hp > 0) {
+        if (now - (z.lastShootTime || 0) >= 1650) {
+          z.lastShootTime = now;
+          const px = z.x + 16, py = z.y + 16;
+          const baseAng = Math.atan2((Player.y + 16) - py, (Player.x + 16) - px);
+          const spread = z.type === "guapo_boss" ? [-0.28, 0, 0.28] : [-0.18, 0.18];
+          spread.forEach((off) => {
+            this.projectiles.push({
+              x: px, y: py,
+              vx: Math.cos(baseAng + off) * 4.5,
+              vy: Math.sin(baseAng + off) * 4.5,
+              damage: z.type === "guapo_boss" ? 10 : 8,
+              type: "paco_bullet", life: 68
+            });
+          });
+          const shout =
+            z.type === "trapito_boss" ? "🦺 ¡SON 15 LUCAS ADELANTADO!" :
+            z.type === "barista_boss" ? "☕ ¡TOMÁ FLAT WHITE HIRVIENDO!" :
+            "🗡️ ¡BAILÁ ESTE TANGO, CORDOBÉS!";
+          this.particles.push({ x: z.x + 16, y: z.y - 12, text: shout, color: "#fde047", life: 32, maxLife: 32, type: "text" });
+        }
+      }
+
       // Patio Olmos Comandante Fotocopia Boss AI (Photocopy Ring + Cuarto Intermedio Shield + Battery Dead Punish!)
       if (z.type === "asamblea_boss" && z.hp > 0) {
         if (z.shieldUntil && now < z.shieldUntil) {
@@ -4940,6 +5130,13 @@ const CombatSystem = {
       const isFinaleMinion = z.type === 'sombra_rutina' || z.type === 'centinela_sillon' || z.type === 'cuervo_cucu' || z.type === 'eco_excusa';
       const isDragon = z.type === 'abuela_dragon';
       const isAsamblea = z.type === 'asamblea_militante' || z.type === 'asamblea_boss';
+      const isBaStreetFoe =
+        z.type === 'motochorro_ba' ||
+        z.type === 'trapito_boss' ||
+        z.type === 'hipster_palermo' ||
+        z.type === 'barista_boss' ||
+        z.type === 'compadrito_ba' ||
+        z.type === 'guapo_boss';
       const isMoto = z.type === 'motochorro_operativo';
       const isDrone = z.type === 'dron_seguridad';
       const isShield = z.type === 'infante_escudo';
@@ -5065,7 +5262,7 @@ const CombatSystem = {
 
       let drawnAsSvg = false;
       const imgs = window.GameAssets && window.GameAssets.images;
-      if (imgs && !isCaballero && !isFinaleMinion) {
+      if (imgs && !isCaballero && !isFinaleMinion && !isBaStreetFoe) {
         let spriteImg = null;
         if (isPaco && imgs.paco_fight) {
           spriteImg = imgs.paco_fight;
@@ -5170,16 +5367,50 @@ const CombatSystem = {
             ctx.fillRect(zx + 10, zy + 14 + shambleY, 12, 2);
           }
         }
+        if (isBaStreetFoe) {
+          // Crisp Buenos Aires street-fighter pixel sprites
+          const bodyColor =
+            z.type === "trapito_boss" ? "#f97316" :
+            z.type === "motochorro_ba" ? "#1e293b" :
+            z.type === "barista_boss" ? "#3b0764" :
+            z.type === "hipster_palermo" ? "#6d28d9" :
+            z.type === "guapo_boss" ? "#111827" : "#334155";
+          const accentColor =
+            z.type === "trapito_boss" ? "#fde047" :
+            z.type === "motochorro_ba" ? "#ef4444" :
+            z.type === "barista_boss" ? "#c084fc" :
+            z.type === "hipster_palermo" ? "#38bdf8" :
+            z.type === "guapo_boss" ? "#ef4444" : "#facc15";
+          ctx.fillStyle = bodyColor;
+          ctx.fillRect(zx + 7, zy + 11 + shambleY, 18, 12);
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(zx + 7, zy + 15 + shambleY, 18, 3);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(zx + 8, zy + 23 + shambleY, 5, 6);
+          ctx.fillRect(zx + 19, zy + 23 + shambleY, 5, 6);
+          ctx.fillStyle = "#fde68a";
+          ctx.fillRect(zx + 10, zy + 3 + shambleY, 12, 8);
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(zx + 8, zy + 1 + shambleY, 16, 3);
+          ctx.fillRect(zx + 12, zy + 6 + shambleY, 2, 2);
+          ctx.fillRect(zx + 18, zy + 6 + shambleY, 2, 2);
+        }
       }
 
       // Draw Boss & Special Archetype Name Tags
-      if (isBoss || isPaco || isMago || isAbadSibling || isProductor || isCaballero || isFinaleMinion || isDragon || isMoto || isDrone || isShield) {
+      if (isBoss || isPaco || isMago || isAbadSibling || isProductor || isCaballero || isFinaleMinion || isDragon || isMoto || isDrone || isShield || isBaStreetFoe) {
           ctx.save();
           ctx.textAlign = "center";
-          ctx.font = isBoss || isPaco || isMago || isDragon || isCaballero ? "bold 9px sans-serif" : "bold 7px sans-serif";
+          ctx.font = isBoss || isPaco || isMago || isDragon || isCaballero || z.type === "trapito_boss" || z.type === "barista_boss" || z.type === "guapo_boss" ? "bold 9px sans-serif" : "bold 7px sans-serif";
           let text = "🚨 COMISARIO ALBERTO F.";
           let tagColor = "#fbbf24";
-          if (isCaballero) { text = `⚔️ CABALLERO (ETAPA ${window.finalBossStage || 1}/3)`; tagColor = "#facc15"; }
+          if (z.type === "trapito_boss") { text = "🦺 JEFE TRAPITO 9 DE JULIO"; tagColor = "#fb923c"; }
+          else if (z.type === "motochorro_ba") { text = "🏍️ MOTO OBELISCO"; tagColor = "#f87171"; }
+          else if (z.type === "barista_boss") { text = "☕ GRAN BARISTA DE FRASCO"; tagColor = "#e879f9"; }
+          else if (z.type === "hipster_palermo") { text = "🧣 HIPSTER SOHO"; tagColor = "#c4b5fd"; }
+          else if (z.type === "guapo_boss") { text = "🎩 EL GUAPO DE CAMINITO"; tagColor = "#facc15"; }
+          else if (z.type === "compadrito_ba") { text = "🗡️ COMPADRITO"; tagColor = "#fda4af"; }
+          else if (isCaballero) { text = `⚔️ CABALLERO (ETAPA ${window.finalBossStage || 1}/3)`; tagColor = "#facc15"; }
           else if (z.type === "sombra_rutina") { text = "🌑 RUTINA"; tagColor = "#a5b4fc"; }
           else if (z.type === "centinela_sillon") { text = "🛋️ CONFORT"; tagColor = "#cbd5e1"; }
           else if (z.type === "cuervo_cucu") { text = "🦅 CUCÚ"; tagColor = "#fbbf24"; }
@@ -6135,6 +6366,12 @@ window.SaveSystem = {
       _danyPhotoFirstPaid: !!window._danyPhotoFirstPaid,
       _danyPhotoLastPaidDay: window._danyPhotoLastPaidDay || 0,
       _miguelBountyLastDay: window._miguelBountyLastDay || 0,
+      _palermoCryptoBroPaid: !!window._palermoCryptoBroPaid,
+      baObeliscoFightWon: !!window.baObeliscoFightWon,
+      baPalermoFightWon: !!window.baPalermoFightWon,
+      baCaminitoFightWon: !!window.baCaminitoFightWon,
+      baObeliscoGameWon: !!window.baObeliscoGameWon,
+      baPenalesGameWon: !!window.baPenalesGameWon,
       pacoFightCount: window.pacoFightCount || 0,
       isMayorOfCarlosPaz: !!window.isMayorOfCarlosPaz,
       lastMayorTaxDay: window.lastMayorTaxDay || 0,
@@ -6271,6 +6508,18 @@ window.SaveSystem = {
       window._danyPhotoFirstPaid = !!state._danyPhotoFirstPaid;
       window._danyPhotoLastPaidDay = state._danyPhotoLastPaidDay || 0;
       window._miguelBountyLastDay = state._miguelBountyLastDay || 0;
+      window._palermoCryptoBroPaid = !!state._palermoCryptoBroPaid;
+      window.baObeliscoFightWon = !!state.baObeliscoFightWon;
+      window.baPalermoFightWon = !!state.baPalermoFightWon;
+      window.baCaminitoFightWon = !!state.baCaminitoFightWon;
+      window.baObeliscoGameWon = !!state.baObeliscoGameWon;
+      window.baPenalesGameWon = !!state.baPenalesGameWon;
+      window.activeBaFightZone = null;
+      window.estebanPhase = 0;
+      window.asambleaBattleWave = 0;
+      window.finalBossActive = false;
+      window.finalBossStage = 0;
+      window.finalBossWeaponDropped = false;
       window.pacoFightCount = state.pacoFightCount || (state.isPacoBeaten ? 1 : 0);
       window.isMayorOfCarlosPaz = !!state.isMayorOfCarlosPaz;
       window.lastMayorTaxDay = state.lastMayorTaxDay || 0;

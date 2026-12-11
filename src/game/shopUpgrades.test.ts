@@ -50,7 +50,8 @@ test("facha and botines passive upgrades scale VIP payouts and futsal agility", 
   const f1 = purchasePassiveUpgrade(state, 200, "facha");
   assert.equal(f1.ok, true);
   assert.equal(f1.state.fachaLevel, 1);
-  assert.ok(getFachaMultiplier(f1.state.fachaLevel) > 1.1);
+  assert.ok(getFachaMultiplier(f1.state.fachaLevel) >= 1.08);
+  assert.ok(getFachaMultiplier(3) <= 1.25);
 
   const b1 = purchasePassiveUpgrade(f1.state, f1.ortizas, "botines");
   assert.equal(b1.ok, true);
